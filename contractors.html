@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexora for Contractors | Nexora Systems</title>
+<meta name="description" content="Nexora for electrical contractors in Alberta: bill every extra, keep crews on the tools, find your next job.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body style="margin:0">
+<!-- ===== COPY START: paste everything from here to COPY END into a WordPress "Custom HTML" block ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<div id="nxc">
+<style>
+#nxc{--blue:#0F62FE;--blue-d:#0B4FD1;--navy:#0A2A8F;--ink:#141821;--muted:#525A66;--line:#DDE1E7;--grey:#F3F4F6;--white:#fff;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.55;font-size:17px;-webkit-font-smoothing:antialiased}
+#nxc *,#nxc *::before,#nxc *::after{box-sizing:border-box;margin:0;padding:0}
+#nxc a{color:inherit}
+#nxc .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+#nxc .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+#nxc h1,#nxc h2,#nxc h3{font-weight:700;letter-spacing:-.025em;line-height:1.08}
+#nxc h2{font-size:clamp(30px,4.2vw,44px);max-width:760px;margin-top:12px}
+#nxc section{padding:88px 0}
+#nxc .grid-bg{background-color:var(--blue);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:32px 32px;color:#fff}
+#nxc .eyebrow{color:var(--blue)}
+#nxc .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;font:600 16px/1 "IBM Plex Sans",system-ui,sans-serif;text-decoration:none;border:2px solid #fff;cursor:pointer;transition:transform .1s}
+#nxc .btn:active{transform:scale(.98)}
+#nxc .btn-w{background:#fff;color:var(--ink)}
+#nxc .btn-w:hover{background:#E8EEFF}
+#nxc .btn-o{background:transparent;color:#fff}
+#nxc .btn-o:hover{background:rgba(255,255,255,.1)}
+#nxc .btn-b{background:var(--blue);color:#fff;border-color:var(--blue)}
+#nxc .btn-b:hover{background:var(--blue-d);border-color:var(--blue-d)}
+
+/* nav */
+#nxc nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+#nxc .logo{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.06em;text-decoration:none;font-size:18px}
+#nxc .logo b{display:grid;place-items:center;width:32px;height:32px;border:2px solid #fff;font-weight:500}
+#nxc nav .r{display:flex;align-items:center;gap:24px}
+#nxc nav .r a.h{text-decoration:none;font-size:15px;opacity:.9}
+#nxc nav .btn{min-height:42px;padding:0 18px;font-size:15px;white-space:nowrap}
+
+/* hero */
+#nxc .hero{padding:56px 0 88px;display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+#nxc .tagrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+#nxc .tag{background:#fff;color:var(--ink);padding:4px 9px;font-size:12px}
+#nxc .hero h1{font-size:clamp(40px,6vw,66px)}
+#nxc .hero p.sub{font-size:19px;margin:22px 0 30px;max-width:540px;opacity:.95}
+#nxc .ctas{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+#nxc .ctas a.txt{color:#fff;font-weight:500;text-underline-offset:4px}
+#nxc .fine{margin-top:18px;font-size:15px;opacity:.85}
+#nxc .draw{border:2px solid rgba(255,255,255,.9);width:100%;height:auto;display:block}
+
+/* math */
+#nxc .math{background:#fff;border-bottom:1px solid var(--line)}
+#nxc .mathbox{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:28px}
+#nxc .slider label{display:block;font-weight:600;margin-bottom:14px}
+#nxc .slider .val{font-size:56px;font-weight:700;color:var(--blue);line-height:1}
+#nxc .slider .val small{font-size:20px;color:var(--muted);font-weight:500}
+#nxc input[type=range]{width:100%;margin-top:18px;accent-color:var(--blue);height:32px}
+#nxc .result{background:var(--grey);border-left:4px solid var(--blue);padding:32px}
+#nxc .result .big{font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.2}
+#nxc .result p{color:var(--muted);margin:12px 0 22px}
+
+/* problem */
+#nxc .cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:44px}
+#nxc .card{background:var(--grey);border-left:4px solid var(--blue);padding:30px 32px}
+#nxc .card h3{font-size:21px;margin-bottom:10px;letter-spacing:-.01em}
+#nxc .card p{color:var(--muted);font-size:16px}
+
+#nxc .plans .card{border-left-width:4px;padding:32px}
+#nxc .plans h3{margin-top:10px}
+#nxc .plans .who{margin-bottom:16px}
+#nxc .plans ul{list-style:none}
+#nxc .plans li{padding:9px 0 9px 28px;position:relative;font-size:16px;border-top:1px solid var(--line)}
+#nxc .plans li::before{content:"";position:absolute;left:0;top:16px;width:14px;height:8px;border-left:2.5px solid var(--blue);border-bottom:2.5px solid var(--blue);transform:rotate(-45deg)}
+#nxc .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px}
+#nxc .feat{border:1px solid var(--line);border-top:4px solid var(--blue);padding:32px}
+#nxc .feat h3{font-size:23px;margin:18px 0 10px;letter-spacing:-.01em}
+#nxc .feat p{color:var(--muted);font-size:16px}
+#nxc .also{margin-top:28px;font-size:16px;color:var(--muted)}
+#nxc .also b{color:var(--ink)}
+/* how */
+#nxc .how{background:var(--grey)}
+#nxc .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px}
+#nxc .step{background:#fff;border:1px solid var(--line);padding:32px}
+#nxc .step .n{font-family:"IBM Plex Mono",monospace;color:var(--blue);font-size:34px}
+#nxc .step h3{font-size:21px;margin:14px 0 10px;letter-spacing:-.01em}
+#nxc .step p{color:var(--muted);font-size:16px}
+#nxc .off{margin-top:40px;background:#fff;border:1px solid var(--line);padding:30px 32px}
+#nxc .off h3{font-size:18px;margin-bottom:16px}
+#nxc .off ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 32px}
+#nxc .off li{padding-left:28px;position:relative;font-size:16px}
+#nxc .off li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:8px;border-left:2.5px solid var(--blue);border-bottom:2.5px solid var(--blue);transform:rotate(-45deg)}
+#nxc .off .note{margin-top:18px;color:var(--muted);font-size:15px}
+
+/* founder */
+#nxc .founder{display:grid;grid-template-columns:220px 1fr;gap:48px;align-items:center;margin-top:40px}
+#nxc .photo{aspect-ratio:1;border:2px solid var(--blue);display:grid;place-items:center;font-size:64px;font-weight:700;color:var(--blue);background:#EEF3FF;overflow:hidden}
+#nxc .photo img{width:100%;height:100%;object-fit:cover}
+#nxc .founder p{font-size:19px;max-width:640px}
+#nxc .founder p+p{margin-top:16px;color:var(--muted);font-size:17px}
+
+/* faq */
+#nxc .faq{background:var(--grey)}
+#nxc .qs{margin-top:36px;max-width:820px}
+#nxc details{background:#fff;border:1px solid var(--line);margin-bottom:12px}
+#nxc summary{cursor:pointer;list-style:none;padding:22px 56px 22px 26px;font-weight:600;font-size:18px;position:relative}
+#nxc summary::-webkit-details-marker{display:none}
+#nxc summary::after{content:"+";position:absolute;right:26px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:400;color:var(--blue)}
+#nxc details[open] summary::after{content:"\2212"}
+#nxc details p{padding:0 26px 24px;color:var(--muted)}
+
+/* book */
+#nxc .book{display:grid;grid-template-columns:1fr 460px;gap:56px;align-items:start}
+#nxc .book h2{color:#fff}
+#nxc .book .lead{font-size:19px;margin:18px 0 26px;opacity:.95;max-width:480px}
+#nxc .book ul{list-style:none}
+#nxc .book li{padding:10px 0 10px 30px;position:relative;border-top:1px solid rgba(255,255,255,.25)}
+#nxc .book li::before{content:"";position:absolute;left:2px;top:17px;width:14px;height:8px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg)}
+#nxc .panel{background:#fff;color:var(--ink);padding:32px}
+#nxc .panel h3{font-size:23px;margin-bottom:6px}
+#nxc .panel .s{color:var(--muted);font-size:15px;margin-bottom:22px}
+#nxc .f{margin-bottom:18px}
+#nxc .f label,#nxc .f .lbl{display:block;font-weight:600;font-size:15px;margin-bottom:7px}
+#nxc .f input{width:100%;height:52px;border:1px solid #C9CFD8;background:#F8F9FB;padding:0 14px;font:400 17px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);border-radius:0}
+#nxc .f input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue);background:#fff}
+#nxc .f .hint{font-size:13px;color:var(--muted);margin-top:6px}
+#nxc .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#nxc .tiles button{height:52px;border:1px solid #C9CFD8;background:#F8F9FB;font:600 15px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);cursor:pointer}
+#nxc .tiles button[aria-pressed=true]{border:2px solid var(--blue);background:#EAF0FF;color:var(--blue)}
+#nxc .send{width:100%;min-height:56px;font-size:17px;margin-top:6px}
+#nxc .send[disabled]{opacity:.7;cursor:wait}
+#nxc .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:nxspin .7s linear infinite;margin-right:10px;display:none}
+#nxc .send[disabled] .spin{display:inline-block}
+@keyframes nxspin{to{transform:rotate(360deg)}}
+#nxc .err{color:#B42318;font-size:15px;margin-top:12px;display:none}
+#nxc .trust{font-size:14px;color:var(--muted);margin-top:14px;line-height:1.5}
+#nxc .done{display:none;text-align:center;padding:24px 0}
+#nxc .done .ck{width:72px;height:72px;border-radius:50%;background:#EAF0FF;display:grid;place-items:center;margin:0 auto 18px}
+#nxc .done h3{margin-bottom:10px}
+#nxc .done p{color:var(--muted)}
+
+/* footer */
+#nxc footer{background:var(--navy);color:#fff;padding:26px 0;font-size:14px}
+#nxc footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:900px){
+  #nxc section{padding:64px 0}
+  #nxc .hero,#nxc .mathbox,#nxc .book{grid-template-columns:1fr;gap:36px}
+  #nxc .hero{padding:32px 0 64px}
+  #nxc .cards,#nxc .steps,#nxc .off ul,#nxc .feats{grid-template-columns:1fr}
+  #nxc .founder{grid-template-columns:1fr;gap:28px}
+  #nxc .photo{width:160px}
+  #nxc nav .r a.h{display:none}
+}
+@media (max-width:480px){
+  #nxc .tiles{grid-template-columns:1fr 1fr}
+  #nxc .logo{font-size:0;gap:0}
+  #nxc .logo b{font-size:16px}
+  #nxc .panel{padding:24px 20px}
+  #nxc .ctas .btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){#nxc *{animation:none!important;transition:none!important}}
+</style>
+
+<!-- HERO -->
+<div class="grid-bg">
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html"><b>N</b>NEXORA SYSTEMS</a>
+      <div class="r">
+        <a class="h" href="index.html">Home</a>
+        <a class="btn btn-w" href="#nxc-book">Book a 15-min look</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <div>
+        <div class="tagrow">
+          <span class="mono">Nexora for electrical contractors &middot; Alberta</span>
+          <span class="mono tag">Taking our first 10 shops</span>
+        </div>
+        <h1>Get paid for every extra. Keep your crew working.</h1>
+        <p class="sub">Text it from site. The change order, the parts order and your next bid are handled, and your nights are yours again.</p>
+        <div class="ctas">
+          <a class="btn btn-w" href="#nxc-book">Book a 15-minute look</a>
+          <a class="txt nxc-text" href="#" hidden>or text Bernard</a>
+        </div>
+        <p class="fine">Set up in about a day. No new app for your crew.</p>
+      </div>
+      <svg class="draw" viewBox="0 0 520 360" role="img" aria-label="Drawing: notes from panel LP-1 become a change order, a parts PO and a bid on the list">
+        <g fill="none" stroke="#fff" stroke-width="2">
+          <rect x="46" y="64" width="128" height="200"/><line x1="110" y1="64" x2="110" y2="264"/>
+          <g stroke-width="1.6"><path d="M66 92h26M66 120h26M66 148h26M66 176h26M66 204h26M66 232h26M130 92h26M130 120h26M130 148h26M130 176h26M130 204h26M130 232h26"/></g>
+          <g stroke-dasharray="5 5" stroke-width="1.4" opacity=".85"><path d="M176 110h94M176 175h94M176 240h94"/></g>
+          <rect x="274" y="86" width="196" height="48"/><rect x="274" y="151" width="196" height="48"/><rect x="274" y="216" width="196" height="48"/>
+          <path d="M440 112l8 8 14-16" stroke-width="2.4"/>
+          <path d="M335 300h185M335 300v60M392 300v60M335 330h185"/>
+        </g>
+        <g fill="#fff" font-family="IBM Plex Mono,monospace" font-size="11" letter-spacing=".5">
+          <text x="288" y="115">EXTRA WORK → CO</text>
+          <text x="288" y="180">PARTS LIST → PO SENT</text>
+          <text x="288" y="245">BID INVITE → DUE FRI</text>
+          <text x="48" y="290" font-size="10">PANEL LP-1 · 120/208V</text>
+          <text x="343" y="320" font-size="9">PRODUCT</text><text x="400" y="320" font-size="9">CONTRACTORS</text>
+          <text x="343" y="349" font-size="9">DWG</text><text x="400" y="349" font-size="9">NX-301 · REV C</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section>
+  <div class="wrap">
+    <span class="mono eyebrow">What it does</span>
+    <h2>Three things that put money back in your shop.</h2>
+    <div class="feats">
+      <div class="feat">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0F62FE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 14.5l2 2 4-4.5"/></svg>
+        <h3>Bill every extra</h3>
+        <p>One more circuit, a moved panel: text it from site. It becomes a change order you approve on your phone, and it lands on the invoice.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0F62FE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>
+        <h3>Keep crews on the tools</h3>
+        <p>Send a parts list from site. It goes to your supply house with your own PO number, so nobody stands around waiting on a breaker.</p>
+      </div>
+      <div class="feat">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#0F62FE" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6M11 8v6"/></svg>
+        <h3>Find your next job</h3>
+        <p>New projects and bid invites in one list with their due dates, so you never miss one worth bidding.</p>
+      </div>
+    </div>
+    <p class="also"><b>Also in the box:</b> timesheets from a text, safety ticket alerts before anyone gets turned away at the gate, and a Friday billing summary.</p>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section style="padding-top:24px">
+  <div class="wrap">
+    <span class="mono eyebrow">Built for your size of shop</span>
+    <h2>Two ways to run it.</h2>
+    <div class="cards plans">
+      <div class="card"><span class="mono eyebrow">Shop</span><h3>You're the owner and you're on the tools</h3><p class="who">Small crew, no office person.</p>
+        <ul>
+          <li>Extras, parts and hours texted from the truck</li>
+          <li>Quotes from your site-walk notes</li>
+          <li>One summary at night to approve in minutes</li>
+        </ul></div>
+      <div class="card"><span class="mono eyebrow">Crew</span><h3>You run foremen on several jobs</h3><p class="who">Everything from every site, sorted for you.</p>
+        <ul>
+          <li>Each foreman's day lands on the right job and PM</li>
+          <li>Accept, send back or decline extras and orders</li>
+          <li>Billing summary and ticket alerts across every job</li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOUNDER / TRUST -->
+<section style="background:#fff;padding-top:16px">
+  <div class="wrap">
+    <div class="founder" style="margin-top:0">
+      <!-- To use your photo: replace the B below with <img src="YOUR-PHOTO-URL" alt="Nexora"> -->
+      <div class="photo">B</div>
+      <div>
+        <span class="mono eyebrow">Built by an electrician</span>
+        <h2 style="font-size:clamp(26px,3.4vw,36px)">Built by a working electrician in Alberta, to back contractors while they grow.</h2>
+        <p style="margin-top:16px;font-size:18px;color:var(--muted)">Growing a shop is hard enough. Nexora is here to support your business as it grows, so extras get billed, crews keep working and you can go after the next job. When you call, you reach someone who knows the trade.</p>
+      </div>
+    </div>
+    <!-- ADD WHEN YOU HAVE IT (real client, real numbers only):
+    <blockquote style="margin-top:40px;border-left:4px solid #0F62FE;padding:8px 0 8px 24px;font-size:20px;max-width:760px">
+      "CLIENT QUOTE HERE" <br><span style="font-size:15px;color:#525A66">Name, Company, City AB</span>
+    </blockquote>
+    -->
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="wrap">
+    <div class="qs" style="margin-top:0">
+      <details><summary>Do I or my guys need to learn a new app?</summary><p>No. You text, email or send a voice note from the phone you already carry.</p></details>
+      <details><summary>How long does setup take?</summary><p>About a day. We set it up with you around your jobs, your supply house and your PO numbers.</p></details>
+      <details><summary>What does it cost?</summary><p>A one-time setup plus a monthly price, based on Shop or Crew and your crew size. You'll get the exact number on the 15-minute call.</p></details>
+      <details><summary>What if it doesn't fit how we work?</summary><p>That's what the 15-minute look is for. If it's not a fit for your shop, I'll tell you straight.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK -->
+<div class="grid-bg" id="nxc-book">
+  <section>
+    <div class="wrap book">
+      <div>
+        <span class="mono">Run an electrical shop?</span>
+        <h2>Let's see what your shop is leaving on the table.</h2>
+        <p class="lead">15 minutes on the phone. No slides, no pressure.</p>
+        <ul>
+          <li>Where extras, parts and bids are costing you</li>
+          <li>Which features fit your shop: Shop or Crew</li>
+          <li>Setup time and price for your crew size</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <form id="nxc-form" novalidate>
+          <h3>Book a 15-minute look</h3>
+          <p class="s">Bernard will call or text you to pick a time.</p>
+          <div class="f"><label for="nxc-name">Your name</label><input id="nxc-name" name="name" autocomplete="name"></div>
+          <div class="f"><label for="nxc-co">Company</label><input id="nxc-co" name="company" autocomplete="organization"></div>
+          <div class="f"><label for="nxc-contact">Phone or email</label><input id="nxc-contact" name="contact" autocomplete="tel" inputmode="email"><div class="hint">Whichever you answer faster.</div></div>
+          <div class="f"><span class="lbl" id="nxc-crew-l">Crew size</span>
+            <div class="tiles" role="group" aria-labelledby="nxc-crew-l">
+              <button type="button" aria-pressed="false" data-v="1-5">1&ndash;5</button>
+              <button type="button" aria-pressed="false" data-v="6-15">6&ndash;15</button>
+              <button type="button" aria-pressed="false" data-v="16-30">16&ndash;30</button>
+              <button type="button" aria-pressed="false" data-v="30+">30+</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-b send"><span class="spin"></span><span class="bl">Book my 15-minute look</span></button>
+          <p class="err" id="nxc-err" role="alert"></p>
+          <p class="trust">No sales spam. Bernard replies personally within 1 business day. Alberta-based. We only use your details to contact you about this call.</p>
+        </form>
+        <div class="done" id="nxc-done" aria-live="polite">
+          <div class="ck"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0F62FE" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h3>Got it. Talk soon.</h3>
+          <p>Bernard will reach out within 1 business day to pick a time for your 15-minute look.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer><div class="wrap"><span>&copy; 2026 Nexora Systems &middot; Nexora for Contractors</span><a href="index.html">nexorasystems.one</a></div></footer>
+
+<script>
+(function(){
+  /* ===== SETTINGS: change these two lines only ===== */
+  var WEBHOOK = "https://hook.us2.make.com/y222c47gy3qkugf2itsg7skkafpmbnaq"; // Inbound lead (scenario 10b)
+  var PHONE   = ""; // your texting number, e.g. "+17805551234". Leave empty to hide the "or text Bernard" link.
+  /* ================================================== */
+
+  var root=document.getElementById("nxc"); if(!root) return;
+  var $=function(id){return document.getElementById(id)};
+
+  if(PHONE){var t=root.querySelector(".nxc-text");t.href="sms:"+PHONE;t.hidden=false;}
+
+  // crew tiles
+  var crew="",tiles=root.querySelectorAll(".tiles button");
+  tiles.forEach(function(b){b.addEventListener("click",function(){tiles.forEach(function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");crew=b.getAttribute("data-v");});});
+
+  // form
+  var form=$("nxc-form"),err=$("nxc-err"),btn=form.querySelector(".send");
+  function fail(m){err.textContent=m;err.style.display="block";}
+  form.addEventListener("submit",function(e){
+    e.preventDefault();err.style.display="none";
+    var name=$("nxc-name").value.trim(),co=$("nxc-co").value.trim(),c=$("nxc-contact").value.trim();
+    var missing=[];if(!name)missing.push("your name");if(!co)missing.push("company");if(!c)missing.push("a phone number or email");
+    if(missing.length) return fail("Please add "+missing.join(", ")+".");
+    var isEmail=c.indexOf("@")>-1;
+    if(!isEmail && c.replace(/\D/g,"").length<10) return fail("That phone number looks short. Add the area code, or use your email.");
+    var d=new URLSearchParams();
+    d.append("name",name);d.append("company",co);
+    d.append("email",isEmail?c:"");d.append("phone",isEmail?"":c);
+    d.append("city","");d.append("source","contractors-page");
+    d.append("message","Booked a 15-min look. Crew size: "+(crew||"not given")+".");
+    d.append("leak_estimate","");
+    btn.disabled=true;
+    fetch(WEBHOOK,{method:"POST",mode:"no-cors",body:d}).then(function(){
+      form.style.display="none";$("nxc-done").style.display="block";
+    }).catch(function(){
+      btn.disabled=false;fail("Couldn't send. Check your connection and tap the button again.");
+    });
+  });
+})();
+</script>
+</div>
+<!-- ===== COPY END ===== -->
+</body>
+</html>
