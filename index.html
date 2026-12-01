@@ -56,7 +56,19 @@ a{color:#FFFFFF}a:hover{color:#D0E2FF}
 </a>
 </div>
 </div>
-<a class="nx-contact" href="mailto:admin@nexorasystems.one" style="text-decoration: none; background: #FFFFFF; color: #0F62FE; font-size: 15px; font-weight: 700; padding: 12px 20px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Contact us</a>
+<div style="position: relative">
+<button type="button" class="nx-contact" id="nx-contact-btn" aria-expanded="false" aria-controls="nx-contact-menu" style="font-family: inherit; border: none; cursor: pointer; background: #FFFFFF; color: #0F62FE; font-size: 15px; font-weight: 700; padding: 12px 20px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">Contact us</button>
+<div id="nx-contact-menu" hidden class="nx-menu" style="position: absolute; right: 0; top: 52px; width: 300px; background: #FFFFFF; box-shadow: 0 16px 40px rgba(0,29,108,0.35); display: flex; flex-direction: column; z-index: 10">
+<a href="mailto:admin@nexorasystems.one" style="text-decoration: none; color: #161616; padding: 20px 22px; border-bottom: 1px solid #E0E0E0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 18px; font-weight: 800; font-stretch: 112%">Email</span>
+<span style="font-size: 14px; color: #525252">admin@nexorasystems.one</span>
+</a>
+<a href="tel:+18449901554" style="text-decoration: none; color: #161616; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 18px; font-weight: 800; font-stretch: 112%">Phone</span>
+<span style="font-size: 14px; color: #525252">1-844-990-1554</span>
+</a>
+</div>
+</div>
 </nav>
 </header>
 
@@ -126,7 +138,7 @@ a{color:#FFFFFF}a:hover{color:#D0E2FF}
 <footer style="border-top: 1px solid rgba(255,255,255,0.25)">
 <div class="nx-wrap" style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #D0E2FF; padding-top: 24px; padding-bottom: 24px">
 <span>© 2026 Nexora Systems</span>
-<a href="mailto:admin@nexorasystems.one" style="color: #D0E2FF">admin@nexorasystems.one</a>
+<span style="display: flex; gap: 24px; flex-wrap: wrap"><a href="mailto:admin@nexorasystems.one" style="color: #D0E2FF">admin@nexorasystems.one</a><a href="tel:+18449901554" style="color: #D0E2FF">1-844-990-1554</a></span>
 </div>
 </footer>
 
@@ -135,6 +147,10 @@ a{color:#FFFFFF}a:hover{color:#D0E2FF}
 </div>
 <script>
 (function(){var b=document.getElementById('nx-products-btn'),m=document.getElementById('nx-products-menu');
+b.addEventListener('click',function(e){e.stopPropagation();var o=m.hasAttribute('hidden');if(o){m.removeAttribute('hidden')}else{m.setAttribute('hidden','')}b.setAttribute('aria-expanded',o?'true':'false')});
+document.addEventListener('click',function(e){if(!m.contains(e.target)){m.setAttribute('hidden','');b.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){m.setAttribute('hidden','');b.setAttribute('aria-expanded','false')}});})();
+(function(){var b=document.getElementById('nx-contact-btn'),m=document.getElementById('nx-contact-menu');
 b.addEventListener('click',function(e){e.stopPropagation();var o=m.hasAttribute('hidden');if(o){m.removeAttribute('hidden')}else{m.setAttribute('hidden','')}b.setAttribute('aria-expanded',o?'true':'false')});
 document.addEventListener('click',function(e){if(!m.contains(e.target)){m.setAttribute('hidden','');b.setAttribute('aria-expanded','false')}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){m.setAttribute('hidden','');b.setAttribute('aria-expanded','false')}});})();
