@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Nexora Control Room</title>
+<style>
+:root{--bg:#F4F6F5;--s:#FFFFFF;--ink:#14231B;--mu:#5E6B63;--ln:#DDE3DF;--ac:#16754A;--acs:#E1F0E7;--wa:#7A5B00;--was:#FFF4DB;--re:#B3261E;--res:#FDECEA;--bl:#1F5A8A;--bls:#E4EEF7;--gr:#ECEFED}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+header{background:var(--ink);color:#fff;padding:10px 18px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+header b{font-size:15px}
+header .m{color:#C5D2CA;font-size:12.5px}
+header .m span{margin-right:14px}
+header .m em{font-style:normal;color:#fff;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:14px 18px 40px}
+section{background:var(--s);border:1px solid var(--ln);border-radius:8px;margin-bottom:14px}
+section>h2{margin:0;padding:9px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center}
+section>h2 small{text-transform:none;letter-spacing:0;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:11.5px;color:var(--mu);font-weight:600;background:#FAFBFA}
+td.n{white-space:nowrap;font-weight:600}
+.p{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.live{background:var(--acs);color:var(--ac)}.wait{background:var(--bls);color:var(--bl)}.todo{background:var(--was);color:var(--wa)}.no{background:var(--gr);color:var(--mu)}.bad{background:var(--res);color:var(--re)}
+a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
+.pg{margin-right:8px;white-space:nowrap}
+.mu{color:var(--mu)}
+.grp td{background:#FAFBFA;font-weight:700;font-size:12px;color:var(--mu)}
+.act td:first-child{width:22px}
+.act input{accent-color:var(--ac)}
+.act tr.done td{color:var(--mu);text-decoration:line-through}
+.who{font-size:11px;font-weight:700;color:var(--wa)}.who.cl{color:var(--bl)}
+.tog{font-size:12px;cursor:pointer;color:var(--bl);background:none;border:0;padding:0}
+.kf{display:flex;gap:8px;align-items:center;padding:8px 12px;font-size:12px;color:var(--mu)}
+.kf input{flex:1;max-width:320px;height:28px;border:1px solid var(--ln);border-radius:6px;padding:0 8px;font:inherit}
+.wrap{overflow-x:auto}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+</style>
+</head><body>
+<header><b>Nexora Control Room</b><div class="m" id="sum"></div></header>
+<main>
+<div class="grid">
+ <section><h2>Your actions <small id="actc"></small></h2><table class="act" id="mine"></table></section>
+ <section><h2>Problems <small>none need you right now</small></h2><table id="prob"></table></section>
+</div>
+<section><h2>Bundles <small>what each sells · client pages · automation · data</small></h2><div class="wrap"><table id="bund"></table></div></section>
+<div class="grid">
+ <section><h2>Claude is building <small>in order</small></h2><table class="act" id="cl"></table></section>
+ <section><h2>Clients</h2><table id="cli"></table></section>
+</div>
+<section><h2>All automations <button class="tog" id="tg">show</button></h2><div class="wrap" id="allw" style="display:none"><table id="all"></table></div></section>
+<div class="kf">Ticks are saved in this browser only. ABC demo owner key (this device only): <input id="dk" placeholder="paste to open owner pages with demo data"></div>
+</main>
+<script>
+(function(){
+var SITE = "https://forms.nexorasystems.one/";
+var SNAP = "Dec 8, 2026";
+var ST = { live: ["live","Live"], wait: ["wait","Ready to publish"], todo: ["todo","Building"], no: ["no","Not for sale"] };
+/* ============ BUNDLES ============ */
+var BUNDLES = [
+ { name: "Shop", who: "Small contractors (owner + a few crews). The basic package.", price: "Setup $500 · $249-349/month (to confirm with pilots)",
+   apps: [
+   { n: "Foreman phone app", s: "live", what: "One home-screen icon for the foreman. Tiles: Extra work, Order parts, Delay / redo, Site walk.", pages: [["crew.html","Foreman home",0]], runs: "Nothing runs by itself. Each tile opens its form.", tabs: "-" },
+   { n: "Extra work (change orders)", s: "live", what: "Foreman says what extra work he did. Owner gets an email and taps Accept, Send back or Decline. Friday: one billing summary of all approved extras.", pages: [["index.html","Foreman: send extra",0]], runs: "2. Change order capture · 2b. Approval · 1b. Friday billing summary (Fridays, noon)", tabs: "Change order log" },
+   { n: "Parts orders", s: "live", what: "Foreman lists parts by voice or text. Approver checks them. A PO number is made in the client's own format and the order is emailed to the store.", pages: [["order.html","Foreman: order parts",0],["review.html","Approver: review orders",1]], runs: "5. Parts orders · 5b. Evening summary to approver (7 pm)", tabs: "Parts Setup, Stores, Orders, Order Lines, Parts List" },
+   { n: "Delays and rework", s: "live", what: "Foreman logs a delay or redo and what the crew did instead. Owner sees totals per project, sends a delay notice to the GC, and gets a close-out report for extra billing.", pages: [["delay.html","Foreman: log a delay",0],["delays.html","Owner: delays",1]], runs: "7. Delay app", tabs: "Delays" },
+   { n: "Site-walk quotes", s: "live", what: "Foreman walks the site, adds notes and photos. AI drafts the quote (no prices). Owner adds prices and sends it to the customer.", pages: [["quote.html","Foreman: site walk",0],["quotes.html","Owner: price and send",1]], runs: "8. Site-walk quotes", tabs: "Quotes" },
+   { n: "Daily report to timesheet", s: "live", what: "Foreman's daily report becomes timesheet lines.", pages: [], runs: "1a. Daily report to timesheet", tabs: "Timesheet" },
+   { n: "Get Paid + Paperwork", s: "wait", what: "Money owed, late invoices, holdbacks and lien deadlines. Reminder emails open in the owner's own email (nothing is sent for him). Paperwork expiry (COR, WCB, insurance, licences) and a one-page prequal pack. Customers tab: how fast each GC pays.", pages: [["paid.html","Owner: Get Paid",1,"demo"]], runs: "12. Get Paid + Paperwork · 12r. 7 am reminder email to the owner only", tabs: "Invoices, Paperwork, Get Paid Setup, Today" },
+   { n: "Credentials on quotes (Proof Pack)", s: "todo", what: "Licence, WCB, insurance and 'permit and inspection included' printed on every quote and proposal.", pages: [], runs: "-", tabs: "-" },
+   { n: "Homeowner QR verify page", s: "todo", what: "QR code on quotes and invoices. The homeowner scans it and sees the contractor's credentials and the job's permit and inspection. No prices.", pages: [], runs: "-", tabs: "-" },
+   { n: "Price watch", s: "todo", what: "Warns when a store's price is more than 5% above what was bid. 'Prices valid until' date on bids.", pages: [], runs: "-", tabs: "-" },
+   { n: "Missed-call text back", s: "todo", what: "Add-on for residential/service shops. Missed call: the caller gets a text from the contractor's number and the owner gets the lead. Optional quote follow-ups.", pages: [], runs: "-", tabs: "-" }
+ ]},
+ { name: "Crew", who: "Bigger contractors with foremen and PMs. Everything in Shop, plus:", price: "+ Setup $500 · + $300-500/month (to confirm)",
+   apps: [
+   { n: "Projects, PM routing and fill-in work", s: "live", what: "Every extra, parts order and delay is filed under a real project and goes to that project's PM. Downtime list of fill-in tasks for crews.", pages: [["jobs.html","Owner: projects",1],["fillin.html","Foreman: fill-in work",0]], runs: "9. Jobs and fill-in work", tabs: "Jobs, Fill-in" },
+   { n: "Bids", s: "wait", what: "Price a bid by cost code, see similar past jobs, print the proposal. Won = becomes a project. Lost = reason and winning price saved.", pages: [["mybids.html","Owner: bids",1,"demo"],["codecheck.html","Owner: code check",1,"demo"]], runs: "11. Bid Builder", tabs: "My Bids, Cost Codes" },
+   { n: "Bid vs actual", s: "live", what: "When a project closes: bid hours vs real hours, and what was learned. Shows up when the next similar bid is priced.", pages: [["jobs.html","Owner: projects (Bid vs actual)",1]], runs: "9. Jobs and fill-in work", tabs: "Jobs" },
+   { n: "GC and subs", s: "live", what: "The contractor acts as GC: sends work to subs, awards it, tracks sub WCB and insurance, and pay-by dates.", pages: [["gc.html","Owner: GC",1],["sub.html","Sub's page",0]], runs: "10. GC and subs · 10r. Daily sub reminders", tabs: "GC Setup, Subs, Sub Work, Sub Log, Reminders" },
+   { n: "Property manager outreach", s: "live", what: "Intro emails to property managers for service work (max 20 per click, with unsubscribe).", pages: [["pm.html","Owner: property managers",1]], runs: "10. GC and subs", tabs: "Property Managers" }
+ ]},
+ { name: "Office", who: "Optional. The owner's office screens on his phone.", price: "+ $149/month (to confirm)",
+   apps: [
+   { n: "Office phone app", s: "live", what: "One home-screen icon for the owner. Tiles: parts to approve, quotes, delays, projects, subs, property managers, Lead generation, Bids (new tiles waiting to publish).", pages: [["office.html","Owner home",1]], runs: "-", tabs: "-" }
+ ]},
+ { name: "Lead Generation", who: "On its own or added to any bundle. Sell this first.", price: "Setup $99 · $149/month (decided)",
+   apps: [
+   { n: "Morning list of projects to bid on", s: "live", what: "Every morning: public tenders (Alberta Purchasing Connection), service contracts and new Edmonton and Calgary permits, matched to the client's trade and area with a GO / MAYBE score. One email, then the client taps Bid or Pass.", pages: [["bids.html","Owner: Lead generation",1]], runs: "6a. Feed (5:30 am) · 6b. Match + morning email (5:50 am) · 6c. Bid / Pass · 4. Forwarded bid invites", tabs: "Bid Search, Bids & Quotes" }
+ ]},
+ { name: "Drawing Review", who: "Pay per drawing set. Not for sale yet.", price: "$49 to $549 per set by size",
+   apps: [
+   { n: "AI drawing, spec and contract review", s: "no", what: "Reads the drawings, spec and contract and lists red flags, RFIs, exclusions and code sections. Needs: one real drawing set to test, an Anthropic API key, a place to host it.", pages: [], runs: "Engine written (not hosted)", tabs: "-" }
+ ]}
+];
+
+/* ============ ENGINE (Make scenarios) ============ */
+/* [id, name, what it does / sends, when, on, errors, group] */
+var ENGINE = [
+ [7163597,"1a. Daily report to timesheet","Foreman report -> timesheet lines","When a report comes in",1,0,"Client apps"],
+ [7163622,"1b. Friday billing summary","Email to the owner: approved extras to bill","Fridays, noon",1,0,"Client apps"],
+ [7163574,"2. Change order capture","Foreman extra -> CO log -> email to owner/PM","When sent",1,0,"Client apps"],
+ [7179680,"2b. Change order approval","Owner Accept / Send back / Decline","When tapped",1,0,"Client apps"],
+ [7163646,"3. Crew ticket expiry alert","Monday email: crew tickets expiring","Mondays (OFF, broken)",0,0,"Client apps"],
+ [7163689,"4. Bids and quotes inbox","Forwarded bid invites -> list -> owner alert","When an email arrives",1,0,"Client apps"],
+ [7252134,"5. Parts orders","Order -> review -> PO emailed to the store","When sent",1,0,"Client apps"],
+ [7252481,"5b. Parts evening summary","Email to approver: orders waiting","Daily 7 pm",1,0,"Client apps"],
+ [7264307,"6a. Lead feed","Collects tenders and permits (all clients)","Daily 5:30 am",1,0,"Client apps"],
+ [7264348,"6b. Lead match + morning email","Email to each client: projects to bid on","Daily 5:50 am",1,0,"Client apps"],
+ [7264409,"6c. Lead generation page","Bid / Pass on the list","When tapped",1,0,"Client apps"],
+ [7264484,"7. Delay app","Delay log, GC notice (owner sends), close-out report","When sent",1,0,"Client apps"],
+ [7264573,"8. Site-walk quotes","AI draft -> owner prices -> customer email (owner sends)","When sent",1,0,"Client apps"],
+ [7269059,"9. Projects and fill-in work","Pick-list, PM routing, fill-in tasks","When used",1,0,"Client apps"],
+ [7269153,"10. GC and subs","Sub requests, awards, sub forms, PM intros (owner sends)","When used",1,0,"Client apps"],
+ [7269170,"10r. Sub reminders","Email to the owner: sub WCB, insurance, pay-by dates","Daily 6:40 am",1,0,"Client apps"],
+ [7293291,"11. Bid Builder","Save bids, Won -> project, code check","When used",1,0,"Client apps"],
+ [7367566,"12. Get Paid + Paperwork","Invoices, holdbacks, paperwork (nothing sent)","When used",1,0,"Client apps"],
+ [7367584,"12r. Money + paperwork reminders","Email to the owner only: late invoices, liens, holdbacks, paperwork","Daily 7 am",1,0,"Client apps"],
+ [7181107,"9a. Error alert","Email to you when any client scenario fails","When an error happens",1,0,"Your operations"],
+ [7181126,"9b. Silent-client check","Email to you: clients with no activity in 3+ days","Daily 6 am",1,1,"Your operations"],
+ [7181130,"9c. Friday client value report","Email to you: value delivered per client","Fridays 1:30 pm",1,0,"Your operations"],
+ [7188265,"10a. Import prospects","Adds contractors from your Prospect List sheet","Daily 5 am",1,0,"Your sales"],
+ [7188284,"10b. Inbound lead alert","Website lead -> prospect list -> alert you","OFF (invalid, needs fixing)",0,1,"Your sales"],
+ [7188303,"10c. Cold email sequence","4 emails, max 25/day, stops on reply","OFF until you approve",0,0,"Your sales"],
+ [7188286,"10d. Unsubscribe link","Stops all emails to that person (CASL)","When clicked",1,0,"Your sales"],
+ [7188311,"10e. Reply catcher","Prospect replies -> stop sequence -> alert you","OFF (invalid, needs fixing)",0,0,"Your sales"],
+ [7188320,"10f. Monday pipeline report","Email to you: sales pipeline","Mondays 5:30 am",1,0,"Your sales"],
+ [7359009,"10g. Lead outcome tap","Replied / booked / no / wrong fit","When tapped",1,0,"Your sales"],
+ [7359884,"10h. Pain radar","News signals -> email to you only","OFF (invalid, needs fixing)",0,3,"Your sales"],
+ [7163564,"0. Create client workbook","Makes a new client workbook","Run once per client",0,0,"Setup"],
+ [7367545,"S. Setup tool (any client)","Adds tabs / writes values for any client","Run by Claude",1,0,"Setup"],
+ [7252095,"5s. Setup parts tabs","ABC only for now","Run once",1,0,"Setup"],
+ [7264339,"6s. Setup lead generation","ABC only for now","Run once",1,0,"Setup"],
+ [7264450,"7s. Setup delays tab","ABC only for now","Run once",1,0,"Setup"],
+ [7264539,"8s. Setup quotes tab","ABC only for now","Run once",1,0,"Setup"],
+ [7269027,"9s. Setup crew tabs","ABC only for now","Run once",1,0,"Setup"],
+ [7293278,"11s. Setup bids tabs","ABC only for now","Run once",1,0,"Setup"]
+];
+
+/* ============ CLIENTS ============ */
+var CLIENTS = [
+ { name: "ABC Electric (demo)", key: "abc-electric", bundles: ["Shop","Crew","Office","Lead Generation"], status: "Demo client for testing and sales demos",
+   steps: [["Workbook created",1],["Shop tabs set up",1],["Crew tabs set up",1],["Lead generation profile",1],["Get Paid tabs",1],["Phone apps installed",1],["Test rows cleaned",0]] }
+];
+
+/* ============ TO-DO ============ */
+var TODO = [
+ ["Install the Claude GitHub App on your two repos","So changes reach your sites as pull requests you merge. One-time.","me"],
+ ["Link the forms repo to Netlify","One-time, a few clicks. Then this control room and all client pages publish when you merge.","me"],
+ ["Finish Proof Pack + QR verify page (F + G)","Credentials on quotes, homeowner verify page.","cl"],
+ ["Finish Price watch (B)","Store price alerts, bid prices valid-until.","cl"],
+ ["Finish Missed-call text back (D)","Needs your Twilio account SID and one test number.","cl"],
+ ["One-step new client setup","Today most setups only work for ABC.","cl"],
+ ["Publish waiting pages","Bids, code check, Get Paid, Lead generation and Office updates.","me"],
+ ["Fix the broken scenarios","10b inbound lead, 10e reply catcher, 10h pain radar, 3 crew tickets. Check 5. Parts orders errors.","cl"],
+ ["Send email from your Workspace address","Before client #1.","cl"],
+ ["Rewrite the cold emails: short and to the point","Then fill your mailing address and turn 10c on.","cl"],
+ ["Lawyer check: lien and holdback days","Settings in Get Paid are placeholders (60 days, marked CONFIRM).","me"],
+ ["Clean test rows in the ABC workbook","Before using it for sales demos.","cl"],
+ ["Onboarding training video","Every step you take to set up a client, any size.","cl"],
+ ["Call contractors: goal 3 pilots","Lead with Lead Generation + Shop.","me"]
+];
+
+/* ============ PROBLEMS (plain words: what's wrong, what it means, who acts) ============ */
+var PROBLEMS = [
+ [7188311,"10e. Reply catcher","Off. Broken setup.","Replies to your cold emails are not caught, so the sequence would keep emailing people who answered.","Claude fixes it. Cold emails stay off until then.","cl"],
+ [7188284,"10b. Inbound lead alert","Off. Broken setup.","A contractor who fills in your website form does not reach you.","Claude fixes it.","cl"],
+ [7359884,"10h. Pain radar","Off. Was failing every hour today (Google permission error).","You get no news/forum signals for now.","Claude fixes it.","cl"],
+ [7181126,"9b. Silent-client check","Failed once on Dec 5 (Google permission error).","One morning's check was skipped. No clients yet, so no impact.","Claude checks it.","cl"],
+ [7163646,"3. Crew ticket expiry alert","Off. Broken.","Monday crew-ticket reminders don't go out. Not sold yet.","Claude fixes it or removes it.","cl"]
+];
+/* ============ RENDER ============ */
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function ls(k, v){ try { if(v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e){ return null; } }
+function dk(){ return ls("nx_ctrl_demokey") || ""; }
+function p(s){ return '<span class="p ' + ST[s][0] + '">' + ST[s][1] + '</span>'; }
+function link(x){ var u = SITE + "abc-electric/" + x[0], k = dk();
+  if(x[3] === "demo" && !k) u += "?demo=1"; else if(x[2] && k) u += "?k=" + encodeURIComponent(k);
+  return '<a class="pg" href="' + esc(u) + '" target="_blank" rel="noopener" title="' + esc(x[1]) + '">' + esc(x[0]) + '</a>'; }
+function mk(id){ return 'https://us2.make.com/2206700/scenarios/' + id + '/edit'; }
+function state(e){ return e[4] ? (e[5] > 0 ? '<span class="p bad">On · failed ' + e[5] + 'x this week</span>' : '<span class="p live">On</span>') : '<span class="p ' + (/invalid|broken/i.test(e[3]) ? "bad" : "no") + '">Off</span>'; }
+
+function draw(){
+  var c = { live:0, wait:0, todo:0, no:0 }; BUNDLES.forEach(function(b){ b.apps.forEach(function(a){ c[a.s]++; }); });
+  var prob = PROBLEMS;
+  var mine = TODO.map(function(t, i){ return { t: t, i: i }; }).filter(function(o){ return o.t[2] === "me"; });
+  var open = mine.filter(function(o){ return ls("nx_todo_" + o.i) !== "1"; }).length;
+  $("sum").innerHTML = '<span>' + SNAP + '</span><span>Apps <em>' + c.live + '</em> live · <em>' + c.wait + '</em> ready · <em>' + c.todo + '</em> building</span><span>Problems <em>' + prob.length + '</em></span><span>Clients <em>' + CLIENTS.length + '</em> (demo)</span><span>Your actions <em>' + open + '</em></span>';
+  $("actc").textContent = open + " open";
+  function rows(list){ return list.map(function(o){ var d = ls("nx_todo_" + o.i) === "1";
+    return '<tr class="' + (d ? "done" : "") + '"><td><input type="checkbox" data-i="' + o.i + '"' + (d ? " checked" : "") + '></td><td><b>' + esc(o.t[0]) + '</b> <span class="mu">' + esc(o.t[1]) + '</span></td></tr>'; }).join(""); }
+  $("mine").innerHTML = rows(mine);
+  $("cl").innerHTML = rows(TODO.map(function(t, i){ return { t: t, i: i }; }).filter(function(o){ return o.t[2] === "cl"; }));
+  $("prob").innerHTML = '<tr><th>Automation</th><th>What\'s wrong</th><th>What it means</th><th>Who acts</th></tr>' + PROBLEMS.map(function(x){
+    return '<tr><td class="n"><a href="' + mk(x[0]) + '" target="_blank" rel="noopener">' + esc(x[1]) + '</a></td><td>' + esc(x[2]) + '</td><td class="mu">' + esc(x[3]) + '</td><td><span class="who ' + x[5] + '">' + esc(x[4]) + '</span></td></tr>'; }).join("");
+  var h = '<tr><th>Bundle</th><th>App</th><th>Status</th><th>Client pages</th><th>Automation</th><th>Data (sheet tabs)</th></tr>';
+  BUNDLES.forEach(function(b){ h += '<tr class="grp"><td colspan="6">' + esc(b.name) + ' — ' + esc(b.who) + ' · ' + esc(b.price) + '</td></tr>';
+    b.apps.forEach(function(a){ h += '<tr><td></td><td class="n" title="' + esc(a.what) + '">' + esc(a.n) + '</td><td>' + p(a.s) + '</td><td>' + (a.pages.length ? a.pages.map(link).join("") : '<span class="mu">-</span>') + '</td><td class="mu">' + esc(a.runs) + '</td><td class="mu">' + esc(a.tabs) + '</td></tr>'; }); });
+  $("bund").innerHTML = h;
+  $("cli").innerHTML = '<tr><th>Client</th><th>Bundles</th><th>Setup</th></tr>' + CLIENTS.map(function(x){ var d = x.steps.filter(function(s){ return s[1]; }).length, miss = x.steps.filter(function(s){ return !s[1]; }).map(function(s){ return s[0]; });
+    return '<tr><td class="n">' + esc(x.name) + '</td><td class="mu">' + esc(x.bundles.join(", ")) + '</td><td>' + d + '/' + x.steps.length + (miss.length ? ' <span class="mu">· missing: ' + esc(miss.join(", ")) + '</span>' : '') + '</td></tr>'; }).join("");
+  var g = "", a = '<tr><th>Automation</th><th>Does / sends</th><th>When</th><th>State</th></tr>';
+  ENGINE.forEach(function(e){ if(e[6] !== g){ g = e[6]; a += '<tr class="grp"><td colspan="4">' + esc(g) + '</td></tr>'; }
+    a += '<tr><td class="n"><a href="' + mk(e[0]) + '" target="_blank" rel="noopener">' + esc(e[1]) + '</a></td><td class="mu">' + esc(e[2]) + '</td><td class="mu">' + esc(e[3]) + '</td><td>' + state(e) + '</td></tr>'; });
+  $("all").innerHTML = a;
+  Array.prototype.forEach.call(document.querySelectorAll("input[data-i]"), function(cb){ cb.onchange = function(){ ls("nx_todo_" + cb.dataset.i, cb.checked ? "1" : "0"); draw(); }; });
+}
+$("tg").onclick = function(){ var w = $("allw"), on = w.style.display === "none"; w.style.display = on ? "block" : "none"; this.textContent = on ? "hide" : "show"; };
+$("dk").value = dk(); $("dk").onchange = function(){ ls("nx_ctrl_demokey", this.value.trim()); draw(); };
+draw();
+})();
+</script>
+</body></html>
