@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Lead generation</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;--red:#B3261E;--red-soft:#FDECEA;--blue:#1F5A8A;--blue-soft:#E4EEF7;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr .tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:16px}
+#nxr .tabs button{height:42px;border:0;background:none;border-radius:10px;font:inherit;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer}
+#nxr .tabs button.on{background:var(--accent);color:var(--accent-ink)}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
+#nxr .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+#nxr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#nxr .ttl{font-size:18px;line-height:1.3;font-weight:800;margin:0}
+#nxr .meta{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+#nxr .pill{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+#nxr .pill.permit{background:var(--blue-soft);color:var(--blue)}
+#nxr .pill.invite{background:var(--warn-soft);color:var(--warn)}
+#nxr .facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#nxr .fact{display:flex;align-items:center;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13.5px;font-weight:700}
+#nxr .fact.soon{background:var(--red-soft);border-color:#E9A79F;color:var(--red)}
+#nxr .why{font-size:15px;line-height:1.5;margin:0 0 8px}
+#nxr .flags{font-size:13.5px;color:var(--warn);font-weight:700;margin:0 0 8px}
+#nxr .open{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:800;font-size:14px;text-decoration:none;margin:2px 0 4px}
+#nxr .acts{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}
+#nxr .btn{height:52px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#nxr .btn.ok{background:var(--accent);color:var(--accent-ink)}
+#nxr .btn.pass{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+#nxr .btn:active{transform:scale(.98)}
+#nxr .btn:disabled{opacity:.6}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+#nxr .card.done{opacity:.7}
+#nxr .decided{margin-top:10px;font-size:13.5px;font-weight:800;color:var(--muted)}
+#nxr .who{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--muted);font-weight:700}
+#nxr .who input{flex:1;height:42px;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;outline:none}
+#nxr .who input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+@media (max-width:520px){#nxr .acts .ok{order:2}}
+@media (prefers-reduced-motion:reduce){#nxr .btn:active{transform:none}}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <div class="head">
+    <div class="badge" id="b-badge">··</div>
+    <div><h1 id="b-title">Bids inbox</h1><p id="b-sub">Loading…</p></div>
+  </div>
+  <a href='/abc-electric/jobs?tab=history' id='b-hist' style='display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font-weight:800;font-size:14.5px;text-decoration:none'>Before you price: see bid vs actual on past jobs &rarr;</a>
+  <div class="tabs" role="tablist">
+    <button type="button" class="on" data-t="open">To decide</button>
+    <button type="button" data-t="bid">Bidding</button>
+    <button type="button" data-t="pass">Passed</button>
+  </div>
+  <div class="who"><label for="b-by">Your name</label><input id="b-by" placeholder="e.g. Dave" autocomplete="name"></div>
+  <div id="b-list"><div class="state">Loading jobs…</div></div>
+</div></div>
+
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/dpk8q5pasv12ww1ngnqv7jodqmuwili6";
+  /* ================================ */
+  /* Bids & Quotes columns: A date found, B type, C from / org, D title, E project or ID, F location,
+     G why it fits / scope, H closes, I flags, J value, K decision, L link */
+
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1";
+  /* Crew package: link to bid vs actual. Remove for Shop-only clients. */ (function(){ var a = document.getElementById("b-hist"); if(a && KEY){ a.href = "jobs.html?tab=history&k=" + encodeURIComponent(KEY); a.style.display = "block"; } })();
+  var $ = function(id){ return document.getElementById(id); };
+  var rows = [], tab = "open";
+  try { $("b-by").value = localStorage.getItem("nx_bids_by") || ""; } catch(e){}
+  $("b-by").oninput = function(){ try { localStorage.setItem("nx_bids_by", this.value.trim()); } catch(e){} };
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function initials(n){ return (n || "").split(/\s+/).filter(Boolean).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··"; }
+  function post(data){
+    var body = new URLSearchParams(data); body.set("client", CLIENT_SLUG); body.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: body }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); });
+  }
+  function money(v){ var n = parseFloat(String(v || "").replace(/[^0-9.]/g, "")); return n ? "$" + Math.round(n).toLocaleString("en-CA") : ""; }
+  function daysLeft(d){ var t = Date.parse(String(d || "").slice(0,10)); if(!t) return null; return Math.ceil((t - Date.now()) / 86400000); }
+  function kind(r){ var d = String(r[10] || ""); return /^bid/i.test(d) ? "bid" : /^pass/i.test(d) ? "pass" : "open"; }
+  function pillCls(t){ return /permit/i.test(t) ? " permit" : /invite/i.test(t) ? " invite" : ""; }
+
+  function card(o){
+    var r = o.r, k = kind(r), left = daysLeft(r[7]), val = money(r[9]);
+    var facts = [];
+    if(r[5]) facts.push('<span class="fact"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>' + esc(r[5]) + '</span>');
+    if(val) facts.push('<span class="fact"><svg viewBox="0 0 24 24"><path d="M12 3v18M16 7.5c0-1.9-1.8-3-4-3s-4 1.1-4 3 1.8 2.6 4 3 4 1.1 4 3-1.8 3-4 3-4-1.1-4-3"/></svg>' + val + '</span>');
+    if(r[7]) facts.push('<span class="fact' + (left !== null && left <= 5 && left >= 0 ? ' soon' : '') + '"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Closes ' + esc(String(r[7]).slice(0,10)) + (left !== null && left >= 0 ? ' · ' + (left === 0 ? 'today' : left + ' day' + (left > 1 ? 's' : '')) : '') + '</span>');
+    return '<div class="card' + (k !== "open" ? ' done' : '') + '" id="c' + o.row + '">' +
+      '<div class="top"><div><p class="ttl">' + esc(r[3] || r[4]) + '</p><div class="meta">' + esc(r[2]) + (r[0] ? ' · found ' + esc(String(r[0]).slice(0,10)) : '') + '</div></div>' +
+      '<span class="pill' + pillCls(r[1]) + '">' + esc(r[1] || "Bid") + '</span></div>' +
+      (facts.length ? '<div class="facts">' + facts.join("") + '</div>' : '') +
+      (r[6] ? '<p class="why">' + esc(r[6]) + '</p>' : '') +
+      (r[8] && !/^none$/i.test(r[8]) ? '<p class="flags">Watch for: ' + esc(r[8]) + '</p>' : '') +
+      (r[11] ? '<a class="open" href="' + esc(r[11]) + '" target="_blank" rel="noopener">Open the posting <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') +
+      (k === "open" ? '<div class="acts"><button type="button" class="btn pass">Pass</button><button type="button" class="btn ok">We\'ll bid</button></div>' :
+        '<div class="decided">' + esc(r[10]) + '</div>') +
+      '<div class="result"></div></div>';
+  }
+
+  function render(){
+    var list = [];
+    rows.forEach(function(r, i){ if(!r || !(r[3] || r[4])) return; if(/supplier quote/i.test(r[1] || "")) return;
+      if(kind(r) === tab) list.push({ row: i + 2, r: r }); });
+    list.reverse();
+    var open = rows.filter(function(r){ return r && (r[3] || r[4]) && !/supplier quote/i.test(r[1] || "") && kind(r) === "open"; }).length;
+    $("b-sub").textContent = open ? open + " job" + (open > 1 ? "s" : "") + " waiting for your decision" : "Nothing new to decide. We check every morning.";
+    if(!list.length){ $("b-list").innerHTML = '<div class="state">' + (tab === "open" ? "No new jobs right now. New public tenders and permits are checked every morning." : tab === "bid" ? "Jobs you decide to bid will show here." : "Jobs you pass on will show here.") + '</div>'; return; }
+    $("b-list").innerHTML = list.map(card).join("");
+    if(tab === "open") list.forEach(wire);
+  }
+
+  function wire(o){
+    var el = $("c" + o.row), r = o.r;
+    function result(msg, good){ var x = el.querySelector(".result"); x.textContent = msg; x.className = "result on " + (good ? "good" : "bad"); }
+    function decide(dec){
+      var by = $("b-by").value.trim();
+      if(!by){ $("b-by").focus(); result("Add your name at the top first.", false); return; }
+      Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.disabled = true; });
+      var go = DEMO ? Promise.resolve({ ok: true }) : post({ action: "decide", row: o.row, title: r[3] || "", decision: dec, by: by });
+      go.then(function(d){
+        if(d && d.ok){ r[10] = dec + " - " + by; el.classList.add("done"); el.querySelector(".acts").style.display = "none";
+          result(dec === "Bid" ? "Marked to bid. It's in your Bidding tab." : "Passed. It won't come back.", true);
+          setTimeout(render, 1400); }
+        else if(d && d.error === "moved"){ result("The list changed. Refresh the page and try again.", false); }
+        else { Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.disabled = false; }); result("Didn't go through. Check your connection and try again.", false); }
+      }).catch(function(){ Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.disabled = false; }); result("Didn't go through. Check your connection and try again.", false); });
+    }
+    el.querySelector(".ok").onclick = function(){ decide("Bid"); };
+    el.querySelector(".pass").onclick = function(){ decide("Pass"); };
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){
+    b.onclick = function(){ Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(x){ x.classList.remove("on"); }); b.classList.add("on"); tab = b.getAttribute("data-t"); render(); };
+  });
+
+  var DEMO_ROWS = [
+    ["2026-12-01","Public tender","Elk Island Public Schools","School lighting retrofit to LED, 3 schools","AB-2026-07790","Sherwood Park","Lighting retrofit with controls in occupied schools; fits your institutional work and size.","2026-12-09","Mandatory site visit Dec 4; 10% bid bond","","","https://purchasing.alberta.ca/"],
+    ["2026-12-01","Permit lead","City of Edmonton permit (Commercial Final)","(03) Interior Alterations - Office Buildings (520)","EDM-0-000","10216 - 124 STREET NW, WESTMOUNT, Edmonton","Office fit-out at $1.2M; the GC will need an electrical sub for power, lighting and data rough-in.","","","1200000","","https://data.edmonton.ca/d/24uj-dj8v"],
+    ["2026-11-30","Bid invite","Ledcor <estimating@example.com>","Leduc Fire Hall Renovation","Leduc Fire Hall","Leduc","Div 26/27/28 for a fire hall reno: new service, lighting and fire alarm.","2026-12-15","Bonding required","","Bid - Dave Dec 1",""]];
+
+  if(!KEY && !DEMO){ $("b-list").innerHTML = '<div class="state">This link is missing its key. Use the link from your morning email.</div>'; $("b-sub").textContent = ""; return; }
+  var start = DEMO ? Promise.resolve({ ok: true, company: "ABC Electric (demo)", rows: DEMO_ROWS }) : post({ action: "load" });
+  start.then(function(d){
+    if(!d || !d.ok){ $("b-list").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("b-sub").textContent = ""; return; }
+    $("b-title").textContent = d.company ? d.company + " bids" : "Bids inbox"; $("b-badge").textContent = initials(d.company);
+    rows = d.rows || []; render();
+  }).catch(function(){ $("b-list").innerHTML = '<div class="state">Could not load jobs. Check your connection and refresh.</div>'; });
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / boss.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "\u2039 Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

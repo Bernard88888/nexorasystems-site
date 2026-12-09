@@ -1,0 +1,1 @@
+{"name": "ABC Electric Office", "short_name": "ABC Office", "scope": "./", "display": "standalone", "background_color": "#EEF3EF", "theme_color": "#EEF3EF", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

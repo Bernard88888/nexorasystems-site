@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Send to your GC</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxo{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#8A5A00;--warn-soft:#FFF4DB;--red:#B3261E;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 18px 120px;-webkit-font-smoothing:antialiased}
+@media (prefers-color-scheme:dark){html,body{background:#0F1713}#nxo{--bg:#0F1713;--surface:#18221D;--ink:#EAF2EC;--muted:#A3B3A9;--line:#2C3A32;--field:#121B16;--accent:#2FA36B;--accent-ink:#06140D;--accent-soft:#1C3328;--warn:#F2C766;--warn-soft:#2E2715}}
+#nxo *{box-sizing:border-box}
+#nxo .wrap{max-width:480px;margin:0 auto}
+#nxo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxo .head{display:flex;align-items:center;gap:14px;margin:2px 0 22px}
+#nxo .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxo h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxo .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxo .q{font-size:15px;font-weight:700;margin:0 0 10px}
+#nxo .stores{display:grid;gap:8px;margin-bottom:22px}
+#nxo .store{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:60px}
+#nxo .store .ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#nxo .store b{font-size:16px;font-weight:800;display:block}
+#nxo .store span.s{font-size:13px;color:var(--muted);font-weight:500}
+#nxo .store[aria-pressed="true"]{border-color:var(--accent);border-width:2px;background:var(--accent-soft)}
+#nxo .store[aria-pressed="true"] .ic{background:var(--accent);color:var(--accent-ink)}
+#nxo .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:22px}
+#nxo .seg.two{grid-template-columns:1fr 1fr}
+#nxo .seg button{height:48px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#nxo .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#nxo .seg button.now[aria-pressed="true"]{background:var(--red);color:#fff}
+#nxo .panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
+#nxo .f{margin-bottom:20px}#nxo .f:last-child{margin-bottom:0}
+#nxo label{display:block;font-size:15px;font-weight:700;margin:0 0 7px}
+#nxo .in{position:relative}
+#nxo .in svg{position:absolute;left:15px;top:17px;color:var(--muted)}
+#nxo input,#nxo textarea{width:100%;font:inherit;font-size:17px;font-weight:500;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;outline:none}
+#nxo input{height:54px;padding:0 14px 0 46px}
+#nxo textarea{min-height:150px;padding:14px;line-height:1.45;resize:vertical}
+#nxo input:focus,#nxo textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxo .hint{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);font-size:14px;line-height:1.4}
+#nxo .hint svg{color:var(--accent);margin-top:1px}
+#nxo .ex{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.4}
+#nxo .err{display:none;margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:15px;font-weight:700}
+#nxo .err.on{display:block}
+#nxo .loading{color:var(--muted);font-size:15px;padding:14px;border:1px dashed var(--line);border-radius:16px;margin-bottom:22px}
+#nxo .bar{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+#nxo .send{width:100%;height:58px;border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
+#nxo .send:active{transform:scale(.98)}
+#nxo .send:disabled{opacity:.7}
+#nxo .spin{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:var(--accent-ink);animation:nxospin .8s linear infinite;display:none}
+#nxo .send.busy .spin{display:block}
+@keyframes nxospin{to{transform:rotate(360deg)}}
+#nxo .done{display:none;text-align:center;padding:36px 4px}
+#nxo.sent .main,#nxo.sent .bar{display:none}
+#nxo.sent .done{display:block}
+#nxo .check{width:88px;height:88px;margin:0 auto 18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#nxo .check svg{width:46px;height:46px;stroke-width:2.6;stroke-dasharray:30;stroke-dashoffset:30;animation:nxodraw .5s .15s ease forwards}
+@keyframes nxodraw{to{stroke-dashoffset:0}}
+#nxo .done h2{font-size:24px;font-weight:800;margin:0 0 8px}
+#nxo .done p{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 18px}
+#nxo .sum{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;font-size:15px;line-height:1.5;margin-bottom:18px;white-space:pre-wrap}
+#nxo .again{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#nxo *{animation:none!important;transition:none!important}#nxo .check svg{stroke-dashoffset:0}}
+</style>
+<style>
+#nxo .types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+#nxo .type{min-height:64px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#nxo .type b{display:block;font-size:15.5px;font-weight:800}
+#nxo .type span{font-size:12.5px;color:var(--muted);font-weight:600}
+#nxo .type[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+#nxo .pkg{background:var(--surface);border:2px solid var(--accent);border-radius:20px;padding:16px;margin-bottom:18px}
+#nxo .pkg .t{font-size:12.5px;font-weight:800;color:var(--accent);text-transform:none}
+#nxo .pkg h2{font-size:19px;margin:6px 0 4px}
+#nxo .pkg p{margin:8px 0 0;white-space:pre-wrap;font-size:15px;line-height:1.5}
+#nxo .pkg .m{font-size:13.5px;color:var(--muted);font-weight:600}
+#nxo select{width:100%;height:54px;font:inherit;font-size:17px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+#nxo input.plain{padding-left:14px}
+#nxo .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nxo .two>div{min-width:0}
+#nxo .two input{min-width:0;padding:0 10px;font-size:16px}
+#nxo textarea.short{min-height:90px}
+#nxo .note{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.45}
+#nxo .gone{display:none}
+</style>
+</head><body>
+<div id="nxo"><div class="wrap">
+  <div class="main">
+    <div class="head"><div class="badge" id="o-badge">··</div><div><h1 id="o-title">Send to your GC</h1><p id="o-sub">Loading…</p></div></div>
+    <div id="o-pkg"></div>
+    <p class="q">What are you sending?</p>
+    <div class="types" id="o-types">
+      <button type="button" class="type" data-v="Quote"><b>Quote</b><span>Price for a scope</span></button>
+      <button type="button" class="type" data-v="Daily report"><b>Daily report</b><span>Crew, hours, work done</span></button>
+      <button type="button" class="type" data-v="Invoice"><b>Invoice</b><span>Progress or final billing</span></button>
+      <button type="button" class="type" data-v="Change"><b>Change / extra</b><span>Work outside the scope</span></button>
+      <button type="button" class="type" data-v="Documents"><b>Documents</b><span>WCB letter, insurance</span></button>
+      <button type="button" class="type" data-v="Message"><b>Message</b><span>Anything else</span></button>
+    </div>
+    <div class="panel" id="o-form">
+      <div class="f" data-for="Quote Daily report Invoice Change Message"><label for="o-job">Job</label><select id="o-job"><option value="">Pick a job</option></select></div>
+      <div class="f" data-for="Daily report"><div class="two"><div><label for="o-crew">Crew size</label><input class="plain" id="o-crew" inputmode="numeric" placeholder="e.g. 3"></div><div><label for="o-hrs">Hours each</label><input class="plain" id="o-hrs" inputmode="decimal" placeholder="e.g. 8"></div></div></div>
+      <div class="f" data-for="Invoice"><label for="o-inv">Invoice #</label><input class="plain" id="o-inv" placeholder="e.g. 1042"></div>
+      <div class="f" data-for="Quote Invoice Change"><label for="o-amt" id="o-amt-l">Amount before GST ($)</label><input class="plain" id="o-amt" inputmode="decimal" placeholder="e.g. 48500"></div>
+      <div class="f" data-for="Documents"><label for="o-wcb">WCB account #</label><input class="plain" id="o-wcb"></div>
+      <div class="f" data-for="Documents"><div class="two"><div><label for="o-wd">WCB letter valid to</label><input class="plain" id="o-wd" type="date"></div><div><label for="o-id">Insurance to</label><input class="plain" id="o-id" type="date"></div></div>
+        <div class="note" id="o-docnote">Also email the WCB clearance letter and insurance certificate to the GC.</div></div>
+      <div class="f" data-for="Quote Daily report Invoice Change Documents Message"><label for="o-det" id="o-det-l">Details</label><textarea id="o-det"></textarea>
+        <div class="hint"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Tap the microphone on your keyboard and just talk.</span></div></div>
+      <div class="f" data-for="Quote Daily report Invoice Change Documents Message"><label for="o-name">Your name</label><div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="o-name" autocomplete="name" placeholder="e.g. Dave"></div></div>
+    </div>
+    <div class="err" id="o-err"></div>
+  </div>
+  <div class="done">
+    <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Sent</h2><p id="o-done-p">The GC has it.</p><div class="sum" id="o-sum"></div>
+    <button type="button" class="again" id="o-again">Send something else</button>
+  </div>
+</div>
+<div class="bar"><button type="button" class="send" id="o-send"><span class="spin"></span><span>Send to the GC</span></button></div>
+</div>
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/qybcm6r1qk5yzbfe39382gqsbpq5bpxu";
+  /* ================================ */
+  var $ = function(id){ return document.getElementById(id); };
+  var q = new URLSearchParams(location.search), S = q.get("s") || "", SK = q.get("sk") || "", P = q.get("p") || "", DEMO = q.get("demo") === "1";
+  var type = "", pkg = null, gc = "your GC";
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG); b.set("s", S); b.set("sk", SK); if(P) b.set("p", P);
+    return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function err(m){ $("o-err").textContent = m; $("o-err").className = "err" + (m ? " on" : ""); }
+  var LBL = { "Quote": ["Amount before GST ($)", "What's included and excluded, schedule, assumptions."], "Daily report": ["", "Work done today, where. Any delays or issues. Plan for tomorrow."],
+    "Invoice": ["Amount before GST ($)", "Period or % complete, what's billed. Email the invoice PDF to the GC too."], "Change": ["Cost before GST ($), if known", "What changed, who asked for it, extra hours and material."],
+    "Documents": ["", "Anything to add (optional)."], "Message": ["", "Your message."] };
+  function pick(t){ type = t; Array.prototype.forEach.call($("o-types").children, function(b){ b.setAttribute("aria-pressed", b.dataset.v === t); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-for]"), function(f){ f.classList.toggle("gone", (" " + f.dataset.for + " ").indexOf(" " + t + " ") < 0 && !(t === "Daily report" && /Daily report/.test(f.dataset.for))); });
+    $("o-amt-l").textContent = LBL[t][0] || "Amount"; $("o-det").placeholder = LBL[t][1]; $("o-det-l").textContent = t === "Message" ? "Message" : "Details"; err(""); }
+  Array.prototype.forEach.call($("o-types").children, function(b){ b.onclick = function(){ pick(b.dataset.v); }; });
+  try { $("o-name").value = localStorage.getItem("nx_sub_name") || ""; } catch(e){}
+
+  $("o-send").onclick = function(){
+    if(!type){ err("Pick what you're sending."); return; }
+    var job = $("o-job").value, amt = $("o-amt").value.replace(/[^0-9.]/g, ""), det = $("o-det").value.trim(), name = $("o-name").value.trim(), lines = [];
+    if(type !== "Documents" && !job){ err("Pick the job."); return; }
+    if((type === "Quote" || type === "Invoice") && !amt){ err("Add the amount."); return; }
+    if(type === "Documents" && !$("o-wd").value && !$("o-id").value){ err("Add at least one date."); return; }
+    if(type === "Daily report" && !det){ err("Say what the crew did today."); return; }
+    if((type === "Message" || type === "Change") && !det){ err("Write the details."); return; }
+    if(!name){ err("Add your name."); $("o-name").focus(); return; }
+    try { localStorage.setItem("nx_sub_name", name); } catch(e){}
+    if(type === "Daily report") lines.push("Date: " + today(), "Crew: " + ($("o-crew").value || "?") + " x " + ($("o-hrs").value || "?") + " h");
+    if(type === "Invoice" && $("o-inv").value.trim()) lines.push("Invoice #: " + $("o-inv").value.trim());
+    if(type === "Documents") lines.push("WCB account #: " + $("o-wcb").value.trim(), "WCB clearance valid to: " + ($("o-wd").value || "-"), "Insurance valid to: " + ($("o-id").value || "-"));
+    if(type === "Quote" && pkg) lines.push("For: " + pkg[3] + " - " + pkg[2] + " (" + pkg[0] + ")");
+    if(det) lines.push(det); lines.push("Sent by: " + name);
+    var text = lines.join("\n"), b = this;
+    var data = { action: "subsubmit", type: type, job: job, work: type === "Quote" && pkg ? pkg[0] : "", amount: type === "Documents" || type === "Daily report" || type === "Message" ? "" : amt, details: text, details_html: esc(text).replace(/\n/g, "<br>") };
+    if(type === "Documents"){ data.wcb = $("o-wcb").value.trim(); data.wcb_date = $("o-wd").value; data.ins_date = $("o-id").value; }
+    err(""); b.disabled = true; b.classList.add("busy");
+    (DEMO ? new Promise(function(r){ setTimeout(function(){ r({ ok: true }); }, 500); }) : post(data)).then(function(d){
+      b.disabled = false; b.classList.remove("busy");
+      if(!d || !d.ok){ err("Didn't go through. Tap Send again."); return; }
+      $("o-done-p").textContent = gc + " has your " + type.toLowerCase() + "."; $("o-sum").textContent = (job ? job + "\n" : "") + (data.amount ? "$" + data.amount + "\n" : "") + text;
+      $("nxo").classList.add("sent"); window.scrollTo(0, 0);
+    }).catch(function(){ b.disabled = false; b.classList.remove("busy"); err("No signal? Your text is still here. Tap Send again."); });
+  };
+  $("o-again").onclick = function(){ ["o-amt","o-det","o-inv","o-crew","o-hrs"].forEach(function(i){ $(i).value = ""; }); $("nxo").classList.remove("sent"); };
+
+  var start = DEMO ? Promise.resolve({ ok: true, gc: "ABC Electric", company: "Prairie Plumbing", trade: "Plumbing", pay: "Lump sum", pkg: ["W-1","2026-12-01","Riverside Clinic","Plumbing","Rough-in and finish plumbing, level 1 and 2 washrooms.","2026-12-10"], jobs: [["Riverside Clinic"],["Sherwood Park warehouse"]] })
+    : (S && SK ? post({ action: "subload" }) : Promise.resolve(null));
+  start.then(function(d){
+    if(!d || !d.ok){ $("o-sub").textContent = "This link is not valid. Ask the GC for your link."; $("o-types").style.display = "none"; $("o-form").style.display = "none"; document.querySelector(".bar").style.display = "none"; return; }
+    gc = d.gc || gc; pkg = d.pkg && d.pkg[0] ? d.pkg : null;
+    $("o-title").textContent = d.company || "Send to your GC"; $("o-sub").textContent = "Sending to " + gc;
+    $("o-badge").textContent = gc.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
+    $("o-docnote").textContent = "Also email the WCB clearance letter and insurance certificate to " + gc + ".";
+    (d.jobs || []).forEach(function(r){ if(r && r[0]){ var o = document.createElement("option"); o.value = o.textContent = r[0]; $("o-job").appendChild(o); } });
+    if(pkg){ $("o-pkg").innerHTML = '<div class="pkg"><div class="t">Quote request from ' + esc(gc) + '</div><h2>' + esc(pkg[3]) + ' · ' + esc(pkg[2]) + '</h2><div class="m">' + (pkg[5] ? 'Quotes due ' + esc(pkg[5]) : '') + '</div><p>' + esc(pkg[4]) + '</p></div>';
+      var has = Array.prototype.some.call($("o-job").options, function(o){ return o.value === pkg[2]; });
+      if(!has){ var o = document.createElement("option"); o.value = o.textContent = pkg[2]; $("o-job").appendChild(o); }
+      $("o-job").value = pkg[2]; pick("Quote"); }
+    else pick(/hourly/i.test(d.pay || "") ? "Daily report" : "Invoice");
+  }).catch(function(){ $("o-sub").textContent = "No signal. Refresh when you have service."; });
+})();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

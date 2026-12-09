@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Delays and rework</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;--red:#B3261E;--red-soft:#FDECEA;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr .bar{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:16px}
+#nxr .bar label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+#nxr select,#nxr input,#nxr textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;outline:none}
+#nxr select,#nxr input{height:46px;padding:0 12px}
+#nxr textarea{min-height:170px;padding:12px;line-height:1.5;resize:vertical}
+#nxr select:focus,#nxr input:focus,#nxr textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#nxr .stat{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px}
+#nxr .stat b{display:block;font-size:22px;font-weight:800}
+#nxr .stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px}
+#nxr .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+#nxr .card.focus{border:2px solid var(--accent)}
+#nxr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#nxr .ttl{font-size:18px;line-height:1.3;font-weight:800;margin:0}
+#nxr .meta{font-size:14px;color:var(--muted);margin-top:4px}
+#nxr .pill{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
+#nxr .pill.rework{background:var(--red-soft);color:var(--red)}
+#nxr .sum{font-size:15px;line-height:1.5;margin:12px 0}
+#nxr dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+#nxr dt{color:var(--muted);font-weight:600}
+#nxr dd{margin:0;font-weight:700}
+#nxr .sent{margin-top:12px;font-size:13.5px;font-weight:800;color:var(--accent)}
+#nxr .btn{height:50px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px}
+#nxr .btn.ok{background:var(--accent);color:var(--accent-ink)}
+#nxr .btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+#nxr .btn:active{transform:scale(.98)}
+#nxr .btn:disabled{opacity:.6}
+#nxr .notice{display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#nxr .notice.on{display:block}
+#nxr .notice label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 6px}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-reduced-motion:reduce){#nxr .btn:active{transform:none}}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <div class="head">
+    <div class="badge" id="d-badge">··</div>
+    <div><h1 id="d-title">Delays and rework</h1><p id="d-sub">Loading…</p></div>
+  </div>
+  <div class="bar">
+    <label for="d-job">Job</label>
+    <select id="d-job"><option value="">All jobs</option></select>
+    <div class="stats"><div class="stat"><b id="s-n">0</b><span>Delays logged</span></div><div class="stat"><b id="s-h">0</b><span>Person-hours lost</span></div><div class="stat"><b id="s-g">0</b><span>Sent to GC</span></div></div>
+    <button type="button" class="btn ghost" id="d-close">Email me the closeout report for this job</button>
+    <div class="result" id="d-close-r"></div>
+  </div>
+  <div id="d-list"><div class="state">Loading…</div></div>
+</div></div>
+
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/a5b50s2dtspo6u5iwnoj1fh11piodl3f";
+  /* ================================ */
+  /* Delays columns: A date, B job, C foreman, D type, E cause, F caused by, G what happened, H area,
+     I crew, J person-hours, K what we did instead, L foreman note, M GC notice sent, N id */
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1", FOCUS = parseInt(q.get("row") || "0", 10);
+  var $ = function(id){ return document.getElementById(id); };
+  var rows = [], company = "";
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function post(data){ var body = new URLSearchParams(data); body.set("client", CLIENT_SLUG); body.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: body }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function num(v){ var n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function list(){ var j = $("d-job").value; var out = [];
+    rows.forEach(function(r, i){ if(!r || !r[0]) return; if(j && r[1] !== j) return; out.push({ row: i + 2, r: r }); }); return out; }
+
+  function draft(r){
+    return "Hello,\n\nThis is a delay notice from " + company + " for " + r[1] + ".\n\n" +
+      "Date: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\n" +
+      "What happened: " + r[6] + "\n" + "Impact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" +
+      (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") +
+      "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + company;
+  }
+
+  function card(o){ var r = o.r;
+    return '<div class="card' + (o.row === FOCUS ? ' focus' : '') + '" id="c' + o.row + '">' +
+      '<div class="top"><div><p class="ttl">' + esc(r[1]) + '</p><div class="meta">' + esc(r[0]) + ' · ' + esc(r[2]) + '</div></div>' +
+      '<span class="pill' + (/rework/i.test(r[3]) ? ' rework' : '') + '">' + esc(r[3]) + ' · ' + esc(r[4]) + '</span></div>' +
+      '<p class="sum">' + esc(r[6]) + '</p>' +
+      '<dl><dt>Caused by</dt><dd>' + esc(r[5]) + '</dd>' + (r[7] ? '<dt>Area</dt><dd>' + esc(r[7]) + '</dd>' : '') +
+      '<dt>Impact</dt><dd>' + esc(r[8]) + ' worker(s) · ' + esc(r[9]) + ' person-hours</dd>' +
+      (r[10] && r[10] !== "Not stated" ? '<dt>Did instead</dt><dd>' + esc(r[10]) + '</dd>' : '') + '</dl>' +
+      (r[12] ? '<div class="sent">GC notice: ' + esc(r[12]) + '</div>' : '') +
+      '<button type="button" class="btn ' + (r[12] ? 'ghost' : 'ok') + ' open-n">' + (r[12] ? 'Send the notice again' : 'Send a delay notice to the GC') + '</button>' +
+      '<div class="notice"><label>GC email</label><input type="email" class="to" placeholder="super@gccompany.com">' +
+      '<label>Subject</label><input class="subj" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '">' +
+      '<label>Message (edit anything)</label><textarea class="msg">' + esc(draft(r)) + '</textarea>' +
+      '<button type="button" class="btn ok send-n">Send to the GC</button><div class="result"></div></div></div>';
+  }
+
+  function render(){
+    var L = list();
+    $("s-n").textContent = L.length;
+    $("s-h").textContent = Math.round(L.reduce(function(a, o){ return a + num(o.r[9]); }, 0) * 10) / 10;
+    $("s-g").textContent = L.filter(function(o){ return o.r[12]; }).length;
+    $("d-close").style.display = $("d-job").value ? "" : "none";
+    if(!L.length){ $("d-list").innerHTML = '<div class="state">No delays logged yet. When a foreman reports one, it shows up here.</div>'; return; }
+    $("d-list").innerHTML = L.slice().reverse().map(card).join("");
+    L.forEach(wire);
+    if(FOCUS){ var f = $("c" + FOCUS); if(f){ f.querySelector(".notice").classList.add("on"); setTimeout(function(){ f.scrollIntoView({ behavior: "smooth", block: "start" }); }, 200); FOCUS = 0; } }
+  }
+
+  function wire(o){ var el = $("c" + o.row), r = o.r;
+    var key = "nx_gc_" + r[1]; try { el.querySelector(".to").value = localStorage.getItem(key) || ""; } catch(e){}
+    el.querySelector(".open-n").onclick = function(){ el.querySelector(".notice").classList.toggle("on"); };
+    el.querySelector(".send-n").onclick = function(){
+      var to = el.querySelector(".to").value.trim(), res = el.querySelector(".result"), b = this;
+      function show(m, g){ res.textContent = m; res.className = "result on " + (g ? "good" : "bad"); }
+      if(!/@/.test(to)){ show("Add the GC's email first.", false); el.querySelector(".to").focus(); return; }
+      try { localStorage.setItem(key, to); } catch(e){}
+      var html = '<div style="font-family:Segoe UI,Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#14231B">' + esc(el.querySelector(".msg").value).replace(/\n/g, "<br>") + '</div>';
+      b.disabled = true; b.textContent = "Sending…";
+      var go = DEMO ? Promise.resolve({ ok: true }) : post({ action: "notice", row: o.row, to: to, subject: el.querySelector(".subj").value.trim(), html: html });
+      go.then(function(d){ if(d && d.ok){ r[12] = "Sent to " + to; show("Sent to " + to + ". You were copied.", true); b.style.display = "none"; }
+        else { b.disabled = false; b.textContent = "Send to the GC"; show("Didn't go through. Try again.", false); } })
+        .catch(function(){ b.disabled = false; b.textContent = "Send to the GC"; show("Didn't go through. Check your connection.", false); });
+    };
+  }
+
+  $("d-job").onchange = render;
+  $("d-close").onclick = function(){
+    var L = list(), b = this, res = $("d-close-r"), job = $("d-job").value;
+    function show(m, g){ res.textContent = m; res.className = "result on " + (g ? "good" : "bad"); }
+    if(!L.length){ show("No delays on this job yet.", false); return; }
+    var records = L.map(function(o){ var r = o.r; return [r[0], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10]].join(" | "); }).join("\n");
+    var th = 'style="border:1px solid #D3DDD6;padding:7px;text-align:left;background:#F1F5F2"', td = 'style="border:1px solid #D3DDD6;padding:7px;vertical-align:top"';
+    var total = L.reduce(function(a, o){ return a + num(o.r[9]); }, 0);
+    var html = '<table cellspacing="0" style="border-collapse:collapse;font-size:13.5px;width:100%"><tr><th ' + th + '>Date</th><th ' + th + '>Type / cause</th><th ' + th + '>Caused by</th><th ' + th + '>What happened</th><th ' + th + '>Crew</th><th ' + th + '>Person-hours</th><th ' + th + '>GC notified</th></tr>' +
+      L.map(function(o){ var r = o.r; return '<tr><td ' + td + '>' + esc(r[0]) + '</td><td ' + td + '>' + esc(r[3]) + ' - ' + esc(r[4]) + '</td><td ' + td + '>' + esc(r[5]) + '</td><td ' + td + '>' + esc(r[6]) + (r[7] ? ' (' + esc(r[7]) + ')' : '') + '</td><td ' + td + '>' + esc(r[8]) + '</td><td ' + td + '>' + esc(r[9]) + '</td><td ' + td + '>' + (r[12] ? 'Yes' : 'No') + '</td></tr>'; }).join("") +
+      '<tr><td ' + td + ' colspan="5"><b>Total</b></td><td ' + td + '><b>' + (Math.round(total * 10) / 10) + '</b></td><td ' + td + '></td></tr></table>';
+    b.disabled = true; b.textContent = "Writing the report…";
+    var go = DEMO ? Promise.resolve({ ok: true }) : post({ action: "closeout", job: job, records: records, html: html });
+    go.then(function(d){ b.disabled = false; b.textContent = "Email me the closeout report for this job";
+      if(d && d.ok) show("Sent to your email. Forward it to the GC with your extras.", true); else show("Didn't go through. Try again.", false); })
+      .catch(function(){ b.disabled = false; b.textContent = "Email me the closeout report for this job"; show("Didn't go through. Check your connection.", false); });
+  };
+
+  var DEMO_ROWS = [["2026-12-01","Riverside Clinic","Mike","Rework","Other trade","Pipefitters","Heat trace on the relocated steam line had to be removed and reinstalled after insulation was removed.","Level 2 east","2","6","Pulled home runs in corridor 2","pipefitters moved the steam line...","",""],
+    ["2026-11-28","Riverside Clinic","Mike","Delay","Waiting on GC or info","GC - RFI 14 not answered","Panel LP-2 location not confirmed; crew could not set the panel.","Mech room","2","4","Not stated","","Sent to super@gc.com 2026-11-28",""]];
+  if(!KEY && !DEMO){ $("d-list").innerHTML = '<div class="state">This link is missing its key. Use the link from your email.</div>'; $("d-sub").textContent = ""; return; }
+  var start = DEMO ? Promise.resolve({ ok: true, company: "ABC Electric", rows: DEMO_ROWS }) : post({ action: "load" });
+  start.then(function(d){
+    if(!d || !d.ok){ $("d-list").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("d-sub").textContent = ""; return; }
+    company = d.company || ""; rows = d.rows || [];
+    $("d-title").textContent = company ? company + " delays" : "Delays and rework";
+    $("d-badge").textContent = company.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
+    var jobs = {}; rows.forEach(function(r){ if(r && r[1]) jobs[r[1]] = 1; });
+    Object.keys(jobs).sort().forEach(function(j){ var o = document.createElement("option"); o.value = j; o.textContent = j; $("d-job").appendChild(o); });
+    if(FOCUS && rows[FOCUS - 2]) $("d-job").value = rows[FOCUS - 2][1];
+    $("d-sub").textContent = "Every delay and redo, ready for the GC";
+    render();
+  }).catch(function(){ $("d-list").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / boss.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "\u2039 Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

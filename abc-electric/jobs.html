@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Jobs</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;--red:#B3261E;--red-soft:#FDECEA;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr .bar{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:16px}
+#nxr .bar label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+#nxr select,#nxr input,#nxr textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;outline:none}
+#nxr select,#nxr input{height:46px;padding:0 12px}
+#nxr textarea{min-height:170px;padding:12px;line-height:1.5;resize:vertical}
+#nxr select:focus,#nxr input:focus,#nxr textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#nxr .stat{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px}
+#nxr .stat b{display:block;font-size:22px;font-weight:800}
+#nxr .stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px}
+#nxr .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+#nxr .card.focus{border:2px solid var(--accent)}
+#nxr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#nxr .ttl{font-size:18px;line-height:1.3;font-weight:800;margin:0}
+#nxr .meta{font-size:14px;color:var(--muted);margin-top:4px}
+#nxr .pill{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn)}
+#nxr .pill.rework{background:var(--red-soft);color:var(--red)}
+#nxr .sum{font-size:15px;line-height:1.5;margin:12px 0}
+#nxr dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}
+#nxr dt{color:var(--muted);font-weight:600}
+#nxr dd{margin:0;font-weight:700}
+#nxr .sent{margin-top:12px;font-size:13.5px;font-weight:800;color:var(--accent)}
+#nxr .btn{height:50px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px}
+#nxr .btn.ok{background:var(--accent);color:var(--accent-ink)}
+#nxr .btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+#nxr .btn:active{transform:scale(.98)}
+#nxr .btn:disabled{opacity:.6}
+#nxr .notice{display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+#nxr .notice.on{display:block}
+#nxr .notice label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 6px}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-reduced-motion:reduce){#nxr .btn:active{transform:none}}
+</style>
+<style>
+#nxr .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
+#nxr .tabs button{height:46px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+#nxr .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#nxr .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nxr .fl label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+#nxr .fl textarea{min-height:110px}
+#nxr .pill.done{background:var(--field);color:var(--muted)}
+#nxr .pill.go{background:var(--accent-soft);color:var(--accent)}
+#nxr .ed{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+#nxr .ed.on{display:block}
+#nxr .link{font-size:13.5px;word-break:break-all;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+#nxr .small{font-size:13.5px;color:var(--muted);line-height:1.45}
+@media (max-width:520px){#nxr .grid2{grid-template-columns:1fr}}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <div class="head"><div class="badge" id="j-badge">··</div><div><h1 id="j-title">Jobs</h1><p id="j-sub">Loading…</p></div></div>
+  <div class="tabs"><button type="button" id="tab-j" aria-pressed="true">Jobs</button><button type="button" id="tab-f" aria-pressed="false">Fill-in</button><button type="button" id="tab-h" aria-pressed="false">Bid vs actual</button></div>
+  <div id="v-j">
+    <div class="bar"><div class="small">Jobs here fill the job list on every foreman form. The job's PM gets its delay reports. Steps show on the fill-in page.</div>
+      <button type="button" class="btn ok" id="j-add">Add a job</button><div id="j-new"></div></div>
+    <div id="j-list"><div class="state">Loading…</div></div>
+  </div>
+  <div id="v-h" style="display:none">
+    <div class="bar"><div class="small">Before you price a new job, look at what similar jobs really took. Close a job (Edit → Status: Done) to add it here.</div>
+      <label for="h-q" style="margin-top:12px">Search past jobs</label><input id="h-q" placeholder="e.g. clinic, warehouse, MCC, fit-out">
+      <div class="stats"><div class="stat"><b id="h-n">0</b><span>Closed jobs</span></div><div class="stat"><b id="h-h">-</b><span>Avg hours vs bid</span></div><div class="stat"><b id="h-m">-</b><span>Avg material vs bid</span></div></div></div>
+    <div id="h-list"></div>
+  </div>
+  <div id="v-f" style="display:none">
+    <div class="bar"><label for="f-job">Job</label><select id="f-job"><option value="">All jobs</option></select>
+      <div class="stats"><div class="stat"><b id="f-o">0</b><span>Open</span></div><div class="stat"><b id="f-s">0</b><span>In progress</span></div><div class="stat"><b id="f-d">0</b><span>Done</span></div></div>
+      <button type="button" class="btn ok" id="f-add">Add fill-in work</button><div id="f-new"></div>
+      <div class="small" style="margin-top:14px">Foremen open this page when the crew is waiting:</div><div class="link" id="f-link"></div></div>
+    <div id="f-list"></div>
+  </div>
+</div></div>
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/uolzheg59hm7dwc7fj3o7qdhq6h967iq";
+  /* ================================ */
+  /* Jobs: A job #, B name, C customer/GC, D GC email, E PM name, F PM email, G status, H steps, I bid hours, J bid material $, K notes
+     Fill-in: A id, B job, C task, D est hours, E status, F who, G date done, H hours spent, I note */
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1";
+  var $ = function(id){ return document.getElementById(id); };
+  var J = [], T = [];
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG); b.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function res(el, m, g){ el.textContent = m; el.className = "result on " + (g ? "good" : "bad"); }
+  $("f-link").textContent = location.origin + location.pathname.replace(/[^\/]*$/, "") + "fillin.html";
+
+  var JF = [["Job #","e.g. J-104"],["Job name","e.g. Riverside Clinic"],["Customer / GC",""],["GC email",""],["PM name",""],["PM email","Gets this job's delay reports"],["Status",""],["Steps (one per line)","Rough-in level 1\nPull home runs\nSet panels…"],["Bid hours",""],["Bid material $",""],["Notes",""],["Actual hours","Total hours from timesheets"],["Actual material $","From POs and invoices"],["What we learned","Where did hours go over or under? e.g. long pulls, no pull points"]];
+  function jobForm(r, row){ r = r || []; var h = '<div class="fl">';
+    JF.forEach(function(f, i){
+      if(i === 6){ h += '<label>Status</label><select data-i="6"><option' + (r[6] !== "Done" ? ' selected' : '') + '>Active</option><option' + (r[6] === "Done" ? ' selected' : '') + '>Done</option></select>'; return; }
+      if(i === 11){ h += '<div class="small" style="margin-top:16px;font-weight:800;color:var(--ink)">Close-out (fill in when the job is done)</div>'; }
+      if(i === 7 || i === 10 || i === 13){ h += '<label>' + f[0] + '</label><textarea data-i="' + i + '" placeholder="' + esc(f[1]) + '">' + esc(r[i]) + '</textarea>'; return; }
+      if(i % 2 === 0 && i < 6 || i === 8 || i === 11) h += '<div class="grid2">';
+      h += '<div><label>' + f[0] + '</label><input data-i="' + i + '" value="' + esc(r[i]) + '" placeholder="' + esc(f[1]) + '"' + (i === 3 || i === 5 ? ' type="email"' : '') + (i === 8 || i === 9 || i === 11 || i === 12 ? ' inputmode="decimal"' : '') + '></div>';
+      if(i % 2 === 1 && i < 6 || i === 9 || i === 12) h += '</div>';
+    });
+    return h + '<button type="button" class="btn ok sv">Save job</button><div class="result"></div></div>'; }
+  function wireJob(box, row){ box.querySelector(".sv").onclick = function(){
+    var v = []; Array.prototype.forEach.call(box.querySelectorAll("[data-i]"), function(e){ v[+e.dataset.i] = e.value.trim(); });
+    var r = box.querySelector(".result"); if(!v[1]){ res(r, "Give the job a name.", false); return; }
+    var b = this; b.disabled = true; b.textContent = "Saving…";
+    (DEMO ? Promise.resolve({ ok: true }) : post({ action: "job", row: row || "", vals: JSON.stringify(v) })).then(function(d){
+      b.disabled = false; b.textContent = "Save job";
+      if(d && d.ok){ res(r, "Saved.", true); setTimeout(load, 700); } else res(r, "Didn't save. Try again.", false); })
+      .catch(function(){ b.disabled = false; b.textContent = "Save job"; res(r, "Didn't save. Check your connection.", false); }); }; }
+
+  function renderJobs(){
+    var L = []; J.forEach(function(r, i){ if(r && r[1]) L.push({ row: i + 2, r: r }); });
+    if(!L.length){ $("j-list").innerHTML = '<div class="state">No jobs yet. Add your first one.</div>'; return; }
+    $("j-list").innerHTML = L.map(function(o){ var r = o.r, n = (r[7] || "").split(/\n+/).filter(Boolean).length;
+      return '<div class="card" id="j' + o.row + '"><div class="top"><div><p class="ttl">' + esc(r[1]) + '</p><div class="meta">' + esc([r[0], r[2]].filter(Boolean).join(" · ")) + '</div></div><span class="pill ' + (r[6] === "Done" ? 'done' : 'go') + '">' + esc(r[6] || "Active") + '</span></div>' +
+        '<dl style="margin-top:12px"><dt>PM</dt><dd>' + esc(r[4] || "Not set (goes to you)") + '</dd><dt>Steps</dt><dd>' + n + '</dd>' + (r[8] ? '<dt>Bid</dt><dd>' + esc(r[8]) + ' h' + (r[9] ? ' · $' + esc(r[9]) + ' material' : '') + '</dd>' : '') + '</dl>' +
+        '<button type="button" class="btn ghost op">Edit</button><div class="ed">' + jobForm(r, o.row) + '</div></div>'; }).join("");
+    L.forEach(function(o){ var el = $("j" + o.row); el.querySelector(".op").onclick = function(){ el.querySelector(".ed").classList.toggle("on"); }; wireJob(el, o.row); });
+  }
+  $("j-add").onclick = function(){ var n = $("j-new"); if(n.innerHTML){ n.innerHTML = ""; return; } n.innerHTML = jobForm(["","","","","","","Active"], ""); wireJob(n, ""); };
+
+  function pct(a, b){ a = parseFloat(String(a).replace(/[^0-9.]/g, "")); b = parseFloat(String(b).replace(/[^0-9.]/g, "")); return (a && b) ? Math.round((a - b) / b * 100) : null; }
+  function sign(p){ return p == null ? "-" : (p > 0 ? "+" : "") + p + "%"; }
+  function renderHist(){ var words = $("h-q").value.toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length > 2; });
+    var L = []; J.forEach(function(r, i){ if(r && r[1] && r[6] === "Done" && (r[11] || r[12])) L.push({ row: i + 2, r: r, hp: pct(r[11], r[8]), mp: pct(r[12], r[9]) }); });
+    function avg(k){ var v = L.map(function(o){ return o[k]; }).filter(function(x){ return x != null; }); return v.length ? Math.round(v.reduce(function(a, b){ return a + b; }, 0) / v.length) : null; }
+    $("h-n").textContent = L.length; $("h-h").textContent = sign(avg("hp")); $("h-m").textContent = sign(avg("mp"));
+    if(words.length){ L.forEach(function(o){ var t = (o.r.join(" ")).toLowerCase(); o.score = words.filter(function(w){ return t.indexOf(w) >= 0; }).length; }); L = L.filter(function(o){ return o.score; }).sort(function(a, b){ return b.score - a.score; }); }
+    if(!L.length){ $("h-list").innerHTML = '<div class="state">' + (words.length ? 'No closed job matches that.' : 'No closed jobs yet. When a job is done, open it, set Status to Done and fill in the actual hours and material.') + '</div>'; return; }
+    $("h-list").innerHTML = L.map(function(o){ var r = o.r;
+      return '<div class="card"><div class="top"><div><p class="ttl">' + esc(r[1]) + '</p><div class="meta">' + esc([r[0], r[2]].filter(Boolean).join(" · ")) + '</div></div><span class="pill ' + (o.hp > 10 ? 'bad' : 'go') + '" style="' + (o.hp > 10 ? 'background:var(--red-soft);color:var(--red)' : '') + '">Hours ' + sign(o.hp) + '</span></div>' +
+        '<dl style="margin-top:12px"><dt>Hours</dt><dd>bid ' + esc(r[8] || "-") + ' · actual ' + esc(r[11] || "-") + '</dd><dt>Material</dt><dd>bid $' + esc(r[9] || "-") + ' · actual $' + esc(r[12] || "-") + ' (' + sign(o.mp) + ')</dd></dl>' +
+        (r[13] ? '<p class="sum" style="margin-bottom:0"><b>What we learned:</b> ' + esc(r[13]) + '</p>' : '') + '</div>'; }).join(""); }
+  $("h-q").oninput = renderHist; if(q.get("q")) $("h-q").value = q.get("q");
+  function jobNames(){ return J.filter(function(r){ return r && r[1] && r[6] !== "Done"; }).map(function(r){ return r[1]; }); }
+  function taskForm(t){ t = t || []; var opts = ["Any job"].concat(jobNames()); if(t[1] && opts.indexOf(t[1]) < 0) opts.push(t[1]);
+    return '<div class="fl"><label>Job</label><select class="tj">' + opts.map(function(j){ return '<option' + (j === t[1] ? ' selected' : '') + '>' + esc(j) + '</option>'; }).join("") + '</select>' +
+      '<label>What should the crew do?</label><textarea class="tt" placeholder="e.g. Prefab 4in boxes with mud rings for level 2">' + esc(t[2]) + '</textarea>' +
+      '<div class="grid2"><div><label>About how many hours?</label><input class="th" inputmode="decimal" value="' + esc(t[3]) + '"></div><div><label>Status</label><select class="ts">' + ["Open","Started","Done"].map(function(s){ return '<option' + (s === (t[4] || "Open") ? ' selected' : '') + '>' + s + '</option>'; }).join("") + '</select></div></div>' +
+      '<button type="button" class="btn ok sv">Save</button><div class="result"></div></div>'; }
+  function wireTask(box, row, t){ t = t || [];
+    box.querySelector(".sv").onclick = function(){ var r = box.querySelector(".result"), task = box.querySelector(".tt").value.trim();
+      if(!task){ res(r, "Write what the crew should do.", false); return; }
+      var v = [t[0] || ("F-" + Date.now().toString(36).toUpperCase()), box.querySelector(".tj").value, task, box.querySelector(".th").value.trim(), box.querySelector(".ts").value, t[5] || "", t[6] || "", t[7] || "", t[8] || ""];
+      var b = this; b.disabled = true; b.textContent = "Saving…";
+      (DEMO ? Promise.resolve({ ok: true }) : post({ action: "tasksave", row: row || "", vals: JSON.stringify(v) })).then(function(d){
+        b.disabled = false; b.textContent = "Save";
+        if(d && d.ok){ res(r, "Saved.", true); setTimeout(load, 700); } else res(r, "Didn't save. Try again.", false); })
+        .catch(function(){ b.disabled = false; b.textContent = "Save"; res(r, "Didn't save. Check your connection.", false); }); }; }
+  function renderTasks(){
+    var sel = $("f-job").value, keep = sel; $("f-job").innerHTML = '<option value="">All jobs</option>' + ["Any job"].concat(jobNames()).map(function(j){ return '<option>' + esc(j) + '</option>'; }).join(""); $("f-job").value = keep;
+    var L = []; T.forEach(function(t, i){ if(t && t[2] && (!sel || t[1] === sel)) L.push({ row: i + 2, t: t }); });
+    $("f-o").textContent = L.filter(function(o){ return (o.t[4] || "Open") === "Open"; }).length;
+    $("f-s").textContent = L.filter(function(o){ return o.t[4] === "Started"; }).length;
+    $("f-d").textContent = L.filter(function(o){ return o.t[4] === "Done"; }).length;
+    if(!L.length){ $("f-list").innerHTML = '<div class="state">No fill-in work yet. Add tasks crews can do when they are waiting: prefab, labels, inventory count, cleanup.</div>'; return; }
+    var order = { Started: 0, Open: 1, Done: 2 }; L.sort(function(a, b){ return (order[a.t[4] || "Open"] - order[b.t[4] || "Open"]) || b.row - a.row; });
+    $("f-list").innerHTML = L.map(function(o){ var t = o.t, s = t[4] || "Open";
+      return '<div class="card" id="f' + o.row + '"><div class="top"><div><p class="ttl">' + esc(t[2]) + '</p><div class="meta">' + esc(t[1]) + (t[3] ? ' · about ' + esc(t[3]) + ' h' : '') + '</div></div><span class="pill ' + (s === "Done" ? 'done' : s === "Started" ? 'go' : '') + '">' + esc(s) + '</span></div>' +
+        (t[5] ? '<dl style="margin-top:12px"><dt>Crew</dt><dd>' + esc(t[5]) + '</dd>' + (t[6] ? '<dt>Done</dt><dd>' + esc(t[6]) + (t[7] ? ' · ' + esc(t[7]) + ' h' : '') + '</dd>' : '') + (t[8] ? '<dt>Note</dt><dd>' + esc(t[8]) + '</dd>' : '') + '</dl>' : '') +
+        '<button type="button" class="btn ghost op">Edit</button><div class="ed">' + taskForm(t) + '</div></div>'; }).join("");
+    L.forEach(function(o){ var el = $("f" + o.row); el.querySelector(".op").onclick = function(){ el.querySelector(".ed").classList.toggle("on"); }; wireTask(el, o.row, o.t); });
+  }
+  $("f-job").onchange = renderTasks;
+  $("f-add").onclick = function(){ var n = $("f-new"); if(n.innerHTML){ n.innerHTML = ""; return; } n.innerHTML = taskForm(["", $("f-job").value || "Any job"]); wireTask(n, "", null); };
+  function tab(t){ ["j","f","h"].forEach(function(x){ $("tab-" + x).setAttribute("aria-pressed", x === t); $("v-" + x).style.display = x === t ? "" : "none"; }); }
+  $("tab-j").onclick = function(){ tab("j"); }; $("tab-f").onclick = function(){ tab("f"); }; $("tab-h").onclick = function(){ tab("h"); };
+  if(q.get("tab") === "fill") tab("f"); if(q.get("tab") === "history") tab("h");
+
+  var DEMO_D = { ok: true, company: "ABC Electric", ranges: [{ values: [["J-101","Riverside Clinic","Stuart Builders","super@sb.com","Dana","dana@abc.com","Active","Rough-in level 1\nRough-in level 2\nPull home runs","640","38000"],["J-102","Sherwood Park warehouse","Owner direct","","","","Active",""],["J-088","Westgate Dental fit-out","Stuart Builders","","","","Done","","420","26000","","548","24100","Wire pulls ran long: long runs, no pull points. Add pull points or 25-30 h on pulls."]] },
+    { values: [["F-1","Any job","Count shop inventory: wire, boxes, breakers.","4","Open"],["F-2","Riverside Clinic","Prefab 4in boxes with mud rings for level 2.","6","Started","Mike"],["F-3","Riverside Clinic","Label home runs.","3","Done","Jordan","2026-12-01","3","Low on labels"]] }] };
+  function load(){
+    if(!KEY && !DEMO){ $("j-list").innerHTML = '<div class="state">This link is missing its key. Use the link from your email.</div>'; $("j-sub").textContent = ""; return; }
+    (DEMO ? Promise.resolve(DEMO_D) : post({ action: "load" })).then(function(d){
+      if(!d || !d.ok){ $("j-list").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("j-sub").textContent = ""; return; }
+      var R = d.ranges || []; J = (R[0] && R[0].values) || []; T = (R[1] && R[1].values) || [];
+      var c = d.company || ""; $("j-title").textContent = c ? c + " jobs" : "Jobs";
+      $("j-badge").textContent = c.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
+      $("j-sub").textContent = "Jobs, PMs, steps and fill-in work"; $("j-new").innerHTML = ""; $("f-new").innerHTML = "";
+      renderJobs(); renderTasks(); renderHist();
+    }).catch(function(){ $("j-list").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
+  }
+  load();
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / boss.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "\u2039 Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

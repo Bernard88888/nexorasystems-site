@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Parts orders to approve</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;--red:#B3261E;--red-soft:#FDECEA;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 20px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px}
+#nxr .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:16px}
+#nxr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
+#nxr .job{font-size:19px;font-weight:800;margin:0}
+#nxr .meta{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.4}
+#nxr .pill{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+#nxr .pill.today{background:var(--red-soft);color:var(--red)}
+#nxr .said{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.45;color:var(--muted);margin:10px 0 14px}
+#nxr .said b{color:var(--ink);font-weight:700}
+#nxr .line{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:76px 80px 1fr 34px;gap:8px;align-items:start}
+#nxr .line.guess{border-color:#E6C873;background:var(--warn-soft)}
+#nxr .line.new{border-color:#E9A79F;background:var(--red-soft)}
+#nxr .line input{width:100%;height:40px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 9px;outline:none}
+#nxr .line input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr .line .qty{grid-column:1;grid-row:1}#nxr .line .unit{grid-column:2;grid-row:1}#nxr .line .del{grid-column:4;grid-row:1}#nxr .line .desc{grid-column:1 / span 4;grid-row:2}#nxr .line .nums{grid-row:3}#nxr .line .tag{grid-row:4}
+#nxr .line .nums{grid-column:1 / span 4;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nxr .line .nums input{font-weight:500;font-size:14px}
+#nxr .tag{grid-column:1 / span 4;font-size:12.5px;font-weight:700;line-height:1.35}
+#nxr .tag.known{color:var(--accent)}#nxr .tag.guess{color:var(--warn)}#nxr .tag.new{color:var(--red)}
+#nxr .del{width:34px;height:40px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px;display:grid;place-items:center}
+#nxr .del:hover{background:var(--field)}
+#nxr .add{width:100%;height:42px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin:2px 0 14px}
+#nxr .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#nxr label{display:block;font-size:13px;font-weight:700;margin:0 0 5px;color:var(--muted)}
+#nxr .row2 input,#nxr textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;outline:none}
+#nxr .row2 input{height:44px;padding:0 12px}
+#nxr textarea{min-height:64px;padding:10px 12px;resize:vertical}
+#nxr .acts{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:12px}
+#nxr .btn{height:52px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:8px}
+#nxr .btn.ok{background:var(--accent);color:var(--accent-ink)}
+#nxr .btn.back{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+#nxr .btn:disabled{opacity:.6}
+#nxr .back-box{display:none;margin-top:10px}
+#nxr .back-box.on{display:block}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+#nxr .card.done{opacity:.75}
+#nxr h2{font-size:16px;font-weight:800;margin:26px 0 10px;color:var(--muted)}
+#nxr .hist{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#nxr .hist div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+#nxr .hist div:first-child{border-top:0}
+#nxr .hist b{font-weight:800}
+@media (max-width:520px){#nxr .acts{grid-template-columns:1fr}#nxr .acts .ok{order:-1}}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <div class="head">
+    <div class="badge" id="r-badge">··</div>
+    <div><h1 id="r-title">Parts orders</h1><p id="r-sub">Loading…</p></div>
+  </div>
+  <div id="r-list"><div class="state">Loading orders…</div></div>
+  <h2 id="r-hist-h" style="display:none">Recently sent</h2>
+  <div class="hist" id="r-hist" style="display:none"></div>
+</div></div>
+
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/ghbz5vpxnpqzpv1rg1nv8dcz11s1r2bf";
+  /* ================================ */
+  /* Orders tab columns: A id, B created, C status, D job, E by, F store, G needed, H delivery, I said,
+     J lines JSON, K PO, L WO, M approved by, N approved at, O note, P orderer cell, Q store email */
+
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1";
+  var $ = function(id){ return document.getElementById(id); };
+  var stores = [], approver = "", company = "";
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function initials(n){ return (n || "").replace(/\(.*?\)/g,"").split(/\s+/).filter(Boolean).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··"; }
+  function post(data){
+    var body = new URLSearchParams(data); body.set("client", CLIENT_SLUG); body.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: body }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); });
+  }
+  function parseLines(j){
+    try { var o = JSON.parse(j); return (o.lines || o || []).map(function(l){ return {
+      qty: l.qty || "", unit: l.unit || "ea", said: l.said || "", sup: l.supplier_part || "", mfr: l.mfr_part || "",
+      desc: l.description || "", match: l.match || "new", note: l.note || "" }; });
+    } catch(e){ return []; }
+  }
+  var TAG = { known: "Matched to a part you've bought before", guess: "Best guess - check the part number", new: "Not sure - please fill in" };
+
+  function lineHtml(l, i){
+    var m = l.match === "known" || l.match === "guess" ? l.match : "new";
+    return '<div class="line ' + m + '" data-i="' + i + '">' +
+      '<input class="qty" inputmode="decimal" value="' + esc(l.qty) + '" aria-label="Quantity">' +
+      '<input class="unit" value="' + esc(l.unit) + '" aria-label="Unit">' +
+      '<input class="desc" value="' + esc(l.desc) + '" placeholder="Description" aria-label="Description">' +
+      '<button type="button" class="del" aria-label="Remove line"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="nums"><input class="sup" value="' + esc(l.sup) + '" placeholder="Store part #" aria-label="Store part number">' +
+      '<input class="mfr" value="' + esc(l.mfr) + '" placeholder="Mfr part #" aria-label="Manufacturer part number"></div>' +
+      '<div class="tag ' + m + '">' + TAG[m] + (l.said ? ' · said "' + esc(l.said) + '"' : '') + (l.note ? ' · ' + esc(l.note) : '') + '</div>' +
+    '</div>';
+  }
+
+  function render(rows){
+    var pending = [], sent = [];
+    rows.forEach(function(r, i){ var row = i + 2; if(!r[0]) return;
+      if(r[2] === "Pending") pending.push({ row: row, r: r }); else if(r[10]) sent.push(r); });
+    $("r-sub").textContent = pending.length ? pending.length + " order" + (pending.length > 1 ? "s" : "") + " waiting for approval" : "Nothing waiting. You're all caught up.";
+    if(!pending.length){ $("r-list").innerHTML = '<div class="state">No parts orders waiting for approval.</div>'; }
+    else $("r-list").innerHTML = pending.map(card).join("");
+    pending.forEach(wire);
+    var recent = sent.slice(-8).reverse();
+    if(recent.length){ $("r-hist-h").style.display = ""; $("r-hist").style.display = "";
+      $("r-hist").innerHTML = recent.map(function(r){ return '<div><span><b>PO ' + esc(r[10]) + '</b> · ' + esc(r[3]) + '</span><span style="color:var(--muted)">' + esc(r[5]) + '</span></div>'; }).join(""); }
+  }
+
+  function card(o){
+    var r = o.r, lines = parseLines(r[9]);
+    o.lines = lines;
+    return '<div class="card" id="c' + o.row + '">' +
+      '<div class="top"><div><p class="job">' + esc(r[3]) + '</p><div class="meta">' + esc(r[4]) + ' · ' + esc(r[5]) + '<br>' + esc(r[7]) + ' · sent ' + esc(r[1]) + '</div></div>' +
+      '<span class="pill' + (r[6] === "Today" ? ' today' : '') + '">' + esc(r[6] || "") + '</span></div>' +
+      '<div class="said"><b>What they said:</b> ' + esc(r[8]) + '</div>' +
+      '<div class="lines">' + lines.map(lineHtml).join("") + '</div>' +
+      '<button type="button" class="add">+ Add a line</button>' +
+      '<div class="row2"><div><label>WO # (optional)</label><input class="wo" value="' + esc(r[11] || "") + '" placeholder="e.g. WO-5521"></div>' +
+      '<div><label>Approved by</label><input class="by" value="' + esc(approver) + '"></div></div>' +
+      '<label>Note to the store (optional)</label><textarea class="note" placeholder="e.g. Call Mike when it\'s ready: 780-555-0101"></textarea>' +
+      '<div class="acts"><button type="button" class="btn back">Send back</button><button type="button" class="btn ok">Approve and send PO</button></div>' +
+      '<div class="back-box"><label>What does the foreman need to fix?</label><textarea class="reason" placeholder="e.g. Which box depth, 1-1/2 or 2-1/8?"></textarea>' +
+      '<button type="button" class="btn back confirm-back" style="width:100%;margin-top:8px">Send it back</button></div>' +
+      '<div class="result"></div></div>';
+  }
+
+  function readLines(el){
+    return Array.prototype.map.call(el.querySelectorAll(".line"), function(L){
+      var g = function(c){ return L.querySelector("." + c).value.trim(); };
+      return { qty: g("qty"), unit: g("unit"), sup: g("sup"), mfr: g("mfr"), desc: g("desc"), said: "" };
+    }).filter(function(l){ return l.qty && l.desc; });
+  }
+
+  function wire(o){
+    var el = $("c" + o.row), r = o.r;
+    function bindDel(){ Array.prototype.forEach.call(el.querySelectorAll(".del"), function(b){ b.onclick = function(){ b.parentNode.remove(); }; }); }
+    bindDel();
+    el.querySelector(".add").onclick = function(){
+      var box = el.querySelector(".lines"), d = document.createElement("div");
+      d.innerHTML = lineHtml({ qty: "1", unit: "ea", desc: "", sup: "", mfr: "", match: "new", note: "added by approver" }, 99);
+      box.appendChild(d.firstChild); bindDel(); box.lastChild.querySelector(".desc").focus();
+    };
+    function result(msg, good){ var x = el.querySelector(".result"); x.textContent = msg; x.className = "result on " + (good ? "good" : "bad"); }
+    function lock(on){ Array.prototype.forEach.call(el.querySelectorAll("button,input,textarea"), function(b){ b.disabled = on; }); }
+
+    el.querySelector(".ok").onclick = function(){
+      var lines = readLines(el), by = el.querySelector(".by").value.trim() || approver, wo = el.querySelector(".wo").value.trim(), note = el.querySelector(".note").value.trim();
+      if(!lines.length){ result("Add at least one line with a quantity and description.", false); return; }
+      var saidMap = (o.lines || []);
+      lines.forEach(function(l, i){ l.said = saidMap[i] ? saidMap[i].said : ""; });
+      var linesJson = JSON.stringify({ lines: lines.map(function(l){ return { qty: l.qty, unit: l.unit, said: l.said, supplier_part: l.sup, mfr_part: l.mfr, description: l.desc, match: "approved" }; }) });
+      var st = stores.filter(function(s){ return s[0] === r[5]; })[0] || [];
+      var tbl = '<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;width:100%;margin:6px 0 14px">' +
+        '<tr style="background:#F1F5F2;text-align:left"><th style="border:1px solid #D3DDD6">Qty</th><th style="border:1px solid #D3DDD6">Store part #</th><th style="border:1px solid #D3DDD6">Mfr part #</th><th style="border:1px solid #D3DDD6">Description</th></tr>' +
+        lines.map(function(l){ return '<tr><td style="border:1px solid #D3DDD6;white-space:nowrap"><b>' + esc(l.qty) + '</b> ' + esc(l.unit) + '</td><td style="border:1px solid #D3DDD6">' + esc(l.sup) + '</td><td style="border:1px solid #D3DDD6">' + esc(l.mfr) + '</td><td style="border:1px solid #D3DDD6">' + esc(l.desc) + '</td></tr>'; }).join("") +
+        '</table>' + (note ? '<p><b>Note:</b> ' + esc(note) + '</p>' : '');
+      var rowsOut = lines.map(function(l){ return ["__DATE__", "__PO__", r[3], r[5], l.sup, l.mfr, l.desc, l.qty, l.unit, l.said]; });
+      lock(true); el.querySelector(".ok").textContent = "Sending to the store…";
+      var go = DEMO ? Promise.resolve({ ok: true, po: "2026-0147" }) :
+        post({ action: "approve", row: o.row, id: r[0], by: by, wo: wo, account: st[2] || "",
+          vals: JSON.stringify([[linesJson, "__PO__", wo, by, "__NOW__", note]]),
+          lines_rows: JSON.stringify(rowsOut), email_html: tbl });
+      go.then(function(d){
+        if(d && d.ok){ el.classList.add("done"); el.querySelector(".acts").style.display = "none";
+          result("Sent. PO " + d.po + " went to " + r[5] + ", and " + (r[4] || "the foreman") + " gets the PO number.", true); }
+        else if(d && d.already){ el.classList.add("done"); el.querySelector(".acts").style.display = "none"; result("Already handled: " + d.status, false); }
+        else { lock(false); el.querySelector(".ok").textContent = "Approve and send PO"; result("Didn't go through. Check your connection and try again.", false); }
+      }).catch(function(){ lock(false); el.querySelector(".ok").textContent = "Approve and send PO"; result("Didn't go through. Check your connection and try again.", false); });
+    };
+
+    el.querySelector(".acts .back").onclick = function(){ el.querySelector(".back-box").classList.add("on"); el.querySelector(".reason").focus(); };
+    el.querySelector(".confirm-back").onclick = function(){
+      var reason = el.querySelector(".reason").value.trim(), by = el.querySelector(".by").value.trim() || approver;
+      if(!reason){ result("Say what needs fixing so the foreman knows.", false); return; }
+      lock(true);
+      var go = DEMO ? Promise.resolve({ ok: true }) :
+        post({ action: "sendback", row: o.row, id: r[0], by: by, reason: reason, vals: JSON.stringify([[r[9] || "", "", "", by, "__NOW__", reason]]) });
+      go.then(function(d){
+        if(d && d.ok){ el.classList.add("done"); el.querySelector(".acts").style.display = "none"; el.querySelector(".back-box").classList.remove("on");
+          result("Sent back to " + (r[4] || "the foreman") + ".", true); }
+        else { lock(false); result("Didn't go through. Try again.", false); }
+      }).catch(function(){ lock(false); result("Didn't go through. Try again.", false); });
+    };
+  }
+
+  var DEMO_ROWS = [
+    ["R261130-2101AB","2026-11-30 21:01","Pending","Riverside Clinic","Mike Tremblay","EECOL Electric - Edmonton","Tomorrow","Pickup at counter",
+     "Two coils of 12/2 MC, eight 20 amp single pole QO breakers, a box of 4 inch square boxes with single gang mud rings, and 2 boxes of 1/2 inch EMT connectors",
+     JSON.stringify({lines:[
+       {qty:2,unit:"coil",said:"12/2 MC",supplier_part:"DEMO-1001",mfr_part:"",description:"12/2 MC cable aluminum armour 75m coil",match:"known",note:""},
+       {qty:8,unit:"ea",said:"20 amp single pole QO",supplier_part:"DEMO-1002",mfr_part:"QO120",description:"Square D QO 20A 1-pole breaker",match:"known",note:""},
+       {qty:1,unit:"box",said:"4 inch square boxes",supplier_part:"DEMO-1004",mfr_part:"",description:"4in square box 2-1/8 deep",match:"known",note:"history is by the each; confirm box qty"},
+       {qty:2,unit:"box",said:"1/2 inch EMT connectors",supplier_part:"",mfr_part:"",description:"1/2in EMT set screw connector",match:"guess",note:""}]}),
+     "","","","","","",""]];
+
+  if(!KEY && !DEMO){ $("r-list").innerHTML = '<div class="state">This link is missing its key. Use the link from your email or text.</div>'; $("r-sub").textContent = ""; return; }
+  var start = DEMO ? Promise.resolve({ ok: true, company: "ABC Electric (demo)", approver: "Bernard", rows: DEMO_ROWS, stores: [["EECOL Electric - Edmonton","","100234"]] }) : post({ action: "load" });
+  start.then(function(d){
+    if(!d || !d.ok){ $("r-list").innerHTML = '<div class="state">This review link is not valid any more. Ask Nexora for a new one.</div>'; $("r-sub").textContent = ""; return; }
+    company = d.company || ""; approver = d.approver || ""; stores = d.stores || [];
+    $("r-title").textContent = company || "Parts orders"; $("r-badge").textContent = initials(company);
+    render(d.rows || []);
+  }).catch(function(){ $("r-list").innerHTML = '<div class="state">Could not load orders. Check your connection and refresh.</div>'; });
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / boss.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "\u2039 Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

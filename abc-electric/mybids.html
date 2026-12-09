@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Bids</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;--red:#B3261E;--red-soft:#FDECEA;--blue:#1F5A8A;--blue-soft:#E4EEF7;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr h2{font-size:18px;font-weight:800;margin:18px 0 6px}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
+#nxr .tabs button{height:46px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+#nxr .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#nxr .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+#nxr .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+#nxr .stat b{display:block;font-size:22px;font-weight:800}
+#nxr .stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
+#nxr .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+#nxr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#nxr .ttl{font-size:18px;line-height:1.3;font-weight:800;margin:0}
+#nxr .meta{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+#nxr .pill{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);white-space:nowrap}
+#nxr .pill.won{background:var(--accent-soft);color:var(--accent)}
+#nxr .pill.lost{background:var(--red-soft);color:var(--red)}
+#nxr .pill.sent{background:var(--blue-soft);color:var(--blue)}
+#nxr .big{font-size:22px;font-weight:800;margin-top:10px}
+#nxr select,#nxr input,#nxr textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;outline:none}
+#nxr select,#nxr input{height:46px;padding:0 12px}
+#nxr textarea{min-height:90px;padding:12px;line-height:1.5;resize:vertical}
+#nxr select:focus,#nxr input:focus,#nxr textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+#nxr .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nxr .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+#nxr .line{display:grid;grid-template-columns:1fr 90px 44px;gap:8px;margin-bottom:8px}
+#nxr .line button{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:800;color:var(--red);cursor:pointer}
+#nxr .tot{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+#nxr .tot div{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+#nxr .tot .grand{font-size:19px;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+#nxr .hist{background:var(--warn-soft);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14px;line-height:1.5;color:var(--warn)}
+#nxr .hist b{color:var(--ink)}
+#nxr .hist ul{margin:6px 0 0;padding-left:18px}
+#nxr .btn{height:50px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;text-decoration:none}
+#nxr .btn.ok{background:var(--accent);color:var(--accent-ink)}
+#nxr .btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+#nxr .btn.small{height:42px;font-size:14.5px}
+#nxr .btn:disabled{opacity:.6}
+#nxr .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nxr .ed{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:4px}
+#nxr .ed.on{display:block}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+#nxr .small{font-size:13px;color:var(--muted)}
+#nxr .from{background:var(--blue-soft);color:var(--blue);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14.5px;margin-bottom:12px}
+@media (max-width:520px){#nxr .grid3{grid-template-columns:1fr 1fr}}
+@media print{body *{visibility:hidden}#print,#print *{visibility:visible}#print{position:absolute;left:0;top:0;width:100%}}
+#print{display:none;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#14231B;padding:30px}
+@media print{#print{display:block}}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <div class="head"><div class="badge" id="m-badge">··</div><div><h1 id="m-title">Bids</h1><p id="m-sub">Loading…</p></div></div>
+  <div class="tabs" role="tablist">
+    <button type="button" data-t="list" aria-pressed="true">Bids</button>
+    <button type="button" data-t="new" aria-pressed="false">New bid</button>
+    <button type="button" data-t="done" aria-pressed="false">Won / lost</button>
+  </div>
+  <div id="m-body"><div class="state">Loading…</div></div>
+</div></div>
+<div id="print"></div>
+
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/jyk2g57yd6g6tt35om1189hha1jdqn85";
+  var GST = 5;
+  /* ================================ */
+  /* Settings B2:B8: company, office email, owner email, -, labour rate, -, markup %
+     My Bids A:AB: 0 bid #, 1 date, 2 project, 3 customer/GC, 4 site, 5 closing date, 6 status, 7 lost reason / winning price, 8 job type, 9 size,
+       10 conditions, 11 lines JSON, 12 total hours, 13 labour rate, 14 labour $, 15 material $, 16 equipment $, 17 subs $, 18 overhead %, 19 profit %,
+       20 total before GST, 21 inclusions/exclusions, 22 source link, 23 job #, 24 notes, 25 code check JSON, 26 code reviewed by, 27 code reviewed on
+     Jobs A:P: job #, name, customer/GC, GC email, PM, PM email, status, steps, bid hours, bid material $, notes, actual hours, actual material $, learned, bid lines, bid # */
+  var TYPES = ["Commercial fit-out","Industrial / skid","Institutional","Residential","Service / maintenance","Lighting retrofit","New build","Other"];
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1";
+  var $ = function(id){ return document.getElementById(id); };
+  var SET = [], BIDS = [], CODES = [], JOBS = [], company = "", tab = "list";
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; }
+  function money(n){ return "$" + num(n).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function st(i){ return (SET[i] && SET[i][0]) || ""; }
+  function lines(j){ try { var a = JSON.parse(j || "[]"); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+  function res(el, m, g){ el.textContent = m; el.className = "result on " + (g ? "good" : "bad"); }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG); b.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function pad(r){ var v = []; for(var i = 0; i < 28; i++) v[i] = r && r[i] != null ? r[i] : ""; return v; }
+  function nextNo(){ var y = new Date().getFullYear(), n = 0; BIDS.forEach(function(r){ var m = String(r && r[0] || "").match(/^B-(\d{4})-(\d+)$/); if(m && +m[1] === y) n = Math.max(n, +m[2]); }); return "B-" + y + "-" + ("00" + (n + 1)).slice(-3); }
+  function pillCls(s){ return /won/i.test(s) ? " won" : /lost/i.test(s) ? " lost" : /sent/i.test(s) ? " sent" : ""; }
+  function words(s){ return String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length > 3; }); }
+
+  /* ---------- Similar past work ---------- */
+  function similar(type, project){
+    var out = [], pw = words(project);
+    JOBS.forEach(function(j){ if(!j || !/done|closed|complete/i.test(j[6] || "")) return;
+      var b = BIDS.filter(function(r){ return r && r[0] && r[0] === j[15]; })[0];
+      var sameType = b && type && b[8] === type, hit = pw.filter(function(w){ return words(j[1]).indexOf(w) >= 0; }).length;
+      if(!sameType && !hit) return;
+      var bh = num(j[8]), ah = num(j[11]), d = bh ? Math.round((ah - bh) / bh * 100) : null;
+      out.push("<b>" + esc(j[1]) + "</b>: bid " + bh + " h, actual " + ah + " h" + (d !== null ? " (" + (d > 0 ? "+" : "") + d + "%)" : "") + (j[13] ? ". Learned: " + esc(j[13]) : "")); });
+    BIDS.forEach(function(r){ if(!r || !type || r[8] !== type || !/won|lost/i.test(r[6] || "")) return;
+      out.push("<b>" + esc(r[2]) + "</b> (" + esc(r[6]) + "): you bid " + money(r[20]) + (r[7] ? " · " + esc(r[7]) : "")); });
+    return out.slice(0, 6);
+  }
+
+  /* ---------- Bid form ---------- */
+  function form(row, r, pre){
+    r = pad(r); pre = pre || {};
+    var isNew = !row, L = lines(r[11]); if(!L.length) L = [{ c: CODES[0] || "", h: "" }];
+    var rate = r[13] || st(4), oh = r[18] === "" ? "10" : r[18], pr = r[19] === "" ? (st(6) || "10") : r[19];
+    var v = function(i, p){ return esc(isNew && pre[p] ? pre[p] : r[i]); };
+    var codeOpts = function(sel){ return CODES.map(function(c){ return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join("") + (sel && CODES.indexOf(sel) < 0 ? '<option selected>' + esc(sel) + '</option>' : ''); };
+    return '<div class="fm">' +
+      (isNew && pre.project ? '<div class="from">From Lead generation: ' + esc(pre.project) + '</div>' : '') +
+      '<label>Project</label><input data-i="2" value="' + v(2, "project") + '" placeholder="e.g. Leduc Fire Hall Renovation">' +
+      '<div class="grid2"><div><label>Customer / GC</label><input data-i="3" value="' + v(3, "gc") + '"></div><div><label>Site</label><input data-i="4" value="' + v(4, "site") + '"></div></div>' +
+      '<div class="grid2"><div><label>Closing date</label><input data-i="5" type="date" value="' + v(5, "close") + '"></div><div><label>Project type</label><select data-i="8">' + TYPES.map(function(t){ return '<option' + (t === r[8] ? ' selected' : '') + '>' + t + '</option>'; }).join("") + '</select></div></div>' +
+      '<div class="grid2"><div><label>Size</label><input data-i="9" value="' + esc(r[9]) + '" placeholder="e.g. 12,000 sq ft, 400 A"></div><div><label>Site conditions</label><input data-i="10" value="' + esc(r[10]) + '" placeholder="e.g. occupied, nights, winter"></div></div>' +
+      '<div class="hist sim" style="display:none"></div>' +
+      '<h2>Hours by cost code</h2><div class="lns">' + L.map(function(l){ return '<div class="line"><select class="lc">' + codeOpts(l.c) + '</select><input class="lh" inputmode="decimal" value="' + esc(l.h) + '" placeholder="hours"><button type="button" class="rm" aria-label="Remove">×</button></div>'; }).join("") + '</div>' +
+      '<button type="button" class="btn ghost small add">+ Add a cost code</button>' +
+      '<h2>Price</h2><div class="grid3"><div><label>Labour rate $/h</label><input data-i="13" inputmode="decimal" value="' + esc(rate) + '"></div><div><label>Material $</label><input data-i="15" inputmode="decimal" value="' + esc(r[15]) + '"></div><div><label>Equipment $</label><input data-i="16" inputmode="decimal" value="' + esc(r[16]) + '"></div>' +
+      '<div><label>Subs $</label><input data-i="17" inputmode="decimal" value="' + esc(r[17]) + '"></div><div><label>Overhead %</label><input data-i="18" inputmode="decimal" value="' + esc(oh) + '"></div><div><label>Profit %</label><input data-i="19" inputmode="decimal" value="' + esc(pr) + '"></div></div>' +
+      '<div class="tot"><div><span>Hours</span><b class="t-h">0</b></div><div><span>Labour</span><b class="t-l">$0.00</b></div><div><span>Material, equipment, subs</span><b class="t-m">$0.00</b></div><div><span>Overhead + profit</span><b class="t-o">$0.00</b></div><div class="grand"><span>Total before GST</span><b class="t-t">$0.00</b></div><div><span>With GST ' + GST + '%</span><b class="t-g">$0.00</b></div></div>' +
+      '<label>Inclusions / exclusions (shows on the proposal)</label><textarea data-i="21" placeholder="e.g. Includes: ... Excludes: permits by others, trenching, fire alarm verification.">' + esc(r[21]) + '</textarea>' +
+      '<label>Link to the posting or drawings</label><input data-i="22" value="' + v(22, "src") + '">' +
+      '<label>Internal notes (not on the proposal)</label><textarea data-i="24">' + esc(r[24]) + '</textarea>' +
+      '<label>Status</label><select data-i="6">' + ["Draft","Sent"].concat(/won|lost/i.test(r[6]) ? [r[6]] : []).map(function(s){ return '<option' + (s === (r[6] || "Draft") ? ' selected' : '') + '>' + s + '</option>'; }).join("") + '</select>' +
+      '<button type="button" class="btn ok sv">' + (isNew ? "Save bid" : "Save changes") + '</button><div class="result"></div></div>';
+  }
+  function calc(f){
+    var g = function(i){ return num(f.querySelector('[data-i="' + i + '"]').value); }, h = 0;
+    Array.prototype.forEach.call(f.querySelectorAll(".lh"), function(x){ h += num(x.value); });
+    var lab = h * g(13), mes = g(15) + g(16) + g(17), sub = lab + mes, ov = sub * g(18) / 100, pf = (sub + ov) * g(19) / 100, tot = sub + ov + pf;
+    f.querySelector(".t-h").textContent = h; f.querySelector(".t-l").textContent = money(lab); f.querySelector(".t-m").textContent = money(mes);
+    f.querySelector(".t-o").textContent = money(ov + pf); f.querySelector(".t-t").textContent = money(tot); f.querySelector(".t-g").textContent = money(tot * (1 + GST / 100));
+    return { h: h, lab: Math.round(lab * 100) / 100, tot: Math.round(tot * 100) / 100 };
+  }
+  function wireForm(f, row, r){
+    var sim = function(){ var s = similar(f.querySelector('[data-i="8"]').value, f.querySelector('[data-i="2"]').value), b = f.querySelector(".sim");
+      b.style.display = s.length ? "block" : "none"; b.innerHTML = s.length ? '<b>Your similar past work</b><ul><li>' + s.join("</li><li>") + '</li></ul>' : ""; };
+    var wireLine = function(l){ l.querySelector(".rm").onclick = function(){ if(f.querySelectorAll(".line").length > 1) l.remove(); calc(f); }; };
+    Array.prototype.forEach.call(f.querySelectorAll(".line"), wireLine);
+    f.querySelector(".add").onclick = function(){ var d = document.createElement("div"); d.className = "line";
+      d.innerHTML = '<select class="lc">' + CODES.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("") + '</select><input class="lh" inputmode="decimal" placeholder="hours"><button type="button" class="rm" aria-label="Remove">×</button>';
+      f.querySelector(".lns").appendChild(d); wireLine(d); };
+    f.oninput = function(e){ calc(f); if(e.target.dataset.i === "2") sim(); };
+    f.onchange = function(e){ if(e.target.dataset.i === "8") sim(); calc(f); };
+    calc(f); sim();
+    f.querySelector(".sv").onclick = function(){
+      var btn = this, out = f.querySelector(".result"), v = pad(r);
+      Array.prototype.forEach.call(f.querySelectorAll("[data-i]"), function(e){ v[+e.dataset.i] = e.value.trim(); });
+      if(!v[2]){ res(out, "Add the project name.", false); return; }
+      var L = []; Array.prototype.forEach.call(f.querySelectorAll(".line"), function(l){ var hh = num(l.querySelector(".lh").value); if(hh) L.push({ c: l.querySelector(".lc").value, h: hh }); });
+      var t = calc(f);
+      if(!row){ v[0] = nextNo(); v[1] = today(); }
+      v[11] = JSON.stringify(L); v[12] = t.h; v[14] = t.lab; v[20] = t.tot;
+      btn.disabled = true; btn.textContent = "Saving…";
+      (DEMO ? Promise.resolve({ ok: true }) : post({ action: "save", row: row || "", vals: JSON.stringify(v) })).then(function(d){
+        btn.disabled = false; btn.textContent = row ? "Save changes" : "Save bid";
+        if(d && d.ok){ res(out, "Saved " + v[0] + ".", true); if(DEMO){ if(row) BIDS[row - 2] = v; else BIDS.push(v); } setTimeout(function(){ show("list"); if(!DEMO) load(); }, 900); }
+        else res(out, "Didn't go through. Try again.", false);
+      }).catch(function(){ btn.disabled = false; btn.textContent = "Save bid"; res(out, "Didn't go through. Check your connection.", false); });
+    };
+  }
+
+  /* ---------- Won / lost ---------- */
+  function wonLost(el, row, r){
+    var box = el.querySelector(".wl"), out = el.querySelector(".result");
+    el.querySelector(".bw").onclick = function(){
+      var jn = "J-" + new Date().getFullYear() + "-" + ("00" + (JOBS.filter(function(j){ return j && j[0]; }).length + 1)).slice(-3);
+      box.innerHTML = '<label>Project #</label><input class="jn" value="' + esc(jn) + '"><div class="grid2"><div><label>GC / customer email</label><input class="je" type="email"></div><div><label>PM name (optional)</label><input class="jp"></div></div><button type="button" class="btn ok go">Create the project</button>';
+      box.querySelector(".go").onclick = function(){
+        var b = this, j = box.querySelector(".jn").value.trim(), mat = num(r[15]);
+        if(!j){ res(out, "Add a project number (PO or job #).", false); return; }
+        var jv = [j, r[2], r[3], box.querySelector(".je").value.trim(), box.querySelector(".jp").value.trim(), "", "Active", "", r[12], mat, "From bid " + r[0], "", "", "", r[11], r[0]];
+        var bd = [{ range: "'My Bids'!G" + row, values: [["Won"]] }, { range: "'My Bids'!X" + row, values: [[j]] }];
+        b.disabled = true; b.textContent = "Creating…";
+        (DEMO ? Promise.resolve({ ok: true }) : post({ action: "won", row: row, jvals: JSON.stringify(jv), bdata: JSON.stringify(bd) })).then(function(d){
+          b.disabled = false; b.textContent = "Create the project";
+          if(d && d.ok){ res(out, "Won! Project " + j + " is in your Projects list with the bid hours by cost code.", true); if(DEMO){ r[6] = "Won"; r[23] = j; JOBS.push(jv); } setTimeout(function(){ if(DEMO) render(); else load(); }, 1400); }
+          else res(out, "Didn't go through. Try again.", false); }); };
+    };
+    el.querySelector(".bl").onclick = function(){
+      box.innerHTML = '<div class="grid2"><div><label>Why we lost</label><select class="lr"><option>Price</option><option>Schedule</option><option>Relationship</option><option>Scope / quals</option><option>Bid not opened</option><option>Other</option></select></div><div><label>Winning price (if known)</label><input class="lw" inputmode="decimal"></div></div><button type="button" class="btn ok go">Mark lost</button>';
+      box.querySelector(".go").onclick = function(){
+        var b = this, v = pad(r), w = box.querySelector(".lw").value.trim();
+        v[6] = "Lost"; v[7] = box.querySelector(".lr").value + (w ? " · winner " + money(w) : "");
+        b.disabled = true;
+        (DEMO ? Promise.resolve({ ok: true }) : post({ action: "save", row: row, vals: JSON.stringify(v) })).then(function(d){ b.disabled = false;
+          if(d && d.ok){ res(out, "Saved. It will show up next time you bid this type of job.", true); if(DEMO) BIDS[row - 2] = v; setTimeout(function(){ if(DEMO) render(); else load(); }, 1200); }
+          else res(out, "Didn't go through. Try again.", false); }); };
+    };
+  }
+
+  /* ---------- Proposal ---------- */
+  function proposal(r){
+    var p = $("print");
+    p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #16754A;padding-bottom:14px"><div><div style="font-size:24px;font-weight:800">' + esc(company) + '</div><div style="color:#56655C">' + esc(st(1) || st(2)) + '</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800">Proposal</div><div>' + esc(r[0]) + '<br>' + esc(today()) + '</div></div></div>' +
+      '<p style="margin-top:20px"><b>To:</b> ' + esc(r[3]) + '<br><b>Project:</b> ' + esc(r[2]) + (r[4] ? '<br><b>Site:</b> ' + esc(r[4]) : '') + '</p>' +
+      '<table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:15px"><tr><td style="padding:10px;border:1px solid #D3DDD6">Electrical work as per the documents, labour and material</td><td style="padding:10px;border:1px solid #D3DDD6;text-align:right;white-space:nowrap">' + money(r[20]) + '</td></tr>' +
+      '<tr><td style="padding:10px;border:1px solid #D3DDD6">GST ' + GST + '%</td><td style="padding:10px;border:1px solid #D3DDD6;text-align:right">' + money(num(r[20]) * GST / 100) + '</td></tr>' +
+      '<tr><td style="padding:10px;border:1px solid #D3DDD6"><b>Total</b></td><td style="padding:10px;border:1px solid #D3DDD6;text-align:right"><b>' + money(num(r[20]) * (1 + GST / 100)) + '</b></td></tr></table>' +
+      (r[21] ? '<p><b>Inclusions and exclusions</b><br>' + esc(r[21]).replace(/\n/g, "<br>") + '</p>' : '') +
+      '<p style="margin-top:40px">Accepted by: ______________________ &nbsp; Date: ____________</p>';
+    window.print();
+  }
+
+  /* ---------- Lists ---------- */
+  function card(o){ var r = o.r, done = /won|lost/i.test(r[6]);
+    return '<div class="card" id="b' + o.row + '"><div class="top"><div><p class="ttl">' + esc(r[2]) + '</p><div class="meta">' + esc([r[0], r[3], r[8], r[5] ? "closes " + r[5] : ""].filter(Boolean).join(" · ")) + '</div></div><span class="pill' + pillCls(r[6]) + '">' + esc(r[6] || "Draft") + '</span></div>' +
+      '<div class="big">' + money(r[20]) + ' <span class="small">+ GST · ' + num(r[12]) + ' h</span></div>' +
+      (r[7] ? '<div class="small" style="margin-top:6px">' + esc(r[7]) + '</div>' : '') + (r[23] ? '<div class="small" style="margin-top:6px">Project ' + esc(r[23]) + '</div>' : '') +
+      (r[26] ? '<div class="small" style="margin-top:6px">Code check reviewed by ' + esc(r[26]) + ' on ' + esc(r[27]) + '</div>' : '') +
+      '<div class="acts">' + (done ? '' : '<button type="button" class="btn ghost small be">Edit</button>') + '<button type="button" class="btn ghost small bp">Print / PDF</button>' +
+      '<a class="btn ghost small" href="codecheck.html?row=' + o.row + (KEY ? '&k=' + encodeURIComponent(KEY) : '') + (DEMO ? '&demo=1' : '') + '">Code check</a>' +
+      (done ? '' : '<button type="button" class="btn ok small bw">Won</button><button type="button" class="btn ghost small bl">Lost</button>') + '</div>' +
+      '<div class="wl"></div><div class="ed"></div><div class="result"></div></div>'; }
+  function render(){
+    var all = []; BIDS.forEach(function(r, i){ if(r && r[0]) all.push({ row: i + 2, r: r }); });
+    var won = all.filter(function(o){ return /won/i.test(o.r[6]); }).length, lost = all.filter(function(o){ return /lost/i.test(o.r[6]); }).length;
+    $("m-sub").textContent = all.length + " bid" + (all.length === 1 ? "" : "s") + " · win rate " + (won + lost ? Math.round(won / (won + lost) * 100) + "%" : "–");
+    if(tab === "new"){ $("m-body").innerHTML = form(null, null, PRE); wireForm($("m-body").querySelector(".fm"), null, null); return; }
+    var list = all.filter(function(o){ return (tab === "done") === /won|lost/i.test(o.r[6]); }).reverse();
+    var open = all.filter(function(o){ return !/won|lost/i.test(o.r[6]); });
+    var stats = tab === "list" ? '<div class="stats"><div class="stat"><b>' + open.length + '</b><span>Open</span></div><div class="stat"><b>' + won + '</b><span>Won</span></div><div class="stat"><b>' + (won + lost ? Math.round(won / (won + lost) * 100) + "%" : "–") + '</b><span>Win rate</span></div></div>' : '';
+    $("m-body").innerHTML = stats + (list.length ? list.map(card).join("") : '<div class="state">' + (tab === "list" ? 'No open bids. Tap <b>New bid</b>, or tap <b>We\'ll bid</b> in Lead generation.' : 'Won bids become projects. Won and lost bids show here and teach the next bid.') + '</div>');
+    list.forEach(function(o){ var el = $("b" + o.row);
+      var e = el.querySelector(".be"); if(e) e.onclick = function(){ var ed = el.querySelector(".ed"); if(ed.classList.toggle("on")){ ed.innerHTML = form(o.row, o.r); wireForm(ed.querySelector(".fm"), o.row, o.r); } };
+      el.querySelector(".bp").onclick = function(){ proposal(o.r); };
+      if(el.querySelector(".bw")) wonLost(el, o.row, o.r); });
+  }
+  function show(t){ tab = t; Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); }); render(); }
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.onclick = function(){ show(b.dataset.t); }; });
+
+  /* Pre-fill from the bids inbox: mybids.html?new=1&project=..&gc=..&site=..&close=..&src=.. */
+  var PRE = q.get("new") === "1" ? { project: q.get("project") || "", gc: q.get("gc") || "", site: q.get("site") || "", close: (q.get("close") || "").slice(0, 10), src: q.get("src") || "" } : {};
+
+  var DEMO_D = { ok: true, ranges: [
+    { values: [["ABC Electric (demo)"],["office@abc.example"],["owner@abc.example"],[""],["95"],[""],["15"]] },
+    { values: [
+      ["B-2026-001","2026-10-02","Westbrook Mall food court lighting","Ledcor","Edmonton","2026-10-20","Won","","Commercial fit-out","8,000 sq ft","Nights","[{\"c\":\"Lighting\",\"h\":120},{\"c\":\"Branch wiring\",\"h\":80}]","200","95","19000","14000","1200","0","10","12","40450.8","Excludes patching and painting.","","J-2026-004","","","",""],
+      ["B-2026-002","2026-11-05","St. Albert clinic fit-out","PCL","St. Albert","2026-11-20","Lost","Price · winner $61,000.00","Commercial fit-out","5,500 sq ft","Occupied","[{\"c\":\"Rough-in\",\"h\":220}]","220","95","20900","22000","800","0","10","12","65111.6","","","","","","",""],
+      ["B-2026-003","2026-12-01","Leduc Fire Hall Renovation","Ledcor","Leduc","2026-12-15","Draft","","Institutional","","","[{\"c\":\"Service and distribution\",\"h\":60},{\"c\":\"Fire alarm\",\"h\":90}]","150","95","14250","18000","600","0","10","12","40479.36","","","","","","",""]] },
+    { values: [["Service and distribution"],["Rough-in"],["Branch wiring"],["Lighting"],["Fire alarm"],["Data / low voltage"],["Terminations"],["Testing and commissioning"]] },
+    { values: [["J-2026-004","Westbrook Mall food court lighting","Ledcor","","","","Done","","200","14000","","236","15100","Night shift lost 2 h per shift to mall security check-in","[]","B-2026-001"]] } ] };
+
+  function load(){
+    if(!KEY && !DEMO){ $("m-body").innerHTML = '<div class="state">This link is missing its key. Open it from your office app.</div>'; $("m-sub").textContent = ""; return; }
+    (DEMO ? Promise.resolve(DEMO_D) : post({ action: "load" })).then(function(d){
+      if(!d || !d.ok){ $("m-body").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("m-sub").textContent = ""; return; }
+      var R = d.ranges || []; function v(i){ return (R[i] && R[i].values) || []; }
+      SET = v(0); BIDS = v(1); CODES = v(2).map(function(r){ return r && r[0]; }).filter(Boolean); JOBS = v(3);
+      if(!CODES.length) CODES = ["Rough-in","Branch wiring","Lighting","Terminations","Testing"];
+      company = st(0); $("m-title").textContent = company ? company + " bids" : "Bids";
+      $("m-badge").textContent = company.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
+      show(PRE.project ? "new" : tab);
+    }).catch(function(){ $("m-body").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
+  }
+  load();
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / office.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "‹ Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

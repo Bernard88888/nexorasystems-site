@@ -1,0 +1,1 @@
+{"name": "ABC Electric Crew", "short_name": "ABC Crew", "start_url": "crew.html", "scope": "./", "display": "standalone", "background_color": "#EEF3EF", "theme_color": "#EEF3EF", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
