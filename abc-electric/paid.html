@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Get Paid</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;--red:#B3261E;--red-soft:#FDECEA;--blue:#1F5A8A;--blue-soft:#E4EEF7;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr h2{font-size:18px;font-weight:800;margin:18px 0 6px}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:16px}
+#nxr .tabs button{height:46px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+#nxr .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#nxr .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+#nxr .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+#nxr .stat b{display:block;font-size:20px;font-weight:800}
+#nxr .stat span{font-size:12.5px;color:var(--muted);font-weight:700}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px;line-height:1.5}
+#nxr .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+#nxr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#nxr .ttl{font-size:18px;line-height:1.3;font-weight:800;margin:0}
+#nxr .meta{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+#nxr .pill{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue);white-space:nowrap}
+#nxr .pill.late,#nxr .pill.red{background:var(--red-soft);color:var(--red)}
+#nxr .pill.soon,#nxr .pill.yel{background:var(--warn-soft);color:var(--warn)}
+#nxr .pill.paid,#nxr .pill.grn{background:var(--accent-soft);color:var(--accent)}
+#nxr .big{font-size:22px;font-weight:800;margin-top:10px}
+#nxr .flag{margin-top:10px;background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.4}
+#nxr .flag.red{background:var(--red-soft);color:var(--red)}
+#nxr select,#nxr input,#nxr textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;outline:none}
+#nxr select,#nxr input{height:46px;padding:0 12px}
+#nxr textarea{min-height:110px;padding:12px;line-height:1.5;resize:vertical}
+#nxr select:focus,#nxr input:focus,#nxr textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+#nxr .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nxr .tot{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px}
+#nxr .tot div{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+#nxr .tot .grand{font-size:19px;font-weight:800;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+#nxr .btn{height:50px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;text-decoration:none}
+#nxr .btn.ok{background:var(--accent);color:var(--accent-ink)}
+#nxr .btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+#nxr .btn.small{height:44px;font-size:14.5px}
+#nxr .btn:disabled{opacity:.6}
+#nxr .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nxr .box{margin-top:6px}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+#nxr .small{font-size:13px;color:var(--muted)}
+#nxr .note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:14px}
+#nxr table.cu{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#nxr table.cu th,#nxr table.cu td{padding:11px 10px;text-align:left;border-bottom:1px solid var(--line)}
+#nxr table.cu th{font-size:12.5px;color:var(--muted)}
+@media (max-width:420px){#nxr .tabs button{font-size:12.5px}}
+#print{display:none;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#14231B;padding:30px}
+@media print{body *{visibility:hidden}#print,#print *{visibility:visible}#print{display:block;position:absolute;left:0;top:0;width:100%}}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <div class="head"><div class="badge" id="m-badge">··</div><div><h1 id="m-title">Get Paid</h1><p id="m-sub">Loading…</p></div></div>
+  <div class="tabs" role="tablist">
+    <button type="button" data-t="owed" aria-pressed="true">Owed</button>
+    <button type="button" data-t="new" aria-pressed="false">New invoice</button>
+    <button type="button" data-t="paper" aria-pressed="false">Paperwork</button>
+    <button type="button" data-t="cust" aria-pressed="false">Customers</button>
+  </div>
+  <div id="m-body"><div class="state">Loading…</div></div>
+</div></div>
+<div id="print"></div>
+
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/zqarod7cmzw766q5fg2leul9q5mzwzkp";
+  var GST = 5;
+  /* ================================ */
+  /* load ranges: 0 Settings B2:B8 (company, office email, owner email, -, rate, -, markup)
+     1 Get Paid Setup B2:B8 (days to pay, holdback %, lien days, lien warn days, holdback ask days, province, reminder text)
+     2 Invoices A:T: 0 inv#,1 date sent,2 project#,3 customer,4 email,5 amount,6 GST,7 total,8 hb%,9 hb$,10 due,11 status,12 paid date,13 paid amt,
+       14 last reminder,15 work finished,16 lien deadline,17 notes,18 holdback status,19 ask holdback on
+     3 Paperwork A:G: 0 document,1 number,2 issued by,3 expires,4 file link,5 status,6 notes
+     4 Jobs A:D: project #, name, customer/GC, GC email   5 Today A:D */
+  var DOCS = ["Certificate of Recognition (COR)","Small Employer COR (SECOR)","WCB clearance letter","Liability insurance","Vehicle insurance","Master electrician certificate","City business licence","Technical Safety BC licence","Bond / surety letter","Other"];
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1";
+  var $ = function(id){ return document.getElementById(id); };
+  var SET = [], GP = [], INV = [], PAP = [], JOBS = [], company = "", tab = "owed";
+
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; }
+  function money(n){ return "$" + num(n).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function ymd(d){ return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function today(){ return ymd(new Date()); }
+  function pd(s){ var m = String(s || "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+  function addDays(s, n){ var d = pd(s); if(!d || !n) return ""; d.setDate(d.getDate() + n); return ymd(d); }
+  function days(s){ var d = pd(s); if(!d) return null; var t = pd(today()); return Math.round((d - t) / 86400000); }
+  function gp(i, def){ var v = GP[i] && GP[i][0]; return v === undefined || v === "" ? def : v; }
+  function st(i){ return (SET[i] && SET[i][0]) || ""; }
+  function res(el, m, g){ el.textContent = m; el.className = "result on " + (g ? "good" : "bad"); }
+  function pad(r, n){ var v = []; for(var i = 0; i < n; i++) v[i] = r && r[i] != null ? r[i] : ""; return v; }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG); b.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function save(range, vals, append){ if(DEMO) return Promise.resolve({ ok: true });
+    return post({ action: "save", range: range, vals: JSON.stringify(vals), mode: append ? "append" : "" }); }
+  function owing(r){ return Math.max(0, num(r[7]) - num(r[13])); }
+  function isPaid(r){ return /^paid$/i.test(r[11] || ""); }
+
+  /* ---------- Owed ---------- */
+  function status(r){
+    if(isPaid(r)) return { cls: "paid", t: "Paid" };
+    var d = days(r[10]);
+    if(/disput/i.test(r[11])) return { cls: "late", t: "Disputed" };
+    if(d === null) return { cls: "", t: r[11] || "Sent" };
+    if(d < 0) return { cls: "late", t: "Late " + (-d) + " day" + (d === -1 ? "" : "s") };
+    if(d <= 3) return { cls: "soon", t: d === 0 ? "Due today" : "Due in " + d + " day" + (d === 1 ? "" : "s") };
+    return { cls: "", t: (/part/i.test(r[11]) ? "Part paid · " : "") + "Due " + r[10] };
+  }
+  function flags(r){
+    var out = [], warn = num(gp(3, 10));
+    var ld = days(r[16]);
+    if(!isPaid(r) && r[16] && ld !== null && ld >= 0 && ld <= warn) out.push('<div class="flag red">Lien deadline in ' + ld + ' day' + (ld === 1 ? "" : "s") + ' (' + esc(r[16]) + '). After that date you lose your lien rights on this project. Talk to your lawyer before it passes.</div>');
+    if(num(r[9]) > 0 && !/paid/i.test(r[18] || "") && r[19]){ var hd = days(r[19]);
+      if(hd !== null && hd <= 7) out.push('<div class="flag">Holdback of ' + money(r[9]) + (hd < 0 ? ' was due to be asked for on ' : ' can be asked for on ') + esc(r[19]) + '.</div>'); }
+    return out.join("");
+  }
+  function mailto(r){
+    var t = String(gp(6, "Hi [name], just a friendly reminder that invoice [invoice] for [project] ([amount]) was due on [due]. Could you let me know when we can expect payment? Thank you."));
+    t = t.replace(/\[name\]/g, r[3] || "").replace(/\[invoice\]/g, r[0] || "").replace(/\[project\]/g, r[2] || "").replace(/\[amount\]/g, money(owing(r))).replace(/\[due\]/g, r[10] || "");
+    t += "\n\n" + (company || "");
+    return "mailto:" + encodeURIComponent(r[4] || "") + "?subject=" + encodeURIComponent("Invoice " + r[0] + " - payment reminder") + "&body=" + encodeURIComponent(t);
+  }
+  function owedCard(o){ var r = o.r, s = status(r), paid = isPaid(r);
+    return '<div class="card" id="i' + o.row + '"><div class="top"><div><p class="ttl">' + esc(r[3] || "Customer") + '</p><div class="meta">' + esc([r[0], r[2] ? "Project " + r[2] : "", "sent " + r[1]].filter(Boolean).join(" · ")) + '</div></div><span class="pill ' + s.cls + '">' + esc(s.t) + '</span></div>' +
+      '<div class="big">' + money(paid ? r[7] : owing(r)) + ' <span class="small">' + (paid ? "paid " + esc(r[12]) : (num(r[13]) ? "owing of " + money(r[7]) : "incl. GST")) + '</span></div>' +
+      (r[14] ? '<div class="small" style="margin-top:6px">Last reminder ' + esc(r[14]) + '</div>' : '') +
+      (num(r[9]) > 0 ? '<div class="small" style="margin-top:6px">Holdback ' + money(r[9]) + ' · ' + esc(r[18] || "Held") + (r[19] ? ' · ask on ' + esc(r[19]) : '') + '</div>' : '') +
+      flags(r) +
+      '<div class="acts">' + (paid ? '' : '<button type="button" class="btn ghost small rm">Send reminder</button><button type="button" class="btn ok small gp">Got paid</button>') +
+      '<button type="button" class="btn ghost small wf">' + (r[15] ? 'Work finished ' + esc(r[15]) : 'Work finished') + '</button>' +
+      (num(r[9]) > 0 && !/paid/i.test(r[18] || "") ? '<button type="button" class="btn ghost small hp">Holdback paid</button>' : '') + '</div>' +
+      '<div class="box"></div><div class="result"></div></div>'; }
+  function wireOwed(o){ var el = $("i" + o.row), r = o.r, box = el.querySelector(".box"), out = el.querySelector(".result");
+    var done = function(msg){ res(out, msg, true); setTimeout(function(){ if(DEMO) render(); else load(); }, 1100); };
+    var rm = el.querySelector(".rm"); if(rm) rm.onclick = function(){
+      if(!r[4]){ box.innerHTML = '<label>Customer email</label><input class="em" type="email"><button type="button" class="btn ok small go">Save email</button>';
+        box.querySelector(".go").onclick = function(){ var e = box.querySelector(".em").value.trim(); if(!/@/.test(e)) return res(out, "Add a valid email.", false);
+          save("Invoices!E" + o.row, [[e]]).then(function(d){ if(d && d.ok){ r[4] = e; box.innerHTML = ""; rm.click(); } else res(out, "Didn't go through. Try again.", false); }); }; return; }
+      box.innerHTML = '<div class="flag" style="background:var(--blue-soft);color:var(--blue)">This opens the reminder in <b>your own email app</b>, ready to send from your address. Read it, change anything, then press Send there.</div><a class="btn ok small op" href="' + mailto(r) + '">Open the reminder email</a>';
+      box.querySelector(".op").onclick = function(){ r[14] = today(); save("Invoices!O" + o.row, [[today()]]); };
+    };
+    var g = el.querySelector(".gp"); if(g) g.onclick = function(){
+      box.innerHTML = '<div class="grid2"><div><label>Amount received</label><input class="am" inputmode="decimal" value="' + owing(r).toFixed(2) + '"></div><div><label>Date</label><input class="dt" type="date" value="' + today() + '"></div></div><button type="button" class="btn ok small go">Save payment</button>';
+      box.querySelector(".go").onclick = function(){ var b = this, a = num(box.querySelector(".am").value), paidAll = num(r[13]) + a, stt = paidAll >= num(r[7]) - 0.01 ? "Paid" : "Part paid";
+        if(!a) return res(out, "Add the amount you received.", false);
+        b.disabled = true; save("Invoices!L" + o.row + ":N" + o.row, [[stt, box.querySelector(".dt").value, Math.round(paidAll * 100) / 100]]).then(function(d){ b.disabled = false;
+          if(d && d.ok){ if(DEMO){ r[11] = stt; r[12] = box.querySelector(".dt").value; r[13] = paidAll; } done(stt === "Paid" ? "Marked paid." : "Saved. " + money(num(r[7]) - paidAll) + " still owing."); } else res(out, "Didn't go through. Try again.", false); }); };
+    };
+    el.querySelector(".wf").onclick = function(){
+      box.innerHTML = '<label>Date your work on this project finished</label><input class="dt" type="date" value="' + esc(r[15] || today()) + '"><div class="small" style="margin-top:6px">Sets your lien deadline (' + esc(gp(2, 60)) + ' days) and when to ask for holdback (' + esc(gp(4, 60)) + ' days) from your Get Paid settings.</div><button type="button" class="btn ok small go">Save</button>';
+      box.querySelector(".go").onclick = function(){ var f = box.querySelector(".dt").value, ld = addDays(f, num(gp(2, 60))), hd = num(r[9]) > 0 ? addDays(f, num(gp(4, 60))) : "";
+        save("Invoices!P" + o.row + ":Q" + o.row, [[f, ld]]).then(function(d){ if(!(d && d.ok)) return res(out, "Didn't go through. Try again.", false);
+          (hd ? save("Invoices!T" + o.row, [[hd]]) : Promise.resolve({ ok: true })).then(function(){ if(DEMO){ r[15] = f; r[16] = ld; if(hd) r[19] = hd; } done("Saved. Lien deadline " + ld + (hd ? ", ask for holdback on " + hd : "") + "."); }); }); };
+    };
+    var hp = el.querySelector(".hp"); if(hp) hp.onclick = function(){ save("Invoices!S" + o.row, [["Paid"]]).then(function(d){ if(d && d.ok){ if(DEMO) r[18] = "Paid"; done("Holdback marked paid."); } else res(out, "Didn't go through. Try again.", false); }); };
+  }
+  function renderOwed(){
+    var all = []; INV.forEach(function(r, i){ if(r && r[0]) all.push({ row: i + 2, r: pad(r, 20) }); });
+    var open = all.filter(function(o){ return !isPaid(o.r); }), owed = 0, late = 0, held = 0;
+    open.forEach(function(o){ owed += owing(o.r); var d = days(o.r[10]); if(d !== null && d < 0) late++; });
+    all.forEach(function(o){ if(num(o.r[9]) > 0 && !/paid/i.test(o.r[18] || "")) held += num(o.r[9]); });
+    open.sort(function(a, b){ return (days(a.r[10]) == null ? 9999 : days(a.r[10])) - (days(b.r[10]) == null ? 9999 : days(b.r[10])); });
+    var paidList = all.filter(function(o){ return isPaid(o.r) && num(o.r[9]) > 0 && !/paid/i.test(o.r[18] || ""); });
+    $("m-sub").textContent = money(owed) + " owed to you";
+    $("m-body").innerHTML = '<div class="stats"><div class="stat"><b>' + money(owed) + '</b><span>Owed now</span></div><div class="stat"><b>' + late + '</b><span>Late</span></div><div class="stat"><b>' + money(held) + '</b><span>Holdbacks held</span></div></div>' +
+      (open.length ? open.map(owedCard).join("") : '<div class="state">Nobody owes you money right now. Add invoices in <b>New invoice</b>.</div>') +
+      (paidList.length ? '<h2>Paid, holdback still held</h2>' + paidList.map(owedCard).join("") : '') +
+      '<div class="note">Reminders open in your own email, so nothing goes to a customer unless you send it. Lien and holdback days come from your Get Paid settings: check the exact rules for your province with your lawyer.</div>';
+    open.concat(paidList).forEach(wireOwed);
+  }
+
+  /* ---------- New invoice ---------- */
+  function nextInv(){ var y = new Date().getFullYear(), n = 0; INV.forEach(function(r){ var m = String(r && r[0] || "").match(/^INV-(\d{4})-(\d+)$/); if(m && +m[1] === y) n = Math.max(n, +m[2]); }); return "INV-" + y + "-" + ("00" + (n + 1)).slice(-3); }
+  function renderNew(){
+    var jobs = JOBS.filter(function(j){ return j && j[0]; });
+    $("m-body").innerHTML = '<div class="card fm"><label>Project</label><select class="pj"><option value="">Pick a project</option>' + jobs.map(function(j, i){ return '<option value="' + i + '">' + esc(j[0] + " · " + (j[1] || "")) + '</option>'; }).join("") + '<option value="x">Not in the list</option></select>' +
+      '<div class="grid2"><div><label>Invoice #</label><input class="in" value="' + esc(nextInv()) + '"></div><div><label>Date sent</label><input class="ds" type="date" value="' + today() + '"></div></div>' +
+      '<div class="grid2"><div><label>Customer / GC</label><input class="cu"></div><div><label>Their accounts email</label><input class="ce" type="email" placeholder="for reminders"></div></div>' +
+      '<div class="grid2"><div><label>Amount before GST</label><input class="am" inputmode="decimal"></div><div><label>Holdback %</label><input class="hb" inputmode="decimal" value="' + esc(gp(1, 10)) + '"></div></div>' +
+      '<label>Payment due</label><input class="du" type="date"><div class="small" style="margin-top:6px">Default: date sent + ' + esc(gp(0, 35)) + ' days (your Get Paid setting). Change it if your contract says otherwise.</div>' +
+      '<div class="tot"><div><span>GST ' + GST + '%</span><b class="t-g">$0.00</b></div><div><span>Holdback kept back</span><b class="t-h">$0.00</b></div><div class="grand"><span>Invoice total</span><b class="t-t">$0.00</b></div></div>' +
+      '<label>Notes (not sent anywhere)</label><input class="no">' +
+      '<div class="flag" style="background:var(--blue-soft);color:var(--blue)">Make sure the invoice you send has: the date, the project or PO #, what period the work covers, and the amount. That is what makes it a "proper invoice" and starts the payment clock.</div>' +
+      '<button type="button" class="btn ok sv">Save invoice</button><div class="result"></div></div>';
+    var f = $("m-body").querySelector(".fm"), g = function(c){ return f.querySelector("." + c); };
+    var calc = function(){ var a = num(g("am").value), gs = a * GST / 100, h = a * num(g("hb").value) / 100;
+      g("t-g").textContent = money(gs); g("t-h").textContent = money(h); g("t-t").textContent = money(a + gs);
+      return { a: Math.round(a * 100) / 100, gs: Math.round(gs * 100) / 100, h: Math.round(h * 100) / 100, t: Math.round((a + gs) * 100) / 100 }; };
+    var setDue = function(){ g("du").value = addDays(g("ds").value, num(gp(0, 35))); };
+    g("pj").onchange = function(){ var j = jobs[+this.value]; if(j){ g("cu").value = j[2] || ""; g("ce").value = j[3] || ""; } };
+    g("ds").onchange = setDue; f.oninput = calc; setDue(); calc();
+    g("sv").onclick = function(){ var b = this, out = f.querySelector(".result"), c = calc(), j = jobs[+g("pj").value];
+      if(!c.a) return res(out, "Add the amount.", false);
+      if(!g("cu").value.trim()) return res(out, "Add the customer.", false);
+      var v = [g("in").value.trim(), g("ds").value, j ? j[0] : "", g("cu").value.trim(), g("ce").value.trim(), c.a, c.gs, c.t, num(g("hb").value), c.h, g("du").value, "Sent", "", "", "", "", "", g("no").value.trim(), c.h > 0 ? "Held" : "", ""];
+      b.disabled = true; b.textContent = "Saving…";
+      save("Invoices!A1:T1", [v], true).then(function(d){ b.disabled = false; b.textContent = "Save invoice";
+        if(d && d.ok){ res(out, "Saved " + v[0] + ". You'll get a reminder email the morning it's due.", true); if(DEMO) INV.push(v); setTimeout(function(){ show("owed"); if(!DEMO) load(); }, 1200); }
+        else res(out, "Didn't go through. Try again.", false); }).catch(function(){ b.disabled = false; b.textContent = "Save invoice"; res(out, "Didn't go through. Check your connection.", false); });
+    };
+  }
+
+  /* ---------- Paperwork ---------- */
+  function pstat(r){ var d = days(r[3]); if(d === null) return { cls: "", t: "No date" }; if(d < 0) return { cls: "red", t: "Expired" }; if(d <= 30) return { cls: "yel", t: d + " day" + (d === 1 ? "" : "s") + " left" }; return { cls: "grn", t: "Good to " + r[3] }; }
+  function pform(row, r){ r = pad(r, 7); var known = DOCS.indexOf(r[0]) >= 0 || !r[0];
+    return '<div class="pf"><label>Document</label><select class="dc">' + DOCS.map(function(x){ return '<option' + (x === r[0] ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join("") + (known ? '' : '<option selected>' + esc(r[0]) + '</option>') + '</select>' +
+      '<input class="dn" placeholder="Name (if Other)" style="margin-top:8px;display:none" value="' + esc(known ? "" : r[0]) + '">' +
+      '<div class="grid2"><div><label>Number</label><input class="nu" value="' + esc(r[1]) + '"></div><div><label>Issued by</label><input class="ib" value="' + esc(r[2]) + '"></div></div>' +
+      '<div class="grid2"><div><label>Expires</label><input class="ex" type="date" value="' + esc(r[3]) + '"></div><div><label>Link to the file (Drive)</label><input class="fl" value="' + esc(r[4]) + '"></div></div>' +
+      '<button type="button" class="btn ok small ps">' + (row ? "Save changes" : "Add document") + '</button><div class="result"></div></div>'; }
+  function wirePform(el, row, r){ var g = function(c){ return el.querySelector("." + c); };
+    var other = function(){ g("dn").style.display = g("dc").value === "Other" ? "block" : "none"; }; g("dc").onchange = other; other();
+    g("ps").onclick = function(){ var b = this, out = el.querySelector(".result"), nm = g("dc").value === "Other" ? g("dn").value.trim() : g("dc").value;
+      if(!nm) return res(out, "Name the document.", false); if(!g("ex").value) return res(out, "Add the expiry date.", false);
+      var v = [nm, g("nu").value.trim(), g("ib").value.trim(), g("ex").value, g("fl").value.trim(), "Current", (r && r[6]) || ""];
+      b.disabled = true;
+      save(row ? "Paperwork!A" + row + ":G" + row : "Paperwork!A1:G1", [v], !row).then(function(d){ b.disabled = false;
+        if(d && d.ok){ res(out, "Saved. You'll get a reminder 30 days before it expires.", true); if(DEMO){ if(row) PAP[row - 2] = v; else PAP.push(v); } setTimeout(function(){ if(DEMO) render(); else load(); }, 1100); }
+        else res(out, "Didn't go through. Try again.", false); }); };
+  }
+  function renderPaper(){
+    var all = []; PAP.forEach(function(r, i){ if(r && r[0]) all.push({ row: i + 2, r: pad(r, 7) }); });
+    all.sort(function(a, b){ return (days(a.r[3]) == null ? 99999 : days(a.r[3])) - (days(b.r[3]) == null ? 99999 : days(b.r[3])); });
+    var bad = all.filter(function(o){ var d = days(o.r[3]); return d !== null && d <= 30; }).length;
+    $("m-sub").textContent = all.length + " documents · " + (bad ? bad + " need attention" : "all current");
+    $("m-body").innerHTML = '<button type="button" class="btn ok pk" style="margin-top:0">Prequal pack (print / PDF)</button><div class="small" style="margin:8px 0 14px">One page with every number, expiry date and file link. Attach it to a bid or prequalification.</div>' +
+      all.map(function(o){ var s = pstat(o.r); return '<div class="card" id="p' + o.row + '"><div class="top"><div><p class="ttl">' + esc(o.r[0]) + '</p><div class="meta">' + esc([o.r[1], o.r[2]].filter(Boolean).join(" · ")) + '</div></div><span class="pill ' + s.cls + '">' + esc(s.t) + '</span></div>' +
+        (o.r[4] ? '<a class="small" href="' + esc(o.r[4]) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:var(--accent);font-weight:800">Open file</a>' : '') +
+        '<button type="button" class="btn ghost small pe">Update</button><div class="ped"></div></div>'; }).join("") +
+      '<h2>Add a document</h2><div class="card" id="pnew">' + pform(null, null) + '</div>';
+    wirePform($("pnew"), null, null);
+    all.forEach(function(o){ var el = $("p" + o.row); el.querySelector(".pe").onclick = function(){ var ed = el.querySelector(".ped"); if(ed.innerHTML){ ed.innerHTML = ""; return; } ed.innerHTML = pform(o.row, o.r); wirePform(ed, o.row, o.r); }; });
+    $("m-body").querySelector(".pk").onclick = function(){
+      $("print").innerHTML = '<div style="border-bottom:3px solid #16754A;padding-bottom:12px"><div style="font-size:24px;font-weight:800">' + esc(company) + '</div><div style="color:#56655C">Safety, insurance and licence summary · ' + today() + '</div></div>' +
+        '<table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:14px"><tr>' + ["Document","Number","Issued by","Expires","File"].map(function(h){ return '<th style="text-align:left;padding:8px;border-bottom:2px solid #D3DDD6">' + h + '</th>'; }).join("") + '</tr>' +
+        all.filter(function(o){ var d = days(o.r[3]); return d === null || d >= 0; }).map(function(o){ return '<tr>' + [o.r[0], o.r[1], o.r[2], o.r[3]].map(function(c){ return '<td style="padding:8px;border-bottom:1px solid #E3EAE5">' + esc(c) + '</td>'; }).join("") + '<td style="padding:8px;border-bottom:1px solid #E3EAE5;font-size:12px;word-break:break-all">' + esc(o.r[4]) + '</td></tr>'; }).join("") + '</table>' +
+        '<p style="margin-top:24px;color:#56655C;font-size:12px">Expired documents are left off this page. Copies available on request: ' + esc(st(1) || st(2)) + '</p>';
+      window.print(); };
+  }
+
+  /* ---------- Customers (who pays and how fast) ---------- */
+  function renderCust(){
+    var m = {};
+    INV.forEach(function(r){ if(!r || !r[0]) return; r = pad(r, 20); var c = r[3] || "?", o = m[c] = m[c] || { n: 0, d: 0, k: 0, owed: 0, late: 0 };
+      o.n++; if(isPaid(r)){ var a = pd(r[1]), b = pd(r[12]); if(a && b){ o.d += Math.round((b - a) / 86400000); o.k++; } } else { o.owed += owing(r); var dd = days(r[10]); if(dd !== null && dd < 0) o.late++; } });
+    var rows = Object.keys(m).map(function(c){ var o = m[c]; return { c: c, avg: o.k ? Math.round(o.d / o.k) : null, n: o.n, owed: o.owed, late: o.late }; })
+      .sort(function(a, b){ return (b.avg || 0) - (a.avg || 0); });
+    $("m-sub").textContent = rows.length + " customers";
+    $("m-body").innerHTML = rows.length ? '<table class="cu"><tr><th>Customer / GC</th><th>Avg days to pay</th><th>Owed now</th></tr>' + rows.map(function(o){
+        var cls = o.avg === null ? "" : o.avg > 45 ? "red" : o.avg > 30 ? "yel" : "grn";
+        return '<tr><td><b>' + esc(o.c) + '</b><div class="small">' + o.n + ' invoice' + (o.n === 1 ? "" : "s") + (o.late ? ' · ' + o.late + ' late' : '') + '</div></td><td>' + (o.avg === null ? '<span class="small">no payments yet</span>' : '<span class="pill ' + cls + '">' + o.avg + ' days</span>') + '</td><td>' + money(o.owed) + '</td></tr>'; }).join("") + '</table>' +
+      '<div class="note">Days to pay = from the date you sent the invoice to the date you marked it paid. Use it before you bid: a slow payer ties up your cash.</div>'
+      : '<div class="state">No invoices yet.</div>';
+  }
+
+  function render(){ if(tab === "owed") renderOwed(); else if(tab === "new") renderNew(); else if(tab === "paper") renderPaper(); else renderCust(); }
+  function show(t){ tab = t; Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); }); render(); }
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.onclick = function(){ show(b.dataset.t); }; });
+
+  var DEMO_D = { ok: true, ranges: [
+    { values: [["ABC Electric (demo)"],["office@abc.example"],["owner@abc.example"]] },
+    { values: [["35"],["10"],["60"],["10"],["60"],["AB"],["Hi [name], just a friendly reminder that invoice [invoice] for [project] ([amount]) was due on [due]. Could you let me know when we can expect payment? Thank you."]] },
+    { values: [
+      ["INV-2026-041", addDays(today(), -49), "J-2026-004", "Ledcor", "ap@ledcor.example", "12000", "600", "12600", "10", "1200", addDays(today(), -14), "Sent", "", "", "", addDays(today(), -23), addDays(today(), 37), "", "Held", addDays(today(), 37)],
+      ["INV-2026-045", addDays(today(), -32), "J-2026-006", "PCL", "ap@pcl.example", "8400", "420", "8820", "10", "840", addDays(today(), 3), "Sent", "", "", "", "", "", "", "Held", ""],
+      ["INV-2026-038", addDays(today(), -69), "J-2026-002", "Stantec Build", "ap@stantec.example", "5000", "250", "5250", "10", "500", addDays(today(), -34), "Paid", addDays(today(), -18), "4725", "", addDays(today(), -59), addDays(today(), 1), "", "Held", addDays(today(), 1)],
+      ["INV-2026-030", addDays(today(), -115), "J-2026-001", "Smith residence", "", "3000", "150", "3150", "0", "0", addDays(today(), -80), "Part paid", addDays(today(), -74), "2000", addDays(today(), -68), addDays(today(), -57), addDays(today(), 3), "", "", ""]] },
+    { values: [["Certificate of Recognition (COR)","COR-12345","ACSA",addDays(today(), 204),"","Current",""],["WCB clearance letter","998877","WCB Alberta",addDays(today(), 23),"","Current",""],["City business licence","BL-7788","City of Edmonton",addDays(today(), -2),"","Current",""]] },
+    { values: [["J-2026-004","Westbrook Mall food court lighting","Ledcor","ap@ledcor.example"],["J-2026-006","Leduc Fire Hall","PCL","ap@pcl.example"]] },
+    { values: [] } ] };
+
+  function load(){
+    if(!KEY && !DEMO){ $("m-body").innerHTML = '<div class="state">This link is missing its key. Open it from your office app.</div>'; $("m-sub").textContent = ""; return; }
+    (DEMO ? Promise.resolve(DEMO_D) : post({ action: "load" })).then(function(d){
+      if(!d || !d.ok){ $("m-body").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("m-sub").textContent = ""; return; }
+      var R = d.ranges || []; function v(i){ return (R[i] && R[i].values) || []; }
+      SET = v(0); GP = v(1); INV = v(2); PAP = v(3); JOBS = v(4);
+      company = st(0); $("m-title").textContent = "Get Paid";
+      $("m-badge").textContent = company.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
+      show(q.get("tab") || tab);
+    }).catch(function(){ $("m-body").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
+  }
+  load();
+})();
+</script>
+<script>
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "‹ Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

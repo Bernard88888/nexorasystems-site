@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>ABC Electric · Approve extra</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxa{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--red:#B3261E;--red-soft:#FBE9E7;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;
+  padding:20px 18px 200px;-webkit-font-smoothing:antialiased}
+#nxa *{box-sizing:border-box}
+#nxa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxa .wrap{max-width:460px;margin:0 auto}
+#nxa .head{display:flex;align-items:center;gap:14px;margin:4px 0 20px}
+#nxa .badge{width:48px;height:48px;border-radius:14px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxa .head h1{font-size:22px;line-height:1.15;font-weight:800;margin:0}
+#nxa .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:500}
+#nxa .pill{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;margin-bottom:10px}
+#nxa .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}
+#nxa .job{font-size:24px;font-weight:800;line-height:1.15;margin:0 0 4px}
+#nxa .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+#nxa .desc{font-size:17px;line-height:1.45;margin:0}
+#nxa .rows div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-top:1px solid #E3EAE5;font-size:15px}
+#nxa .rows div:first-child{border-top:0;padding-top:0}
+#nxa .rows span{color:var(--muted);flex:none}
+#nxa .rows b{font-weight:700;text-align:right}
+#nxa .warn{background:#FFF6DD;border:1px solid #F0DFA6;border-radius:14px;padding:12px 14px;color:#5C4A0E;font-size:14px;margin-bottom:14px}
+#nxa label{display:block;font-size:15px;font-weight:700;margin:0 0 8px}
+#nxa .money{position:relative}
+#nxa .money i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:700;color:var(--muted);font-size:18px}
+#nxa input,#nxa textarea{width:100%;font:inherit;font-size:18px;font-weight:600;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;outline:none}
+#nxa input{height:56px;padding:0 14px}
+#nxa .money input{padding-left:34px}
+#nxa textarea{min-height:90px;padding:12px 14px;font-size:16px;font-weight:500;resize:vertical}
+#nxa input:focus,#nxa textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxa .f{margin-bottom:16px}#nxa .f:last-child{margin-bottom:0}
+#nxa .total{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding-top:14px;border-top:2px solid var(--line)}
+#nxa .total span{font-size:15px;color:var(--muted);font-weight:600}
+#nxa .total b{font-size:30px;font-weight:800}
+#nxa .small{font-size:13px;color:var(--muted);margin-top:6px}
+#nxa .note{border-left:3px solid var(--line);padding:2px 0 2px 12px;color:var(--muted);font-size:14px;line-height:1.45}
+#nxa .err{display:none;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#FDECEA;color:#8A1C12;font-size:15px;font-weight:600}
+#nxa .err.on{display:block}
+#nxa .decl{display:none}
+#nxa.declining .decl{display:block}
+#nxa .bar{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 75%,transparent)}
+#nxa .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nxa .btns .ok{grid-column:1 / -1}
+#nxa .btn{height:64px;border:0;border-radius:18px;font:inherit;font-size:19px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s,filter .15s}
+#nxa .btn:active{transform:scale(.98)}
+#nxa .btn:disabled{filter:saturate(.5) opacity(.7)}
+#nxa .ok{background:var(--accent);color:#fff}
+#nxa .no{background:var(--surface);color:var(--red);border:2px solid var(--red);height:54px;font-size:17px}
+#nxa .back{background:var(--surface);color:#7A5B00;border:2px solid #D9A400;height:54px;font-size:17px}
+#nxa.sendingback .back{background:#D9A400;color:#fff}
+#nxa.sendingback .ok{background:var(--surface);color:var(--muted);border:2px solid var(--line)}
+#nxa.sendingback .decl{display:block}
+#nxa.declining .no{background:var(--red);color:#fff}
+#nxa.declining .ok{background:var(--surface);color:var(--muted);border:2px solid var(--line)}
+#nxa .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:nxspin .7s linear infinite;display:none}
+#nxa .busy .spin{display:block}
+@keyframes nxspin{to{transform:rotate(360deg)}}
+#nxa .done{display:none;text-align:center;flex-direction:column;justify-content:center;min-height:calc(100vh - 60px)}
+#nxa.sent .main,#nxa.sent .bar{display:none}
+#nxa.sent .done{display:flex}
+#nxa .check{width:90px;height:90px;margin:0 auto 18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#nxa .check.amber{background:#FFF6DD;color:#7A5B00}
+#nxa .check.red{background:var(--red-soft);color:var(--red)}
+#nxa .check svg{width:46px;height:46px;stroke-width:2.6}
+#nxa .done h2{font-size:26px;font-weight:800;margin:0 0 8px}
+#nxa .done p{margin:0 auto;max-width:320px;color:var(--muted);font-size:16px;line-height:1.45}
+#nxa button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#nxa *{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<div id="nxa"><div class="wrap">
+  <div class="main">
+    <div class="head">
+      <div class="badge" id="a-badge">AE</div>
+      <div><h1 id="a-client">ABC Electric</h1><p>Extra work to approve</p></div>
+    </div>
+
+    <div class="card">
+      <div class="pill" id="a-co">Change order</div>
+      <h2 class="job" id="a-job">Job</h2>
+      <p class="sub" id="a-sub"></p>
+      <p class="desc" id="a-desc"></p>
+    </div>
+
+    <div class="warn" id="a-miss" style="display:none"></div>
+
+    <div class="card rows" id="a-rows"></div>
+
+    <div class="card">
+      <div class="f">
+        <label for="a-mat">Material cost</label>
+        <div class="money"><i>$</i><input id="a-mat" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+        <div class="small" id="a-mk"></div>
+      </div>
+      <div class="total"><span>Total for this extra</span><b id="a-total">$0.00</b></div>
+    </div>
+
+    <div class="card">
+      <div class="f"><label for="a-by">Your name</label><input id="a-by" autocomplete="name" placeholder="Name"></div>
+      <div class="f decl"><label for="a-reason" id="a-reason-l">Why decline?</label><textarea id="a-reason" placeholder="In scope, duplicate..."></textarea></div>
+    </div>
+
+    <div class="card"><div class="note"><i>Foreman's note:</i> <span id="a-note"></span></div></div>
+    <div class="err" id="a-err" role="alert"></div>
+  </div>
+
+  <div class="done" aria-live="polite">
+    <div class="check" id="d-icon"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2 id="d-title">Approved</h2>
+    <p id="d-text"></p>
+  </div>
+</div>
+
+<div class="bar"><div class="wrap btns">
+  <button type="button" class="btn ok" id="a-ok"><span class="spin"></span><span id="a-ok-l">Accept</span></button>
+  <button type="button" class="btn back" id="a-back"><span class="spin"></span><span id="a-back-l">Send back</span></button>
+  <button type="button" class="btn no" id="a-no"><span class="spin"></span><span id="a-no-l">Decline</span></button>
+</div></div>
+</div>
+
+<script>
+(function(){
+  /* ===== EDIT PER CLIENT ===== */
+  var CLIENT_NAME = "ABC Electric";
+  var APPROVE_HOOK = "https://hook.us2.make.com/w37yykhf8kyb4dsm3fd1uti2yoxqqgpl";
+  /* =========================== */
+  var $ = function(i){return document.getElementById(i);}, root = $("nxa");
+  var q = new URLSearchParams(location.search), g = function(k){ return (q.get(k)||"").trim(); };
+  var num = function(v){ var n = parseFloat(String(v).replace(/[^0-9.\-]/g,"")); return isFinite(n) ? n : 0; };
+  var money = function(n){ return "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
+  var esc = function(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; };
+
+  $("a-client").textContent = CLIENT_NAME;
+  $("a-badge").textContent = CLIENT_NAME.split(/\s+/).map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();
+
+  var co=g("co"), row=g("row"), labour=0, markup=0, D={};
+
+  function render(x){
+    D = x; labour = num(x.lab); markup = num(x.mk);
+    $("a-co").textContent = co || "Change order";
+    $("a-job").textContent = x.job || "Job not stated";
+    $("a-sub").textContent = "Reported by " + (x.by || "foreman") + (x.dt ? " · " + x.dt : "");
+    $("a-desc").textContent = (x.d || "") + (x.loc ? " (" + x.loc + ")" : "");
+    $("a-note").textContent = x.note || "";
+    if(x.miss && x.miss !== "None"){ $("a-miss").style.display="block"; $("a-miss").innerHTML = "<b>Still needed:</b> " + esc(x.miss); }
+    var rows = [["People", x.crew ? x.crew + (String(x.crew)==="1" ? " worker" : " workers") : ""],
+                ["Time", x.hrs ? x.hrs + " person-hours" : ""],
+                ["Parts", x.mat], ["Requested by", x.req], ["Labour", money(labour)]];
+    $("a-rows").innerHTML = rows.filter(function(r){return r[1];}).map(function(r){ return "<div><span>"+r[0]+"</span><b>"+esc(String(r[1]))+"</b></div>"; }).join("");
+    $("a-mk").textContent = markup ? "Markup of " + markup + "% is added to materials." : "";
+    paint();
+  }
+  function total(){ return labour + num($("a-mat").value) * (1 + markup/100); }
+  function paint(){ $("a-total").textContent = money(total()); }
+  $("a-mat").oninput = paint;
+
+  if(g("job")){
+    render({job:g("job"), by:g("by"), dt:g("dt"), d:g("d"), loc:g("loc"), crew:g("crew"), hrs:g("hrs"), mat:g("mat"), req:g("req"), lab:g("lab"), mk:g("mk"), miss:g("miss"), note:g("note")});
+  } else if(co && row){
+    $("a-job").textContent = "Loading…";
+    var ld = new URLSearchParams(); ld.append("co",co); ld.append("row",row); ld.append("action","load");
+    fetch(APPROVE_HOOK, {method:"POST", body:ld}).then(function(r){ return r.json(); }).then(function(j){
+      if(!j.ok || !j.values || !j.values[0]) throw 0;
+      var v = j.values[0], status = String(v[13]||"");
+      render({job:v[2], by:v[3], d:v[4], crew:v[5], hrs:v[6], mat:v[7], req:v[8], lab:v[9], mk:v[11], note:v[15],
+              miss: (status.split("missing: ")[1] || "")});
+      if(status && status.indexOf("Pending") < 0) done("already", status);
+    }).catch(function(){ $("a-job").textContent = "Couldn't load this extra"; err("Check your signal and reopen the link. If it keeps failing, the change order may have been moved in the log."); });
+  }
+
+  try{ $("a-by").value = localStorage.getItem("nxa_by") || ""; }catch(e){}
+
+  function err(m){ var e=$("a-err"); e.textContent=m; e.className = m ? "err on" : "err"; if(m) e.scrollIntoView({behavior:"smooth",block:"center"}); }
+  var clean = function(s){ return s.replace(/["\\\r\n\t]/g," ").trim(); };
+
+  if(!co || !row){ err("This link is missing the change order details. Open it again from the email."); $("a-ok").disabled = $("a-no").disabled = $("a-back").disabled = true; }
+
+  function send(action){
+    var by = clean($("a-by").value), reason = clean($("a-reason").value);
+    var word = {approve:"Accept", decline:"Decline", sendback:"Send back"}[action];
+    if(!by){ err("Add your name, then tap " + word + " again."); $("a-by").focus(); return; }
+    if(action!=="approve" && !reason){ err(action==="sendback" ? "Say what you need from the foreman, then tap Send back again." : "Add a quick reason, then tap Decline again."); $("a-reason").focus(); return; }
+    err("");
+    try{ localStorage.setItem("nxa_by", by); }catch(e){}
+    var id = {approve:"a-ok", decline:"a-no", sendback:"a-back"}[action];
+    var btn = $(id), lab = $(id+"-l"), old = lab.textContent;
+    $("a-ok").disabled = $("a-no").disabled = $("a-back").disabled = true; btn.className += " busy"; lab.textContent = "Saving";
+    var d = new URLSearchParams();
+    d.append("co", co); d.append("row", row); d.append("action", action);
+    d.append("material", action==="approve" ? num($("a-mat").value).toFixed(2) : "0");
+    d.append("by", by); d.append("reason", action==="approve" ? "" : reason);
+    fetch(APPROVE_HOOK, {method:"POST", body:d})
+      .then(function(r){ return r.text().then(function(t){ var j={}; try{ j=JSON.parse(t); }catch(e){} return {r:r,j:j}; }); })
+      .then(function(x){
+        if(x.j.ok){ done(action); return; }
+        if(x.j.already){ done("already", x.j.status); return; }
+        if(x.j.notfound){ throw "This change order wasn't found in the log. It may have been moved or deleted."; }
+        if(!x.r.ok) throw 0;
+        done(action);
+      })
+      .catch(function(m){ err(typeof m==="string" ? m : "Didn't save. Check your signal and tap again."); })
+      .then(function(){ $("a-ok").disabled = $("a-no").disabled = $("a-back").disabled = false; btn.className = btn.className.replace(" busy",""); lab.textContent = old; });
+  }
+
+  function done(kind, status){
+    var job = D.job || "this job";
+    if(kind==="approve"){
+      $("d-title").textContent = "Approved";
+      $("d-text").textContent = money(total()) + " added to " + job + ". It will show on Friday's billing summary.";
+    } else if(kind==="decline"){
+      $("d-icon").className = "check red";
+      $("d-icon").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      $("d-title").textContent = "Declined";
+      $("d-text").textContent = "Recorded with your reason. It won't be billed.";
+    } else if(kind==="sendback"){
+      $("d-icon").className = "check amber";
+      $("d-icon").innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+      $("d-title").textContent = "Sent back";
+      $("d-text").textContent = "The foreman gets your question by email with a link to fix it. It comes back to you for approval.";
+    } else {
+      $("d-title").textContent = "Already decided";
+      $("d-text").textContent = "This extra was already marked: " + (status || "decided") + ". Nothing was changed.";
+    }
+    root.className = "sent"; window.scrollTo(0,0);
+  }
+
+  $("a-ok").onclick = function(){ root.className = ""; send("approve"); };
+  function ask(mode, label, ph, action){
+    if(root.className !== mode){ root.className = mode; $("a-reason-l").textContent = label; $("a-reason").placeholder = ph; $("a-reason").focus(); err(""); return; }
+    send(action);
+  }
+  $("a-no").onclick = function(){ ask("declining", "Why decline?", "In scope, duplicate...", "decline"); };
+  $("a-back").onclick = function(){ ask("sendingback", "What do you need from the foreman?", "Who asked for it? GC sign-off? Material quantities?", "sendback"); };
+})();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

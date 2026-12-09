@@ -56,8 +56,8 @@ a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
 </main>
 <script>
 (function(){
-var SITE = "https://forms.nexorasystems.one/";
-var SNAP = "Dec 8, 2026";
+var SITE = "https://nexorasystems.one/";
+var SNAP = "Dec 8, 2026, 9 pm";
 var ST = { live: ["live","Live"], wait: ["wait","Ready to publish"], todo: ["todo","Building"], no: ["no","Not for sale"] };
 /* ============ BUNDLES ============ */
 var BUNDLES = [
@@ -148,20 +148,14 @@ var CLIENTS = [
 
 /* ============ TO-DO ============ */
 var TODO = [
- ["Install the Claude GitHub App on your two repos","So changes reach your sites as pull requests you merge. One-time.","me"],
- ["Link the forms repo to Netlify","One-time, a few clicks. Then this control room and all client pages publish when you merge.","me"],
- ["Finish Proof Pack + QR verify page (F + G)","Credentials on quotes, homeowner verify page.","cl"],
- ["Finish Price watch (B)","Store price alerts, bid prices valid-until.","cl"],
- ["Finish Missed-call text back (D)","Needs your Twilio account SID and one test number.","cl"],
- ["One-step new client setup","Today most setups only work for ABC.","cl"],
- ["Publish waiting pages","Bids, code check, Get Paid, Lead generation and Office updates.","me"],
- ["Fix the broken scenarios","10b inbound lead, 10e reply catcher, 10h pain radar, 3 crew tickets. Check 5. Parts orders errors.","cl"],
- ["Send email from your Workspace address","Before client #1.","cl"],
- ["Rewrite the cold emails: short and to the point","Then fill your mailing address and turn 10c on.","cl"],
- ["Lawyer check: lien and holdback days","Settings in Get Paid are placeholders (60 days, marked CONFIRM).","me"],
- ["Clean test rows in the ABC workbook","Before using it for sales demos.","cl"],
- ["Onboarding training video","Every step you take to set up a client, any size.","cl"],
- ["Call contractors: goal 3 pilots","Lead with Lead Generation + Shop.","me"]
+ ["1. Move the client pages to nexorasystems.one","Same merge flow. Short links: nexorasystems.one/abc-electric/crew and /office.","cl"],
+ ["2. Finish F, G, B and D, tested on the ABC demo","Credentials on quotes, homeowner QR page, price watch, missed-call text back.","cl"],
+ ["3. Review page for each bundle in this control room","Click every owner and foreman screen with demo data and mark what to change.","cl"],
+ ["4. Update the contractors page","Shop, Crew, Office and Lead Generation with their features. Plain words, no dollar amounts.","cl"],
+ ["5. One-step client setup, Workspace email, broken automations, training video","Then you start selling.","cl"],
+ ["Merge the pull requests Claude sends","Yellow banner in GitHub: Compare and pull request, Merge, Confirm.","me"],
+ ["Review every bundle screen and list what to change","When step 3 is ready.","me"],
+ ["Lawyer check: lien and holdback days","Get Paid settings are placeholders (60 days, marked CONFIRM).","me"]
 ];
 
 /* ============ PROBLEMS (plain words: what's wrong, what it means, who acts) ============ */
@@ -188,10 +182,10 @@ function draw(){
   var c = { live:0, wait:0, todo:0, no:0 }; BUNDLES.forEach(function(b){ b.apps.forEach(function(a){ c[a.s]++; }); });
   var prob = PROBLEMS;
   var mine = TODO.map(function(t, i){ return { t: t, i: i }; }).filter(function(o){ return o.t[2] === "me"; });
-  var open = mine.filter(function(o){ return ls("nx_todo_" + o.i) !== "1"; }).length;
+  var open = mine.filter(function(o){ return ls("nx_todo2_" + o.i) !== "1"; }).length;
   $("sum").innerHTML = '<span>' + SNAP + '</span><span>Apps <em>' + c.live + '</em> live · <em>' + c.wait + '</em> ready · <em>' + c.todo + '</em> building</span><span>Problems <em>' + prob.length + '</em></span><span>Clients <em>' + CLIENTS.length + '</em> (demo)</span><span>Your actions <em>' + open + '</em></span>';
   $("actc").textContent = open + " open";
-  function rows(list){ return list.map(function(o){ var d = ls("nx_todo_" + o.i) === "1";
+  function rows(list){ return list.map(function(o){ var d = ls("nx_todo2_" + o.i) === "1";
     return '<tr class="' + (d ? "done" : "") + '"><td><input type="checkbox" data-i="' + o.i + '"' + (d ? " checked" : "") + '></td><td><b>' + esc(o.t[0]) + '</b> <span class="mu">' + esc(o.t[1]) + '</span></td></tr>'; }).join(""); }
   $("mine").innerHTML = rows(mine);
   $("cl").innerHTML = rows(TODO.map(function(t, i){ return { t: t, i: i }; }).filter(function(o){ return o.t[2] === "cl"; }));
@@ -207,7 +201,7 @@ function draw(){
   ENGINE.forEach(function(e){ if(e[6] !== g){ g = e[6]; a += '<tr class="grp"><td colspan="4">' + esc(g) + '</td></tr>'; }
     a += '<tr><td class="n"><a href="' + mk(e[0]) + '" target="_blank" rel="noopener">' + esc(e[1]) + '</a></td><td class="mu">' + esc(e[2]) + '</td><td class="mu">' + esc(e[3]) + '</td><td>' + state(e) + '</td></tr>'; });
   $("all").innerHTML = a;
-  Array.prototype.forEach.call(document.querySelectorAll("input[data-i]"), function(cb){ cb.onchange = function(){ ls("nx_todo_" + cb.dataset.i, cb.checked ? "1" : "0"); draw(); }; });
+  Array.prototype.forEach.call(document.querySelectorAll("input[data-i]"), function(cb){ cb.onchange = function(){ ls("nx_todo2_" + cb.dataset.i, cb.checked ? "1" : "0"); draw(); }; });
 }
 $("tg").onclick = function(){ var w = $("allw"), on = w.style.display === "none"; w.style.display = on ? "block" : "none"; this.textContent = on ? "hide" : "show"; };
 $("dk").value = dk(); $("dk").onchange = function(){ ls("nx_ctrl_demokey", this.value.trim()); draw(); };

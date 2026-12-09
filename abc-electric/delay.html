@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Report a delay</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxo{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#8A5A00;--warn-soft:#FFF4DB;--red:#B3261E;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 18px 120px;-webkit-font-smoothing:antialiased}
+@media (prefers-color-scheme:dark){html,body{background:#0F1713}#nxo{--bg:#0F1713;--surface:#18221D;--ink:#EAF2EC;--muted:#A3B3A9;--line:#2C3A32;--field:#121B16;--accent:#2FA36B;--accent-ink:#06140D;--accent-soft:#1C3328;--warn:#F2C766;--warn-soft:#2E2715}}
+#nxo *{box-sizing:border-box}
+#nxo .wrap{max-width:480px;margin:0 auto}
+#nxo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxo .head{display:flex;align-items:center;gap:14px;margin:2px 0 22px}
+#nxo .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxo h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxo .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxo .q{font-size:15px;font-weight:700;margin:0 0 10px}
+#nxo .stores{display:grid;gap:8px;margin-bottom:22px}
+#nxo .store{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:60px}
+#nxo .store .ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#nxo .store b{font-size:16px;font-weight:800;display:block}
+#nxo .store span.s{font-size:13px;color:var(--muted);font-weight:500}
+#nxo .store[aria-pressed="true"]{border-color:var(--accent);border-width:2px;background:var(--accent-soft)}
+#nxo .store[aria-pressed="true"] .ic{background:var(--accent);color:var(--accent-ink)}
+#nxo .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:22px}
+#nxo .seg.two{grid-template-columns:1fr 1fr}
+#nxo .seg button{height:48px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#nxo .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#nxo .seg button.now[aria-pressed="true"]{background:var(--red);color:#fff}
+#nxo .panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
+#nxo .f{margin-bottom:20px}#nxo .f:last-child{margin-bottom:0}
+#nxo label{display:block;font-size:15px;font-weight:700;margin:0 0 7px}
+#nxo .in{position:relative}
+#nxo .in svg{position:absolute;left:15px;top:17px;color:var(--muted)}
+#nxo input,#nxo textarea{width:100%;font:inherit;font-size:17px;font-weight:500;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;outline:none}
+#nxo input{height:54px;padding:0 14px 0 46px}
+#nxo textarea{min-height:150px;padding:14px;line-height:1.45;resize:vertical}
+#nxo input:focus,#nxo textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxo .hint{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);font-size:14px;line-height:1.4}
+#nxo .hint svg{color:var(--accent);margin-top:1px}
+#nxo .ex{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.4}
+#nxo .err{display:none;margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:15px;font-weight:700}
+#nxo .err.on{display:block}
+#nxo .loading{color:var(--muted);font-size:15px;padding:14px;border:1px dashed var(--line);border-radius:16px;margin-bottom:22px}
+#nxo .bar{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+#nxo .send{width:100%;height:58px;border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
+#nxo .send:active{transform:scale(.98)}
+#nxo .send:disabled{opacity:.7}
+#nxo .spin{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:var(--accent-ink);animation:nxospin .8s linear infinite;display:none}
+#nxo .send.busy .spin{display:block}
+@keyframes nxospin{to{transform:rotate(360deg)}}
+#nxo .done{display:none;text-align:center;padding:36px 4px}
+#nxo.sent .main,#nxo.sent .bar{display:none}
+#nxo.sent .done{display:block}
+#nxo .check{width:88px;height:88px;margin:0 auto 18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#nxo .check svg{width:46px;height:46px;stroke-width:2.6;stroke-dasharray:30;stroke-dashoffset:30;animation:nxodraw .5s .15s ease forwards}
+@keyframes nxodraw{to{stroke-dashoffset:0}}
+#nxo .done h2{font-size:24px;font-weight:800;margin:0 0 8px}
+#nxo .done p{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 18px}
+#nxo .sum{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;font-size:15px;line-height:1.5;margin-bottom:18px;white-space:pre-wrap}
+#nxo .again{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#nxo *{animation:none!important;transition:none!important}#nxo .check svg{stroke-dashoffset:0}}
+</style>
+<style>
+#nxo .causes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+#nxo .cause{min-height:52px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+#nxo .cause[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft)}
+#nxo textarea.short{min-height:90px}
+#nxo .tradebox{display:none;margin:-10px 0 22px}
+#nxo .tradebox.on{display:block}
+</style>
+</head><body>
+<div id="nxo"><div class="wrap">
+  <div class="main">
+    <div class="head">
+      <div class="badge" id="o-badge">··</div>
+      <div><h1>Report a delay</h1><p id="o-co"></p></div>
+    </div>
+
+    <p class="q">What happened?</p>
+    <div class="seg two" id="o-type">
+      <button type="button" aria-pressed="true" data-v="Delay">Couldn't work</button>
+      <button type="button" aria-pressed="false" data-v="Rework">Had to redo work</button>
+    </div>
+
+    <p class="q">Main cause</p>
+    <div class="causes" id="o-cause">
+      <button type="button" class="cause" data-v="Other trade">Another trade</button>
+      <button type="button" class="cause" data-v="Waiting on GC or info">Waiting on GC / info</button>
+      <button type="button" class="cause" data-v="Material late">Material late</button>
+      <button type="button" class="cause" data-v="Area not ready">Area not ready</button>
+      <button type="button" class="cause" data-v="Design change">Design change</button>
+      <button type="button" class="cause" data-v="Inspection">Inspection</button>
+      <button type="button" class="cause" data-v="Weather">Weather</button>
+      <button type="button" class="cause" data-v="Other">Something else</button>
+    </div>
+    <div class="tradebox" id="o-tradebox">
+      <label for="o-trade">Which trade?</label>
+      <div class="in"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg><input id="o-trade" placeholder="e.g. Pipefitters, insulators, drywall"></div>
+    </div>
+
+    <div class="panel">
+      <div class="f">
+        <label for="o-note">Tell us what happened</label>
+        <textarea id="o-note" placeholder="Say it like you'd tell the PM: what held you up, where, how many guys, how long."></textarea>
+        <div class="hint"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Tap the microphone on your keyboard and just talk.</span></div>
+        <div class="ex">Example: "Pipefitters moved the steam line on level 2 east, we had to pull the heat trace back off. Me and Jordan lost about 3 hours."</div>
+      </div>
+      <div class="f">
+        <label for="o-instead">What did the crew do instead? (optional)</label>
+        <textarea id="o-instead" class="short" placeholder="e.g. Pulled home runs in corridor 2"></textarea>
+      </div>
+      <div class="f">
+        <label for="o-job">Job</label>
+        <div class="in"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg><input id="o-job" placeholder="e.g. Riverside Clinic" autocomplete="off"></div>
+      </div>
+      <div class="f">
+        <label for="o-name">Your name</label>
+        <div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="o-name" placeholder="e.g. Mike" autocomplete="name"></div>
+      </div>
+    </div>
+    <div class="err" id="o-err"></div>
+  </div>
+
+  <div class="done">
+    <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>Logged</h2>
+    <p id="o-done-p">Your boss has it, with a notice ready to send to the GC.</p>
+    <div class="sum" id="o-sum"></div>
+    <button type="button" class="again" id="o-again">Report another</button>
+    <a href='/abc-electric/fillin' style='display:flex;align-items:center;justify-content:center;height:54px;margin-top:10px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:16px;text-decoration:none'>Crew waiting? Find fill-in work</a>
+  </div>
+</div>
+<div class="bar"><button type="button" class="send" id="o-send"><span class="spin"></span><span id="o-send-t">Send</span></button></div>
+</div>
+
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var CLIENT_NAME = "ABC Electric";
+  var HOOK = "https://hook.us2.make.com/a5b50s2dtspo6u5iwnoj1fh11piodl3f";
+  /* ================================ */
+  var $ = function(id){ return document.getElementById(id); };
+  var DEMO = new URLSearchParams(location.search).get("demo") === "1";
+  var type = "Delay", cause = "";
+  $("o-co").textContent = CLIENT_NAME;
+  $("o-badge").textContent = CLIENT_NAME.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase();
+  try { $("o-name").value = localStorage.getItem("nx_name") || ""; $("o-job").value = localStorage.getItem("nx_job") || ""; } catch(e){}
+
+  Array.prototype.forEach.call($("o-type").querySelectorAll("button"), function(b){
+    b.onclick = function(){ Array.prototype.forEach.call($("o-type").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); type = b.getAttribute("data-v"); };
+  });
+  Array.prototype.forEach.call($("o-cause").querySelectorAll("button"), function(b){
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = function(){ Array.prototype.forEach.call($("o-cause").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); cause = b.getAttribute("data-v");
+      $("o-tradebox").classList.toggle("on", cause === "Other trade"); };
+  });
+
+  function err(m){ var e = $("o-err"); e.textContent = m; e.classList.toggle("on", !!m); }
+  $("o-send").onclick = function(){
+    var note = $("o-note").value.trim(), job = $("o-job").value.trim(), name = $("o-name").value.trim();
+    if(!note){ err("Tell us what happened first."); $("o-note").focus(); return; }
+    if(!name){ err("Add your name so the boss knows who sent it."); $("o-name").focus(); return; }
+    err(""); try { localStorage.setItem("nx_name", name); localStorage.setItem("nx_job", job); } catch(e){}
+    var btn = $("o-send"); btn.disabled = true; btn.classList.add("busy"); $("o-send-t").textContent = "Sending…";
+    var body = new URLSearchParams({ client: CLIENT_SLUG, action: "submit", type: type, cause: cause, trade: $("o-trade").value.trim(), note: note, instead: $("o-instead").value.trim(), job: job, foreman: name });
+    var go = DEMO ? new Promise(function(r){ setTimeout(function(){ r({ ok: true }); }, 700); }) : fetch(HOOK, { method: "POST", body: body }).then(function(r){ return r.json(); });
+    go.then(function(d){
+      if(!d || !d.ok) throw 0;
+      $("o-sum").textContent = (type === "Rework" ? "Rework" : "Delay") + (cause ? " · " + cause : "") + (job ? "\n" + job : "") + "\n\n" + note;
+      document.getElementById("nxo").classList.add("sent"); window.scrollTo(0, 0);
+    }).catch(function(){ err("Didn't send. Check your signal and tap Send again. Your note is still here."); })
+      .then(function(){ btn.disabled = false; btn.classList.remove("busy"); $("o-send-t").textContent = "Send"; });
+  };
+  $("o-again").onclick = function(){ $("o-note").value = ""; $("o-instead").value = ""; $("o-trade").value = ""; cause = "";
+    Array.prototype.forEach.call($("o-cause").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", "false"); }); $("o-tradebox").classList.remove("on");
+    document.getElementById("nxo").classList.remove("sent"); };
+})();
+</script>
+<script>
+/* Crew package: job pick-list + PM routing from the Jobs list. Leave CREW_HOOK empty for Shop-only clients. */
+(function(){
+  var CREW_HOOK = "https://hook.us2.make.com/uolzheg59hm7dwc7fj3o7qdhq6h967iq", CLIENT_SLUG = "abc-electric";
+  var inp = document.getElementById("o-job") || document.getElementById("nxf-job"); if(!CREW_HOOK || !inp) return;
+  var dl = document.createElement("datalist"); dl.id = "nx-jobs"; document.body.appendChild(dl); inp.setAttribute("list", "nx-jobs");
+  var pm = {}, f0 = window.fetch;
+  window.fetch = function(url, o){ try { var b = o && o.body; if(b instanceof URLSearchParams && b.has("job") && !b.has("pm") && pm[b.get("job")]) b.set("pm", pm[b.get("job")]); } catch(e){} return f0.apply(this, arguments); };
+  f0(CREW_HOOK, { method: "POST", body: new URLSearchParams({ client: CLIENT_SLUG, action: "list" }) }).then(function(r){ return r.json(); }).then(function(d){
+    var R = (d && d.ranges) || [], ab = (R[1] && R[1].values) || [], fh = (R[2] && R[2].values) || [];
+    ab.forEach(function(r, i){ var x = fh[i] || []; if(r && r[1] && !/done|closed/i.test(x[1] || "")){ if(/@/.test(x[0] || "")) pm[r[1]] = x[0]; var o = document.createElement("option"); o.value = r[1]; o.label = r[0] || ""; dl.appendChild(o); } });
+  }).catch(function(){});
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / boss.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "\u2039 Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

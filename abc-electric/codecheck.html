@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Code check</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;--red:#B3261E;--red-soft:#FDECEA;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 14px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr h2{font-size:18px;font-weight:800;margin:20px 0 8px}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr .note{background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;font-weight:600;margin-bottom:14px}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px}
+#nxr .box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+#nxr .chk{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+#nxr .chk:last-child{border-bottom:0}
+#nxr .chk input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+#nxr .item{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+#nxr .item.missed{border:2px solid var(--red)}
+#nxr .sec{font-size:13px;font-weight:800;color:var(--accent)}
+#nxr .what{font-size:15.5px;font-weight:700;margin:4px 0 10px;line-height:1.4}
+#nxr .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#nxr .seg button{height:42px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-weight:800;font-size:14px;cursor:pointer;color:var(--ink)}
+#nxr .seg button.on.ok{background:var(--accent);border-color:var(--accent);color:#fff}
+#nxr .seg button.on.ms{background:var(--red);border-color:var(--red);color:#fff}
+#nxr .seg button.on.na{background:var(--muted);border-color:var(--muted);color:#fff}
+#nxr select,#nxr input{width:100%;height:44px;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;outline:none;padding:0 12px}
+#nxr .grid2{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px}
+#nxr label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:12px 0 6px}
+#nxr .btn{height:52px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;width:100%;margin-top:14px;background:var(--accent);color:#fff}
+#nxr .btn:disabled{opacity:.6}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+#nxr a.back{display:inline-block;margin-bottom:12px;color:var(--accent);font-weight:800;text-decoration:none}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <a class="back" id="c-back" href="mybids.html">&larr; Bids</a>
+  <div class="head"><div class="badge">CE</div><div><h1>Code check</h1><p id="c-sub">Loading…</p></div></div>
+  <div class="note">A reminder list of code sections to look up for this bid. It is not the code and does not interpret it. Check each section in your own code book, at the edition in force in Alberta today.</div>
+  <div id="c-body"><div class="state">Loading…</div></div>
+</div></div>
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/jyk2g57yd6g6tt35om1189hha1jdqn85";
+  /* ================================ */
+  /* Writes My Bids Z:AB (code check JSON, reviewed by, reviewed on). Missed items are added to the bid notes (Y). */
+  var ALWAYS = [{ s: "Section 2", w: "General rules: permits, inspection, approved equipment, markings, working space." },
+                { s: "Alberta variations", w: "Alberta STANDATA bulletins and variations to the CEC: check what applies to this job." }];
+  var LIST = { electrical: [
+    { t: "New or upgraded service", s: "Section 6", w: "Service entrance, service equipment, metering." },
+    { t: "Load calculation / new panels", s: "Section 8", w: "Circuit loading and demand factors." },
+    { t: "Grounding and bonding", s: "Section 10", w: "System and equipment grounding and bonding." },
+    { t: "Conduit, cable, raceways", s: "Section 12", w: "Wiring methods: which methods are allowed where, fill, support." },
+    { t: "Conductor sizing", s: "Section 4", w: "Conductor ampacity and correction factors." },
+    { t: "Overcurrent protection, disconnects", s: "Section 14", w: "Protection and control devices." },
+    { t: "Class 1 / Class 2 control wiring", s: "Section 16", w: "Class 1 and Class 2 circuits." },
+    { t: "Hazardous location (gas, dust)", s: "Section 18", w: "Hazardous locations: classification and equipment." },
+    { t: "Fuel dispensing, garages, paint booths", s: "Section 20", w: "Flammable liquid and gas dispensing and service stations." },
+    { t: "Wet or corrosive areas", s: "Section 22", w: "Locations with corrosive liquids, vapours or excess moisture." },
+    { t: "Patient care areas (clinic, hospital)", s: "Section 24", w: "Patient care areas." },
+    { t: "Receptacles, transformers, equipment", s: "Section 26", w: "Installation of electrical equipment." },
+    { t: "Motors, VFDs, generators", s: "Section 28", w: "Motors and generators." },
+    { t: "Lighting", s: "Section 30", w: "Installation of lighting equipment." },
+    { t: "Fire alarm or fire pump", s: "Section 32", w: "Fire alarm systems, fire pumps and CO alarms." },
+    { t: "Over 750 V", s: "Section 36", w: "High-voltage installations." },
+    { t: "Elevators, lifts", s: "Section 38", w: "Elevators, escalators and similar equipment." },
+    { t: "Emergency lighting, exit signs, standby power", s: "Section 46", w: "Emergency power supply, unit equipment, exit signs." },
+    { t: "Data, communications, fibre", s: "Section 56 / 60", w: "Optical fibre cables; electrical communication systems." },
+    { t: "Electric heat, heat trace", s: "Section 62", w: "Fixed electric heating systems." },
+    { t: "Solar, batteries, wind", s: "Section 64", w: "Renewable energy and storage systems." },
+    { t: "Pools, hot tubs", s: "Section 68", w: "Pools, tubs and spas." },
+    { t: "Temporary power", s: "Section 76", w: "Temporary wiring." },
+    { t: "Cathodic protection", s: "Section 80", w: "Cathodic protection." },
+    { t: "Generator or solar tied to the grid", s: "Section 84", w: "Interconnection of power production sources." },
+    { t: "EV chargers", s: "Section 86", w: "Electric vehicle charging systems." } ] };
+
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1", ROW = +q.get("row") || 0;
+  var $ = function(id){ return document.getElementById(id); };
+  var BID = null, saved = {};
+  $("c-back").href = "mybids.html" + (KEY ? "?k=" + encodeURIComponent(KEY) : DEMO ? "?demo=1" : "");
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG); b.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function res(m, g){ var r = $("c-res"); r.textContent = m; r.className = "result on " + (g ? "good" : "bad"); }
+
+  function picker(){
+    var trade = $("c-trade").value;
+    if(!LIST[trade]){ $("c-pick").innerHTML = '<div class="state">The ' + trade + ' list is being checked. Electrical is ready now.</div>'; $("c-items").innerHTML = ""; return; }
+    $("c-pick").innerHTML = '<h2>What\'s on this job?</h2><div class="box">' + LIST[trade].map(function(x, i){ var on = saved.items && saved.items.some(function(s){ return s.s === x.s && s.t === x.t; });
+      return '<label class="chk"><input type="checkbox" data-n="' + i + '"' + (on ? ' checked' : '') + '>' + esc(x.t) + '</label>'; }).join("") + '</div>';
+    Array.prototype.forEach.call($("c-pick").querySelectorAll("input"), function(c){ c.onchange = items; });
+    items();
+  }
+  function items(){
+    var trade = $("c-trade").value, list = ALWAYS.map(function(x){ return { t: x.s, s: x.s, w: x.w }; });
+    Array.prototype.forEach.call($("c-pick").querySelectorAll("input:checked"), function(c){ list.push(LIST[trade][+c.dataset.n]); });
+    $("c-items").innerHTML = '<h2>Look these up</h2>' + list.map(function(x, i){ var p = (saved.items || []).filter(function(s){ return s.s === x.s && s.t === x.t; })[0] || {};
+      return '<div class="item' + (p.r === "Missed" ? ' missed' : '') + '" data-i="' + i + '" data-s="' + esc(x.s) + '" data-t="' + esc(x.t) + '"><div class="sec">' + esc(x.s) + '</div><div class="what">' + esc(x.w) + '</div>' +
+        '<div class="seg">' + ["OK","Missed","N/A"].map(function(r){ return '<button type="button" class="' + (r === "OK" ? "ok" : r === "Missed" ? "ms" : "na") + (p.r === r ? " on" : "") + '">' + r + '</button>'; }).join("") + '</div>' +
+        '<div class="grid2"><input class="ia" placeholder="Sheet / area" value="' + esc(p.a) + '"><input class="in" placeholder="Note" value="' + esc(p.n) + '"></div></div>'; }).join("");
+    Array.prototype.forEach.call($("c-items").querySelectorAll(".item"), function(el){
+      Array.prototype.forEach.call(el.querySelectorAll(".seg button"), function(b){ b.onclick = function(){
+        Array.prototype.forEach.call(el.querySelectorAll(".seg button"), function(x){ x.classList.remove("on"); }); b.classList.add("on");
+        el.classList.toggle("missed", b.textContent === "Missed"); }; }); });
+  }
+  function collect(){ var out = [];
+    Array.prototype.forEach.call($("c-items").querySelectorAll(".item"), function(el){ var on = el.querySelector(".seg .on");
+      out.push({ s: el.dataset.s, t: el.dataset.t, r: on ? on.textContent : "", a: el.querySelector(".ia").value.trim(), n: el.querySelector(".in").value.trim() }); });
+    return out; }
+
+  function build(){
+    $("c-sub").textContent = BID[0] + " · " + BID[2];
+    $("c-body").innerHTML = '<label>Trade</label><select id="c-trade"><option value="electrical">Electrical (CEC)</option><option value="plumbing">Plumbing</option><option value="HVAC">HVAC</option><option value="GC">General contractor</option></select>' +
+      '<div id="c-pick"></div><div id="c-items"></div>' +
+      '<label>Reviewed by</label><input id="c-by" value="' + esc(BID[26]) + '" placeholder="Your name">' +
+      '<button type="button" class="btn" id="c-save">Save the code check</button><div class="result" id="c-res"></div>';
+    if(saved.trade) $("c-trade").value = saved.trade;
+    $("c-trade").onchange = picker; picker();
+    $("c-save").onclick = function(){
+      var by = $("c-by").value.trim(), it = collect(), btn = this;
+      if(!by){ res("Add who reviewed it.", false); return; }
+      var open = it.filter(function(x){ return !x.r; }).length;
+      if(open){ res(open + " section(s) still need OK, Missed or N/A.", false); return; }
+      var missed = it.filter(function(x){ return x.r === "Missed"; });
+      var v = [JSON.stringify({ trade: $("c-trade").value, items: it }), by, today()];
+      btn.disabled = true; btn.textContent = "Saving…";
+      var p = DEMO ? Promise.resolve({ ok: true }) : post({ action: "code", row: ROW, vals: JSON.stringify(v) }).then(function(d){
+        if(!d || !d.ok || !missed.length) return d;
+        var b = BID.slice(); for(var i = 0; i < 28; i++) if(b[i] == null) b[i] = "";
+        var add = "Code check " + today() + " missed: " + missed.map(function(x){ return x.s + (x.a ? " (" + x.a + ")" : "") + (x.n ? " - " + x.n : ""); }).join("; ");
+        b[24] = (b[24] ? b[24] + "\n" : "") + add;
+        return post({ action: "save", row: ROW, vals: JSON.stringify(b) }); });
+      p.then(function(d){ btn.disabled = false; btn.textContent = "Save the code check";
+        if(d && d.ok) res("Saved." + (missed.length ? " " + missed.length + " missed item(s) added to the bid notes: price them in." : " Nothing missed."), true);
+        else res("Didn't go through. Try again.", false);
+      }).catch(function(){ btn.disabled = false; btn.textContent = "Save the code check"; res("Didn't go through. Check your connection.", false); });
+    };
+  }
+
+  var DEMO_BID = ["B-2026-003","2026-12-01","Leduc Fire Hall Renovation","Ledcor","Leduc","2026-12-15","Draft","","Institutional","","","[]","150","95","14250","18000","600","0","10","12","40479.36","","","","","","",""];
+  if(!ROW && !DEMO){ $("c-body").innerHTML = '<div class="state">Open the code check from a bid in Bids.</div>'; $("c-sub").textContent = ""; return; }
+  if(!KEY && !DEMO){ $("c-body").innerHTML = '<div class="state">This link is missing its key. Open it from Bids.</div>'; $("c-sub").textContent = ""; return; }
+  (DEMO ? Promise.resolve({ ok: true, ranges: [{}, { values: [] }] }) : post({ action: "load" })).then(function(d){
+    if(!d || !d.ok){ $("c-body").innerHTML = '<div class="state">This link is not valid any more.</div>'; return; }
+    var bids = (d.ranges && d.ranges[1] && d.ranges[1].values) || [];
+    BID = DEMO ? DEMO_BID : bids[ROW - 2];
+    if(!BID || !BID[0]){ $("c-body").innerHTML = '<div class="state">That bid was not found. Go back to Bids.</div>'; return; }
+    try { saved = JSON.parse(BID[25] || "{}") || {}; } catch(e){ saved = {}; }
+    build();
+  }).catch(function(){ $("c-body").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
+})();
+</script>
+<script>
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "‹ Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>

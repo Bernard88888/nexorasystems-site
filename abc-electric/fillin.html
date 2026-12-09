@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Fill-in work</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxo{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#8A5A00;--warn-soft:#FFF4DB;--red:#B3261E;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 18px 120px;-webkit-font-smoothing:antialiased}
+@media (prefers-color-scheme:dark){html,body{background:#0F1713}#nxo{--bg:#0F1713;--surface:#18221D;--ink:#EAF2EC;--muted:#A3B3A9;--line:#2C3A32;--field:#121B16;--accent:#2FA36B;--accent-ink:#06140D;--accent-soft:#1C3328;--warn:#F2C766;--warn-soft:#2E2715}}
+#nxo *{box-sizing:border-box}
+#nxo .wrap{max-width:480px;margin:0 auto}
+#nxo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxo .head{display:flex;align-items:center;gap:14px;margin:2px 0 22px}
+#nxo .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxo h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxo .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxo .q{font-size:15px;font-weight:700;margin:0 0 10px}
+#nxo .stores{display:grid;gap:8px;margin-bottom:22px}
+#nxo .store{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:60px}
+#nxo .store .ic{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#nxo .store b{font-size:16px;font-weight:800;display:block}
+#nxo .store span.s{font-size:13px;color:var(--muted);font-weight:500}
+#nxo .store[aria-pressed="true"]{border-color:var(--accent);border-width:2px;background:var(--accent-soft)}
+#nxo .store[aria-pressed="true"] .ic{background:var(--accent);color:var(--accent-ink)}
+#nxo .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:22px}
+#nxo .seg.two{grid-template-columns:1fr 1fr}
+#nxo .seg button{height:48px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#nxo .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#nxo .seg button.now[aria-pressed="true"]{background:var(--red);color:#fff}
+#nxo .panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}
+#nxo .f{margin-bottom:20px}#nxo .f:last-child{margin-bottom:0}
+#nxo label{display:block;font-size:15px;font-weight:700;margin:0 0 7px}
+#nxo .in{position:relative}
+#nxo .in svg{position:absolute;left:15px;top:17px;color:var(--muted)}
+#nxo input,#nxo textarea{width:100%;font:inherit;font-size:17px;font-weight:500;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:14px;outline:none}
+#nxo input{height:54px;padding:0 14px 0 46px}
+#nxo textarea{min-height:150px;padding:14px;line-height:1.45;resize:vertical}
+#nxo input:focus,#nxo textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxo .hint{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:11px 12px;border-radius:12px;background:var(--accent-soft);font-size:14px;line-height:1.4}
+#nxo .hint svg{color:var(--accent);margin-top:1px}
+#nxo .ex{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.4}
+#nxo .err{display:none;margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:15px;font-weight:700}
+#nxo .err.on{display:block}
+#nxo .loading{color:var(--muted);font-size:15px;padding:14px;border:1px dashed var(--line);border-radius:16px;margin-bottom:22px}
+#nxo .bar{position:fixed;left:0;right:0;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+#nxo .send{width:100%;height:58px;border:0;border-radius:16px;background:var(--accent);color:var(--accent-ink);font:inherit;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
+#nxo .send:active{transform:scale(.98)}
+#nxo .send:disabled{opacity:.7}
+#nxo .spin{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:var(--accent-ink);animation:nxospin .8s linear infinite;display:none}
+#nxo .send.busy .spin{display:block}
+@keyframes nxospin{to{transform:rotate(360deg)}}
+#nxo .done{display:none;text-align:center;padding:36px 4px}
+#nxo.sent .main,#nxo.sent .bar{display:none}
+#nxo.sent .done{display:block}
+#nxo .check{width:88px;height:88px;margin:0 auto 18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+#nxo .check svg{width:46px;height:46px;stroke-width:2.6;stroke-dasharray:30;stroke-dashoffset:30;animation:nxodraw .5s .15s ease forwards}
+@keyframes nxodraw{to{stroke-dashoffset:0}}
+#nxo .done h2{font-size:24px;font-weight:800;margin:0 0 8px}
+#nxo .done p{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 18px}
+#nxo .sum{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:left;font-size:15px;line-height:1.5;margin-bottom:18px;white-space:pre-wrap}
+#nxo .again{width:100%;height:54px;border-radius:16px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#nxo *{animation:none!important;transition:none!important}#nxo .check svg{stroke-dashoffset:0}}
+</style>
+<style>
+#nxo .task{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:10px}
+#nxo .task.started{border:2px solid var(--accent)}
+#nxo .task p{margin:0;font-size:16px;font-weight:700;line-height:1.4}
+#nxo .task .m{font-size:13.5px;color:var(--muted);margin-top:6px;font-weight:600}
+#nxo .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#nxo .b{height:50px;border-radius:14px;font:inherit;font-size:15px;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+#nxo .b.ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#nxo .fin{display:none;margin-top:12px}
+#nxo .fin.on{display:block}
+#nxo .fin input{padding-left:14px}
+#nxo .fin textarea{min-height:70px;margin-top:8px}
+#nxo .steps{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:16px;font-size:14.5px}
+#nxo .steps summary{font-weight:800;cursor:pointer}
+#nxo .steps ol{margin:10px 0 0;padding-left:20px;line-height:1.7}
+#nxo .msg{font-size:14px;font-weight:700;margin-top:10px;color:var(--accent)}
+#nxo .msg.bad{color:var(--warn)}
+#nxo .empty{color:var(--muted);font-size:15px;padding:16px;border:1px dashed var(--line);border-radius:16px;text-align:center}
+#nxo .tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+</style>
+</head><body>
+<div id="nxo"><div class="wrap">
+  <div class="head"><div class="badge" id="o-badge">··</div><div><h1>Fill-in work</h1><p id="o-sub">Crew waiting? Pick something useful.</p></div></div>
+  <div class="panel" style="margin-bottom:20px"><div class="f">
+    <label for="o-name">Your name</label>
+    <div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="o-name" placeholder="e.g. Mike" autocomplete="name"></div>
+  </div></div>
+  <p class="q">Which job are you on?</p>
+  <div class="stores" id="o-jobs"><div class="loading">Loading jobs…</div></div>
+  <div id="o-work"></div>
+</div></div>
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/uolzheg59hm7dwc7fj3o7qdhq6h967iq";
+  /* ================================ */
+  /* Fill-in columns: A id, B job (or Any job), C task, D est hours, E status, F who, G date done, H hours spent, I note */
+  var $ = function(id){ return document.getElementById(id); };
+  var DEMO = new URLSearchParams(location.search).get("demo") === "1";
+  var tasks = [], jobs = [], job = "";
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG);
+    return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  try { $("o-name").value = localStorage.getItem("nx_name") || ""; } catch(e){}
+  $("o-name").onchange = function(){ try { localStorage.setItem("nx_name", this.value.trim()); } catch(e){} };
+
+  function pickJobs(){
+    if(!jobs.length){ $("o-jobs").innerHTML = '<div class="empty">No active jobs yet. Ask the office to add them.</div>'; return; }
+    $("o-jobs").innerHTML = jobs.map(function(j, i){ return '<button type="button" class="store" data-i="' + i + '" aria-pressed="' + (j.name === job) + '"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg></span><span><b>' + esc(j.name) + '</b><span class="s">' + esc(j.num) + '</span></span></button>'; }).join("");
+    Array.prototype.forEach.call($("o-jobs").querySelectorAll(".store"), function(b){ b.onclick = function(){ job = jobs[+b.dataset.i].name; try { localStorage.setItem("nx_job", job); } catch(e){} pickJobs(); show(); }; });
+  }
+  function show(){
+    if(!job){ $("o-work").innerHTML = ""; return; }
+    var j = jobs.filter(function(x){ return x.name === job; })[0] || {};
+    var mine = []; tasks.forEach(function(t, i){ if(!t || !t[2]) return; if(t[4] === "Done") return; if(t[1] === job || /^any/i.test(t[1] || "")) mine.push({ row: i + 2, t: t }); });
+    var h = "";
+    if(j.steps) h += '<details class="steps"><summary>Job steps (work ahead if you can)</summary><ol>' + j.steps.split(/\n+/).filter(Boolean).map(function(s){ return '<li>' + esc(s) + '</li>'; }).join("") + '</ol></details>';
+    h += '<p class="q">Open fill-in work</p>';
+    if(!mine.length) h += '<div class="empty">Nothing on the list for this job. Call your PM.</div>';
+    h += mine.map(function(o){ var t = o.t, st = t[4] === "Started";
+      return '<div class="task' + (st ? ' started' : '') + '" id="t' + o.row + '"><p>' + esc(t[2]) + '</p><div class="m">' + (/^any/i.test(t[1]) ? '<span class="tag">Any job</span>' : '') + (t[3] ? 'About ' + esc(t[3]) + ' h' : '') + (st ? ' · Started by ' + esc(t[5]) : '') + '</div>' +
+        '<div class="row2"><button type="button" class="b go"' + (st ? ' disabled' : '') + '>' + (st ? 'In progress' : "We're on it") + '</button><button type="button" class="b ok fin-b">Done</button></div>' +
+        '<div class="fin"><input class="hrs" inputmode="decimal" placeholder="Hours spent (all guys), e.g. 6"><textarea class="note" placeholder="Anything to note? e.g. low on 4in boxes"></textarea><button type="button" class="b ok save" style="width:100%;margin-top:8px">Mark it done</button></div><div class="msg"></div></div>'; }).join("");
+    $("o-work").innerHTML = h;
+    mine.forEach(wire);
+  }
+  function wire(o){ var el = $("t" + o.row), msg = el.querySelector(".msg");
+    function who(){ var n = $("o-name").value.trim(); if(!n){ msg.className = "msg bad"; msg.textContent = "Add your name at the top first."; $("o-name").focus(); } else { try { localStorage.setItem("nx_name", n); } catch(e){} } return n; }
+    function send(vals, ok){ var go = DEMO ? Promise.resolve({ ok: true }) : post({ action: "task", row: o.row, vals: JSON.stringify(vals) });
+      return go.then(function(d){ if(d && d.ok){ ok(); } else { msg.className = "msg bad"; msg.textContent = "Didn't go through. Tap again."; } })
+        .catch(function(){ msg.className = "msg bad"; msg.textContent = "No signal? Tap again when you have service."; }); }
+    el.querySelector(".go").onclick = function(){ var n = who(); if(!n) return; var b = this; b.disabled = true; b.textContent = "Saving…";
+      send(["Started", n, "", "", o.t[8] || ""], function(){ o.t[4] = "Started"; o.t[5] = n; el.classList.add("started"); b.textContent = "In progress"; msg.className = "msg"; msg.textContent = "Got it. The office can see your crew is on this."; }).then(function(){ if(o.t[4] !== "Started"){ b.disabled = false; b.textContent = "We're on it"; } }); };
+    el.querySelector(".fin-b").onclick = function(){ el.querySelector(".fin").classList.toggle("on"); };
+    el.querySelector(".save").onclick = function(){ var n = who(); if(!n) return; var b = this; b.disabled = true; b.textContent = "Saving…";
+      send(["Done", n, today(), el.querySelector(".hrs").value.trim(), el.querySelector(".note").value.trim()], function(){ o.t[4] = "Done"; el.innerHTML = '<p>' + esc(o.t[2]) + '</p><div class="msg">Done. Thanks, ' + esc(n) + '.</div>'; }).then(function(){ b.disabled = false; b.textContent = "Mark it done"; }); };
+  }
+  var DEMO_R = [[["F-1","Any job","Count shop inventory: wire, boxes, breakers.","4","Open"],["F-2","Riverside Clinic","Prefab 4in boxes with mud rings for level 2 (about 60).","6","Started","Mike"]],[["J-101","Riverside Clinic"]],[["Active","Rough-in level 1\nRough-in level 2\nPull home runs"]]];
+  var start = DEMO ? Promise.resolve({ ok: true, company: "ABC Electric", ranges: DEMO_R.map(function(v){ return { values: v }; }) }) : post({ action: "list" });
+  start.then(function(d){
+    if(!d || !d.ok){ $("o-jobs").innerHTML = '<div class="empty">Could not load. Refresh in a minute.</div>'; return; }
+    var R = d.ranges || []; tasks = (R[0] && R[0].values) || []; var ab = (R[1] && R[1].values) || [], gh = ((R[2] && R[2].values) || []).map(function(x){ return (x || []).slice(1); });
+    ab.forEach(function(r, i){ var s = gh[i] || []; if(r && r[1] && !/done|closed/i.test(s[0] || "")) jobs.push({ num: r[0] || "", name: r[1], steps: s[1] || "" }); });
+    var c = d.company || ""; $("o-badge").textContent = c.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
+    try { var last = localStorage.getItem("nx_job") || ""; if(jobs.some(function(j){ return j.name === last; })) job = last; } catch(e){}
+    pickJobs(); show();
+  }).catch(function(){ $("o-jobs").innerHTML = '<div class="empty">No signal. Refresh when you have service.</div>'; });
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / boss.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "\u2039 Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>
