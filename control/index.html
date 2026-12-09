@@ -57,7 +57,7 @@ a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
 <script>
 (function(){
 var SITE = "https://nexorasystems.one/";
-var SNAP = "Dec 8, 2026, 9 pm";
+var SNAP = "Dec 9, 2026, 10:30 am";
 var ST = { live: ["live","Live"], wait: ["wait","Ready to publish"], todo: ["todo","Building"], no: ["no","Not for sale"] };
 /* ============ BUNDLES ============ */
 var BUNDLES = [
@@ -69,7 +69,7 @@ var BUNDLES = [
    { n: "Delays and rework", s: "live", what: "Foreman logs a delay or redo and what the crew did instead. Owner sees totals per project, sends a delay notice to the GC, and gets a close-out report for extra billing.", pages: [["delay.html","Foreman: log a delay",0],["delays.html","Owner: delays",1]], runs: "7. Delay app", tabs: "Delays" },
    { n: "Site-walk quotes", s: "live", what: "Foreman walks the site, adds notes and photos. AI drafts the quote (no prices). Owner adds prices and sends it to the customer.", pages: [["quote.html","Foreman: site walk",0],["quotes.html","Owner: price and send",1]], runs: "8. Site-walk quotes", tabs: "Quotes" },
    { n: "Daily report to timesheet", s: "live", what: "Foreman's daily report becomes timesheet lines.", pages: [], runs: "1a. Daily report to timesheet", tabs: "Timesheet" },
-   { n: "Get Paid + Paperwork", s: "wait", what: "Money owed, late invoices, holdbacks and lien deadlines. Reminder emails open in the owner's own email (nothing is sent for him). Paperwork expiry (COR, WCB, insurance, licences) and a one-page prequal pack. Customers tab: how fast each GC pays.", pages: [["paid.html","Owner: Get Paid",1,"demo"]], runs: "12. Get Paid + Paperwork · 12r. 7 am reminder email to the owner only", tabs: "Invoices, Paperwork, Get Paid Setup, Today" },
+   { n: "Get Paid + Paperwork", s: "live", what: "Money owed, late invoices, holdbacks and lien deadlines. Reminder emails open in the owner's own email (nothing is sent for him). Paperwork expiry (COR, WCB, insurance, licences) and a one-page prequal pack. Customers tab: how fast each GC pays.", pages: [["paid.html","Owner: Get Paid",1,"demo"]], runs: "12. Get Paid + Paperwork · 12r. 7 am reminder email to the owner only", tabs: "Invoices, Paperwork, Get Paid Setup, Today" },
    { n: "Credentials on quotes (Proof Pack)", s: "todo", what: "Licence, WCB, insurance and 'permit and inspection included' printed on every quote and proposal.", pages: [], runs: "-", tabs: "-" },
    { n: "Homeowner QR verify page", s: "todo", what: "QR code on quotes and invoices. The homeowner scans it and sees the contractor's credentials and the job's permit and inspection. No prices.", pages: [], runs: "-", tabs: "-" },
    { n: "Price watch", s: "todo", what: "Warns when a store's price is more than 5% above what was bid. 'Prices valid until' date on bids.", pages: [], runs: "-", tabs: "-" },
@@ -78,14 +78,14 @@ var BUNDLES = [
  { name: "Crew", who: "Bigger contractors with foremen and PMs. Everything in Shop, plus:", price: "+ Setup $500 · + $300-500/month (to confirm)",
    apps: [
    { n: "Projects, PM routing and fill-in work", s: "live", what: "Every extra, parts order and delay is filed under a real project and goes to that project's PM. Downtime list of fill-in tasks for crews.", pages: [["jobs.html","Owner: projects",1],["fillin.html","Foreman: fill-in work",0]], runs: "9. Jobs and fill-in work", tabs: "Jobs, Fill-in" },
-   { n: "Bids", s: "wait", what: "Price a bid by cost code, see similar past jobs, print the proposal. Won = becomes a project. Lost = reason and winning price saved.", pages: [["mybids.html","Owner: bids",1,"demo"],["codecheck.html","Owner: code check",1,"demo"]], runs: "11. Bid Builder", tabs: "My Bids, Cost Codes" },
+   { n: "Bids", s: "live", what: "Price a bid by cost code, see similar past jobs, print the proposal. Won = becomes a project. Lost = reason and winning price saved.", pages: [["mybids.html","Owner: bids",1,"demo"],["codecheck.html","Owner: code check",1,"demo"]], runs: "11. Bid Builder", tabs: "My Bids, Cost Codes" },
    { n: "Bid vs actual", s: "live", what: "When a project closes: bid hours vs real hours, and what was learned. Shows up when the next similar bid is priced.", pages: [["jobs.html","Owner: projects (Bid vs actual)",1]], runs: "9. Jobs and fill-in work", tabs: "Jobs" },
    { n: "GC and subs", s: "live", what: "The contractor acts as GC: sends work to subs, awards it, tracks sub WCB and insurance, and pay-by dates.", pages: [["gc.html","Owner: GC",1],["sub.html","Sub's page",0]], runs: "10. GC and subs · 10r. Daily sub reminders", tabs: "GC Setup, Subs, Sub Work, Sub Log, Reminders" },
    { n: "Property manager outreach", s: "live", what: "Intro emails to property managers for service work (max 20 per click, with unsubscribe).", pages: [["pm.html","Owner: property managers",1]], runs: "10. GC and subs", tabs: "Property Managers" }
  ]},
  { name: "Office", who: "Optional. The owner's office screens on his phone.", price: "+ $149/month (to confirm)",
    apps: [
-   { n: "Office phone app", s: "live", what: "One home-screen icon for the owner. Tiles: parts to approve, quotes, delays, projects, subs, property managers, Lead generation, Bids (new tiles waiting to publish).", pages: [["office.html","Owner home",1]], runs: "-", tabs: "-" }
+   { n: "Office phone app", s: "live", what: "One home-screen icon for the owner. Tiles: parts to approve, quotes, delays, projects, subs, property managers, Lead generation, Bids, Get Paid.", pages: [["office.html","Owner home",1]], runs: "-", tabs: "-" }
  ]},
  { name: "Lead Generation", who: "On its own or added to any bundle. Sell this first.", price: "Setup $99 · $149/month (decided)",
    apps: [
@@ -148,13 +148,12 @@ var CLIENTS = [
 
 /* ============ TO-DO ============ */
 var TODO = [
- ["1. Move the client pages to nexorasystems.one","Same merge flow. Short links: nexorasystems.one/abc-electric/crew and /office.","cl"],
- ["2. Finish F, G, B and D, tested on the ABC demo","Credentials on quotes, homeowner QR page, price watch, missed-call text back.","cl"],
- ["3. Review page for each bundle in this control room","Click every owner and foreman screen with demo data and mark what to change.","cl"],
- ["4. Update the contractors page","Shop, Crew, Office and Lead Generation with their features. Plain words, no dollar amounts.","cl"],
- ["5. One-step client setup, Workspace email, broken automations, training video","Then you start selling.","cl"],
+ ["1. Finish F, G, B and D, tested on the ABC demo","Credentials on quotes, homeowner QR page, price watch, missed-call text back.","cl"],
+ ["2. Review page for each bundle in this control room","Click every owner and foreman screen with demo data and mark what to change.","cl"],
+ ["3. Update the contractors page","Shop, Crew, Office and Lead Generation with their features. Plain words, no dollar amounts.","cl"],
+ ["4. One-step client setup, Workspace email, broken automations, training video","Then you start selling.","cl"],
  ["Merge the pull requests Claude sends","Yellow banner in GitHub: Compare and pull request, Merge, Confirm.","me"],
- ["Review every bundle screen and list what to change","When step 3 is ready.","me"],
+ ["Review every bundle screen and list what to change","When step 2 is ready.","me"],
  ["Lawyer check: lien and holdback days","Get Paid settings are placeholders (60 days, marked CONFIRM).","me"]
 ];
 
