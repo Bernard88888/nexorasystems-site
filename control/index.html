@@ -57,7 +57,7 @@ a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
 <script>
 (function(){
 var SITE = "https://nexorasystems.one/";
-var SNAP = "Dec 9, 2026, 10:30 am";
+var SNAP = "Dec 10, 2026, 10:30 pm";
 var ST = { live: ["live","Live"], wait: ["wait","Ready to publish"], todo: ["todo","Building"], no: ["no","Not for sale"] };
 /* ============ BUNDLES ============ */
 var BUNDLES = [
@@ -70,9 +70,9 @@ var BUNDLES = [
    { n: "Site-walk quotes", s: "live", what: "Foreman walks the site, adds notes and photos. AI drafts the quote (no prices). Owner adds prices and sends it to the customer.", pages: [["quote.html","Foreman: site walk",0],["quotes.html","Owner: price and send",1]], runs: "8. Site-walk quotes", tabs: "Quotes" },
    { n: "Daily report to timesheet", s: "live", what: "Foreman's daily report becomes timesheet lines.", pages: [], runs: "1a. Daily report to timesheet", tabs: "Timesheet" },
    { n: "Get Paid + Paperwork", s: "live", what: "Money owed, late invoices, holdbacks and lien deadlines. Reminder emails open in the owner's own email (nothing is sent for him). Paperwork expiry (COR, WCB, insurance, licences) and a one-page prequal pack. Customers tab: how fast each GC pays.", pages: [["paid.html","Owner: Get Paid",1,"demo"]], runs: "12. Get Paid + Paperwork · 12r. 7 am reminder email to the owner only", tabs: "Invoices, Paperwork, Get Paid Setup, Today" },
-   { n: "Credentials on quotes (Proof Pack)", s: "todo", what: "Licence, WCB, insurance and 'permit and inspection included' printed on every quote and proposal.", pages: [], runs: "-", tabs: "-" },
-   { n: "Homeowner QR verify page", s: "todo", what: "QR code on quotes and invoices. The homeowner scans it and sees the contractor's credentials and the job's permit and inspection. No prices.", pages: [], runs: "-", tabs: "-" },
-   { n: "Price watch", s: "todo", what: "Warns when a store's price is more than 5% above what was bid. 'Prices valid until' date on bids.", pages: [], runs: "-", tabs: "-" },
+   { n: "Credentials on quotes (Proof Pack)", s: "live", what: "Licence, WCB, insurance (from the Paperwork tab, expired ones hidden) and 'Permit and inspection included' printed on every site-walk quote email and bid proposal, with a QR code.", pages: [["quotes.html","Owner: price and send",1],["mybids.html","Owner: bid proposal",1,"demo"]], runs: "13. Verify page (reads Paperwork)", tabs: "Paperwork, Quotes M:O" },
+   { n: "Homeowner QR verify page", s: "live", what: "QR code on quotes and proposals. The homeowner scans it and sees the contractor's papers (valid / renews soon / expired) and the job's permit # and inspection status. No prices. Owner updates permit and inspection under Sent quotes.", pages: [["../verify.html?c=abc-electric","Public check page",0]], runs: "13. Verify page (public read + owner save)", tabs: "Paperwork, Quotes M:O, data store Nexora Verify" },
+   { n: "Price watch", s: "live", what: "Owner pastes a store invoice or quote, AI reads the prices, anything more than 5% above the last price is flagged red before saving. Price list with search. 'Prices valid until' on bids (card, proposal, 7 am reminder 5 days before).", pages: [["prices.html","Owner: price watch",1,"demo"]], runs: "14. Price watch", tabs: "Price List, My Bids AC" },
    { n: "Missed-call text back", s: "todo", what: "Add-on for residential/service shops. Missed call: the caller gets a text from the contractor's number and the owner gets the lead. Optional quote follow-ups.", pages: [], runs: "-", tabs: "-" }
  ]},
  { name: "Crew", who: "Bigger contractors with foremen and PMs. Everything in Shop, plus:", price: "+ Setup $500 · + $300-500/month (to confirm)",
@@ -118,6 +118,8 @@ var ENGINE = [
  [7269170,"10r. Sub reminders","Email to the owner: sub WCB, insurance, pay-by dates","Daily 6:40 am",1,0,"Client apps"],
  [7293291,"11. Bid Builder","Save bids, Won -> project, code check","When used",1,0,"Client apps"],
  [7367566,"12. Get Paid + Paperwork","Invoices, holdbacks, paperwork (nothing sent)","When used",1,0,"Client apps"],
+ [7399642,"13. Verify page","Public contractor check (papers, permit, inspection) + owner save","When scanned / saved",1,0,"Client apps"],
+ [7399679,"14. Price watch","Read store invoice prices (AI), price list, bid prices valid until","When used",1,0,"Client apps"],
  [7367584,"12r. Money + paperwork reminders","Email to the owner only: late invoices, liens, holdbacks, paperwork","Daily 7 am",1,0,"Client apps"],
  [7181107,"9a. Error alert","Email to you when any client scenario fails","When an error happens",1,0,"Your operations"],
  [7181126,"9b. Silent-client check","Email to you: clients with no activity in 3+ days","Daily 6 am",1,1,"Your operations"],
@@ -148,10 +150,11 @@ var CLIENTS = [
 
 /* ============ TO-DO ============ */
 var TODO = [
- ["1. Finish F, G, B and D, tested on the ABC demo","Credentials on quotes, homeowner QR page, price watch, missed-call text back.","cl"],
+ ["1. Missed-call text back","Last Shop part. Waiting for your Twilio account SID and a test number.","cl"],
  ["2. Review page for each bundle in this control room","Click every owner and foreman screen with demo data and mark what to change.","cl"],
  ["3. Update the contractors page","Shop, Crew, Office and Lead Generation with their features. Plain words, no dollar amounts.","cl"],
- ["4. One-step client setup, Workspace email, broken automations, training video","Then you start selling.","cl"],
+ ["4. One-step client setup, Workspace email, broken automations","Training video done Dec 10. Then you start selling.","cl"],
+ ["Send Claude your Twilio account SID + a test phone number","Needed for missed-call text back (last Shop part).","me"],
  ["Merge the pull requests Claude sends","Yellow banner in GitHub: Compare and pull request, Merge, Confirm.","me"],
  ["Review every bundle screen and list what to change","When step 2 is ready.","me"],
  ["Lawyer check: lien and holdback days","Get Paid settings are placeholders (60 days, marked CONFIRM).","me"]

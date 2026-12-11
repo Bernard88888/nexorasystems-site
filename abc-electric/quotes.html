@@ -54,8 +54,14 @@ html,body{margin:0;background:#EEF3EF}
 #nxr .result.good{background:var(--accent-soft);color:var(--accent)}
 #nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
 #nxr .hist{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-#nxr .hist div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
-#nxr .hist div:first-child{border-top:0}
+#nxr .hist > div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+#nxr .hist > div:first-child{border-top:0}
+#nxr .proof{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--accent);margin-top:12px}
+#nxr select{width:100%;height:44px;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+#nxr .hist > .hrow{display:block;padding:12px 14px;border-top:1px solid var(--line)}
+#nxr .hist .hrow:first-child{border-top:0}
+#nxr .hist .hl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:0;border:0}
+#nxr .ptog{margin-top:8px;border:1px solid var(--line);background:var(--field);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer}
 @media (prefers-reduced-motion:reduce){#nxr .btn:active{transform:none}}
 </style>
 </head><body>
@@ -74,11 +80,18 @@ html,body{margin:0;background:#EEF3EF}
   var CLIENT_SLUG = "abc-electric";
   var HOOK = "https://hook.us2.make.com/d6oxyza5uruotwr5fmc4qxa4828co67k";
   var GST = 5;
+  var VERIFY_HOOK = "https://hook.us2.make.com/yjmcp07dr6h5ud9ncj6ta55y6q0x1ngv";
+  var SITE = "https://nexorasystems.one/";
   /* ================================ */
   /* Quotes columns: A date, B quote #, C status, D customer, E email, F address, G by, H site notes, I draft JSON, J total, K sent, L photos */
   var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1";
   var $ = function(id){ return document.getElementById(id); };
-  var company = "", RATE = 0, MARKUP = 0;
+  var company = "", RATE = 0, MARKUP = 0, CREDS = [];
+  function vpost(data){ var body = new URLSearchParams(data); body.set("c", CLIENT_SLUG);
+    return fetch(VERIFY_HOOK, { method: "POST", body: body }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function vurl(qn){ return SITE + "verify.html?c=" + encodeURIComponent(CLIENT_SLUG) + "&q=" + encodeURIComponent(qn); }
+  function kindOf(r){ return String(r[7] || "").split(/\.\s*Needs:/)[0].trim(); }
+  function credOk(x){ if(!x || !x[0] || /^TEST/i.test(x[0])) return false; if(!x[3]) return true; var d = new Date(String(x[3]).slice(0,10) + "T12:00:00"); return isNaN(d) || d >= new Date(); }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; }
   function money(n){ return "$" + n.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -109,6 +122,9 @@ html,body{margin:0;background:#EEF3EF}
       '<div class="addrow"><button type="button" class="add" data-t="material">+ Material</button><button type="button" class="add" data-t="labour">+ Labour</button></div>' +
       '<div class="tot"><div><span>Materials (incl. ' + MARKUP + '% markup)</span><b class="t-m">$0.00</b></div><div><span>Labour</span><b class="t-l">$0.00</b></div><div><span>GST ' + GST + '%</span><b class="t-g">$0.00</b></div><div class="big"><span>Total</span><span class="t-t">$0.00</span></div></div>' +
       '<label class="chk"><input type="checkbox" class="show"> Show line prices to the customer</label>' +
+      '<label class="chk"><input type="checkbox" class="pinc"' + (/permit|inspect/i.test(JSON.stringify(d.scope || [])) ? ' checked' : '') + '> Permit and inspection included</label>' +
+      '<label>Permit # (optional, add it later if you don\'t have it yet)</label><input class="permit" placeholder="e.g. EL-2026-01234">' +
+      '<div class="proof">' + (CREDS.length ? '<b>Shown on the quote:</b> ' + CREDS.map(function(x){ return esc(x[0]); }).join(" · ") + ', plus a QR code the customer can scan to check you.' : 'No licence or insurance on file yet. Add them in <b>Get Paid → Paperwork</b> so they show on your quotes.') + '</div>' +
       '<label>Customer email</label><input class="to" type="email" value="' + esc(r[4]) + '" placeholder="customer@email.com">' +
       '<label>Terms</label><textarea class="terms" style="min-height:64px">This quote is valid for 30 days. Any extra work found on site will be quoted before it is done.</textarea>' +
       '<button type="button" class="btn send">Send quote to the customer</button><div class="result"></div></div>';
@@ -153,30 +169,69 @@ html,body{margin:0;background:#EEF3EF}
         '<div style="font-size:16px;font-weight:800;margin:18px 0 6px;color:#14231B">Scope of work</div><ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.55;color:#14231B">' + scope.map(function(s){ return '<li>' + esc(s.replace(/^[-•]\s*/, "")) + '</li>'; }).join("") + '</ul>' +
         (show2 ? '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border-collapse:collapse">' + lines.map(function(x){ return '<tr><td ' + td + '>' + esc(x.desc) + (x.qty ? ' <span style="color:#56655C">(' + esc(x.qty) + ' ' + esc(x.unit) + ')</span>' : '') + '</td><td ' + td + ' align="right">' + (x.amt ? money(x.amt) : '') + '</td></tr>'; }).join("") + '</table>' : '') +
         '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;font-size:15px"><tr><td style="padding:4px 0;color:#56655C">Subtotal</td><td align="right">' + money(T.m + T.l) + '</td></tr><tr><td style="padding:4px 0;color:#56655C">GST ' + GST + '%</td><td align="right">' + money(T.g) + '</td></tr><tr><td style="padding:8px 0;font-size:20px;font-weight:800;color:#14231B">Total</td><td align="right" style="font-size:20px;font-weight:800;color:#16754A">' + money(T.t) + '</td></tr></table>' +
+        proofHtml(r[1], el.querySelector(".pinc").checked, el.querySelector(".permit").value.trim()) +
         '<p style="font-size:13px;color:#56655C;line-height:1.5;margin-top:16px">' + esc(el.querySelector(".terms").value.trim()) + '</p><p style="font-size:15px;color:#14231B">Reply to this email to accept or ask a question.</p>' +
         '</td></tr></table></div>';
       b.disabled = true; b.textContent = "Sending…";
       var go = DEMO ? Promise.resolve({ ok: true }) : post({ action: "send", row: o.row, to: to, subject: "Your quote from " + company + " (" + r[1] + ")", html: html, total: T.t.toFixed(2) });
-      go.then(function(d){ if(d && d.ok){ show("Sent to " + to + ". You were copied.", true); b.style.display = "none"; }
+      go.then(function(d){ if(d && d.ok){ show("Sent to " + to + ". You were copied.", true); b.style.display = "none";
+          var pinc = el.querySelector(".pinc").checked ? "Y" : "N", permit = el.querySelector(".permit").value.trim();
+          if(!DEMO) vpost({ action: "save", k: KEY, q: r[1], row: o.row, pinc: pinc, permit: permit, insp: "",
+            info: JSON.stringify({ q: r[1], kind: kindOf(r), sent: new Date().toISOString().slice(0,10), pinc: pinc, permit: permit, insp: "" }) }); }
         else { b.disabled = false; b.textContent = "Send quote to the customer"; show("Didn't go through. Try again.", false); } })
         .catch(function(){ b.disabled = false; b.textContent = "Send quote to the customer"; show("Didn't go through. Check your connection.", false); });
     };
   }
 
+  function proofHtml(qn, pinc, permit){
+    var u = vurl(qn), li = 'style="padding:3px 0;font-size:14px;color:#14231B"';
+    return '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border:1px solid #D3DDD6;border-radius:14px;background:#F6F9F7"><tr>' +
+      '<td style="padding:14px 16px;vertical-align:top"><div style="font-size:15px;font-weight:800;color:#16754A;margin-bottom:6px">Licensed, insured and safe</div>' +
+      (CREDS.length ? CREDS.map(function(x){ return '<div ' + li + '>&#10003; ' + esc(x[0]) + (x[1] ? ' <span style="color:#56655C">#' + esc(x[1]) + '</span>' : '') + '</div>'; }).join("") : '') +
+      (pinc ? '<div ' + li + '>&#10003; <b>Permit and inspection included</b>' + (permit ? ' <span style="color:#56655C">(permit #' + esc(permit) + ')</span>' : '') + '</div>' : '') +
+      '<div style="font-size:12px;color:#56655C;margin-top:8px;line-height:1.4">Scan the code or <a href="' + u + '" style="color:#16754A">tap here</a> to check our papers and your permit and inspection. No prices are shown.</div></td>' +
+      '<td width="124" style="padding:12px;vertical-align:middle;text-align:center"><a href="' + u + '"><img src="https://quickchart.io/qr?size=200&margin=1&text=' + encodeURIComponent(u) + '" width="100" height="100" alt="Scan to check this contractor" style="display:block;border:0;margin:0 auto"></a></td>' +
+      '</tr></table>';
+  }
+
+  function permitEditor(qn, row, kind){
+    return '<div class="pe" data-q="' + esc(qn) + '" data-row="' + row + '" data-kind="' + esc(kind) + '" style="display:none">' +
+      '<label class="chk"><input type="checkbox" class="pinc"> Permit and inspection included</label>' +
+      '<label>Permit #</label><input class="permit" placeholder="e.g. EL-2026-01234">' +
+      '<label>Inspection</label><select class="insp"><option value="">Not booked yet</option><option value="booked">Booked</option><option value="passed">Passed</option><option value="failed">Needs a fix</option><option value="not needed">Not needed</option></select>' +
+      '<button type="button" class="btn psave">Save. The customer sees it when they scan the QR code</button><div class="result"></div></div>';
+  }
+
   function render(rows){
     var drafts = [], sent = [];
-    rows.forEach(function(r, i){ if(!r || !r[1]) return; if(r[2] === "Draft") drafts.push({ row: i + 2, r: r }); else sent.push(r); });
+    rows.forEach(function(r, i){ if(!r || !r[1]) return; if(r[2] === "Draft") drafts.push({ row: i + 2, r: r }); else sent.push({ row: i + 2, r: r }); });
     $("q-sub").textContent = drafts.length ? drafts.length + " quote" + (drafts.length > 1 ? "s" : "") + " waiting for prices" : "Nothing waiting.";
     $("q-list").innerHTML = drafts.length ? drafts.slice().reverse().map(card).join("") : '<div class="state">No quotes waiting. When a foreman sends a site walk, it shows up here.</div>';
     drafts.forEach(wire);
     if(sent.length){ $("q-hist-h").style.display = ""; $("q-hist").style.display = "";
-      $("q-hist").innerHTML = sent.slice(-10).reverse().map(function(r){ return '<div><span><b>' + esc(r[3]) + '</b> · ' + esc(r[1]) + '</span><span>' + (num(r[9]) ? money(num(r[9])) : '') + '</span></div>'; }).join(""); }
+      $("q-hist").innerHTML = sent.slice(-10).reverse().map(function(o){ var r = o.r; return '<div class="hrow"><div class="hl"><span><b>' + esc(r[3]) + '</b> · ' + esc(r[1]) + '</span><span>' + (num(r[9]) ? money(num(r[9])) : '') + '</span></div>' +
+        '<button type="button" class="ptog">Permit and inspection</button>' + permitEditor(r[1], o.row, kindOf(r)) + '</div>'; }).join("");
+      Array.prototype.forEach.call(document.querySelectorAll("#q-hist .hrow"), wireEditor); }
+  }
+
+  function wireEditor(h){ var pe = h.querySelector(".pe"), qn = pe.getAttribute("data-q"), loaded = false;
+    h.querySelector(".ptog").onclick = function(){ var on = pe.style.display === "none"; pe.style.display = on ? "" : "none";
+      if(on && !loaded && !DEMO){ loaded = true; vpost({ q: qn }).then(function(d){ var x = d && d.r; if(!x) return;
+        pe.querySelector(".pinc").checked = x.pinc === "Y"; pe.querySelector(".permit").value = x.permit || ""; pe.querySelector(".insp").value = x.insp || ""; }); } };
+    pe.querySelector(".psave").onclick = function(){ var res = pe.querySelector(".result"), b = this;
+      function show(m, g){ res.textContent = m; res.className = "result on " + (g ? "good" : "bad"); }
+      var pinc = pe.querySelector(".pinc").checked ? "Y" : "N", permit = pe.querySelector(".permit").value.trim(), insp = pe.querySelector(".insp").value;
+      b.disabled = true;
+      var go = DEMO ? Promise.resolve({ ok: true }) : vpost({ action: "save", k: KEY, q: qn, row: pe.getAttribute("data-row"), pinc: pinc, permit: permit, insp: insp,
+        info: JSON.stringify({ q: qn, kind: pe.getAttribute("data-kind"), pinc: pinc, permit: permit, insp: insp }) });
+      go.then(function(d){ b.disabled = false; d && d.ok ? show("Saved.", true) : show("Didn't save. Try again.", false); }).catch(function(){ b.disabled = false; show("Didn't save. Check your connection.", false); }); };
   }
 
   var DEMO_ROWS = [["2026-12-01","Q-261201-1404","Draft","Jane Smith","","123 Test St, St. Albert","Mike","Hot tub hookup. Needs: hot tub on back deck, panel in basement | Measurements: about 18 m panel to deck, 2 spaces, 50 A",
     JSON.stringify({ scope: ["Supply and install a 50 amp circuit from the basement panel to the back deck.", "Install a hot tub disconnect near the tub and connect the hot tub.", "Permit and inspection."],
       items: [{ type: "material", desc: "6/3 cable or conduit and wire, panel to deck", qty: "18", unit: "m" }, { type: "material", desc: "50 A 2-pole breaker", qty: "1", unit: "ea" }, { type: "material", desc: "Hot tub disconnect with GFCI", qty: "1", unit: "ea" }, { type: "labour", desc: "Run circuit and install disconnect (suggested)", qty: "6", unit: "hr" }],
-      questions: ["Confirm the panel brand for the breaker", "Is the run through a finished basement ceiling?"] }), "", "", "1"]];
+      questions: ["Confirm the panel brand for the breaker", "Is the run through a finished basement ceiling?"] }), "", "", "1"],
+    ["2026-11-20","Q-261120-0912","Sent","Tom Lee","tom@example.com","9 Oak Cres, Sherwood Park","Mike","Panel upgrade. Needs: 100 A to 200 A","{}","4830.00","2026-11-21","0"]];
   if(!KEY && !DEMO){ $("q-list").innerHTML = '<div class="state">This link is missing its key. Use the link from your email.</div>'; $("q-sub").textContent = ""; return; }
   var start = DEMO ? Promise.resolve({ ok: true, company: "ABC Electric", rate: "95", markup: "15", rows: DEMO_ROWS }) : post({ action: "load" });
   start.then(function(d){
@@ -184,7 +239,8 @@ html,body{margin:0;background:#EEF3EF}
     company = d.company || ""; RATE = num(d.rate); MARKUP = num(d.markup);
     $("q-title").textContent = company ? company + " quotes" : "Quotes to price";
     $("q-badge").textContent = company.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
-    render(d.rows || []);
+    var credsP = DEMO ? Promise.resolve({ ok: true, v: [{ values: [["ABC Electric"]] }, { values: [["Master electrician certificate","ME-4411","Alberta","2028-05-01"],["WCB clearance letter","998877","WCB Alberta","2027-03-31"],["Liability insurance ($5M)","POL-55","Intact","2027-03-01"]] }] }) : vpost({});
+    credsP.catch(function(){ return null; }).then(function(v){ CREDS = (((v && v.v && v.v[1]) || {}).values || []).filter(credOk); render(d.rows || []); });
   }).catch(function(){ $("q-list").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
 })();
 </script>

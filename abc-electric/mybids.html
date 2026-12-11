@@ -87,6 +87,14 @@ html,body{margin:0;background:#EEF3EF}
   /* ===== PER-CLIENT SETTINGS ===== */
   var CLIENT_SLUG = "abc-electric";
   var HOOK = "https://hook.us2.make.com/jyk2g57yd6g6tt35om1189hha1jdqn85";
+  var VERIFY_HOOK = "https://hook.us2.make.com/yjmcp07dr6h5ud9ncj6ta55y6q0x1ngv";
+  var SITE = "https://nexorasystems.one/";
+  var CREDS = [], VALID = [];
+  var PRICE_HOOK = "https://hook.us2.make.com/fsc4yhky6wontkl56rh7tmkgo0ssgqln";
+  function ppost(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG); b.set("k", KEY);
+    return fetch(PRICE_HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function validOf(row){ return row ? String((VALID[row - 2] || [])[0] || "") : ""; }
+  function plus30(){ var d = new Date(); d.setDate(d.getDate() + 30); return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   var GST = 5;
   /* ================================ */
   /* Settings B2:B8: company, office email, owner email, -, labour rate, -, markup %
@@ -149,6 +157,7 @@ html,body{margin:0;background:#EEF3EF}
       '<label>Inclusions / exclusions (shows on the proposal)</label><textarea data-i="21" placeholder="e.g. Includes: ... Excludes: permits by others, trenching, fire alarm verification.">' + esc(r[21]) + '</textarea>' +
       '<label>Link to the posting or drawings</label><input data-i="22" value="' + v(22, "src") + '">' +
       '<label>Internal notes (not on the proposal)</label><textarea data-i="24">' + esc(r[24]) + '</textarea>' +
+      (row ? '<label>Prices valid until (store prices can change; you get a reminder 5 days before)</label><input type="date" class="pv" value="' + esc(validOf(row) || plus30()) + '">' : '<div class="small" style="margin-top:10px">After you save, open the bid again to set <b>Prices valid until</b>.</div>') +
       '<label>Status</label><select data-i="6">' + ["Draft","Sent"].concat(/won|lost/i.test(r[6]) ? [r[6]] : []).map(function(s){ return '<option' + (s === (r[6] || "Draft") ? ' selected' : '') + '>' + s + '</option>'; }).join("") + '</select>' +
       '<button type="button" class="btn ok sv">' + (isNew ? "Save bid" : "Save changes") + '</button><div class="result"></div></div>';
   }
@@ -182,6 +191,7 @@ html,body{margin:0;background:#EEF3EF}
       btn.disabled = true; btn.textContent = "Saving…";
       (DEMO ? Promise.resolve({ ok: true }) : post({ action: "save", row: row || "", vals: JSON.stringify(v) })).then(function(d){
         btn.disabled = false; btn.textContent = row ? "Save changes" : "Save bid";
+        var pv = f.querySelector(".pv"); if(d && d.ok && pv && row && pv.value !== validOf(row)){ if(!DEMO) ppost({ action: "valid", row: row, date: pv.value }); VALID[row - 2] = [pv.value]; }
         if(d && d.ok){ res(out, "Saved " + v[0] + ".", true); if(DEMO){ if(row) BIDS[row - 2] = v; else BIDS.push(v); } setTimeout(function(){ show("list"); if(!DEMO) load(); }, 900); }
         else res(out, "Didn't go through. Try again.", false);
       }).catch(function(){ btn.disabled = false; btn.textContent = "Save bid"; res(out, "Didn't go through. Check your connection.", false); });
@@ -218,6 +228,15 @@ html,body{margin:0;background:#EEF3EF}
   }
 
   /* ---------- Proposal ---------- */
+  function proofBlock(){
+    var u = SITE + "verify.html?c=" + encodeURIComponent(CLIENT_SLUG);
+    return '<table style="width:100%;border:1px solid #D3DDD6;border-radius:10px;margin-top:22px;border-collapse:separate"><tr>' +
+      '<td style="padding:12px 14px;vertical-align:top;font-size:14px"><div style="font-weight:800;color:#16754A;margin-bottom:4px">Licensed, insured and safe</div>' +
+      (CREDS.length ? CREDS.map(function(x){ return '<div>&#10003; ' + esc(x[0]) + (x[1] ? ' <span style="color:#56655C">#' + esc(x[1]) + '</span>' : '') + (x[3] ? ' <span style="color:#56655C">(good until ' + esc(String(x[3]).slice(0,10)) + ')</span>' : '') + '</div>'; }).join("") : '<div style="color:#56655C">Papers available on request.</div>') +
+      '<div style="font-size:12px;color:#56655C;margin-top:6px">Scan the code to check our papers today: ' + esc(u) + '</div></td>' +
+      '<td style="width:120px;padding:10px;text-align:center"><img src="https://quickchart.io/qr?size=200&margin=1&text=' + encodeURIComponent(u) + '" width="100" height="100" alt="QR code"></td></tr></table>';
+  }
+  var PVROW = 0;
   function proposal(r){
     var p = $("print");
     p.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #16754A;padding-bottom:14px"><div><div style="font-size:24px;font-weight:800">' + esc(company) + '</div><div style="color:#56655C">' + esc(st(1) || st(2)) + '</div></div><div style="text-align:right"><div style="font-size:20px;font-weight:800">Proposal</div><div>' + esc(r[0]) + '<br>' + esc(today()) + '</div></div></div>' +
@@ -225,9 +244,13 @@ html,body{margin:0;background:#EEF3EF}
       '<table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:15px"><tr><td style="padding:10px;border:1px solid #D3DDD6">Electrical work as per the documents, labour and material</td><td style="padding:10px;border:1px solid #D3DDD6;text-align:right;white-space:nowrap">' + money(r[20]) + '</td></tr>' +
       '<tr><td style="padding:10px;border:1px solid #D3DDD6">GST ' + GST + '%</td><td style="padding:10px;border:1px solid #D3DDD6;text-align:right">' + money(num(r[20]) * GST / 100) + '</td></tr>' +
       '<tr><td style="padding:10px;border:1px solid #D3DDD6"><b>Total</b></td><td style="padding:10px;border:1px solid #D3DDD6;text-align:right"><b>' + money(num(r[20]) * (1 + GST / 100)) + '</b></td></tr></table>' +
+      (PVROW && validOf(PVROW) ? '<p>Prices valid until <b>' + esc(validOf(PVROW)) + '</b>.</p>' : '') +
       (r[21] ? '<p><b>Inclusions and exclusions</b><br>' + esc(r[21]).replace(/\n/g, "<br>") + '</p>' : '') +
+      proofBlock() +
       '<p style="margin-top:40px">Accepted by: ______________________ &nbsp; Date: ____________</p>';
-    window.print();
+    var img = p.querySelector("img"), done = false;
+    function go(){ if(done) return; done = true; window.print(); }
+    if(img && !img.complete){ img.onload = go; img.onerror = go; setTimeout(go, 2500); } else go();
   }
 
   /* ---------- Lists ---------- */
@@ -235,6 +258,7 @@ html,body{margin:0;background:#EEF3EF}
     return '<div class="card" id="b' + o.row + '"><div class="top"><div><p class="ttl">' + esc(r[2]) + '</p><div class="meta">' + esc([r[0], r[3], r[8], r[5] ? "closes " + r[5] : ""].filter(Boolean).join(" · ")) + '</div></div><span class="pill' + pillCls(r[6]) + '">' + esc(r[6] || "Draft") + '</span></div>' +
       '<div class="big">' + money(r[20]) + ' <span class="small">+ GST · ' + num(r[12]) + ' h</span></div>' +
       (r[7] ? '<div class="small" style="margin-top:6px">' + esc(r[7]) + '</div>' : '') + (r[23] ? '<div class="small" style="margin-top:6px">Project ' + esc(r[23]) + '</div>' : '') +
+      (validOf(o.row) && !/won|lost/i.test(r[6]) ? '<div class="small" style="margin-top:6px' + (validOf(o.row) < today() ? ';color:#B3261E;font-weight:800' : '') + '">Prices valid until ' + esc(validOf(o.row)) + (validOf(o.row) < today() ? ' (expired, check store prices)' : '') + '</div>' : '') +
       (r[26] ? '<div class="small" style="margin-top:6px">Code check reviewed by ' + esc(r[26]) + ' on ' + esc(r[27]) + '</div>' : '') +
       '<div class="acts">' + (done ? '' : '<button type="button" class="btn ghost small be">Edit</button>') + '<button type="button" class="btn ghost small bp">Print / PDF</button>' +
       '<a class="btn ghost small" href="codecheck.html?row=' + o.row + (KEY ? '&k=' + encodeURIComponent(KEY) : '') + (DEMO ? '&demo=1' : '') + '">Code check</a>' +
@@ -251,7 +275,7 @@ html,body{margin:0;background:#EEF3EF}
     $("m-body").innerHTML = stats + (list.length ? list.map(card).join("") : '<div class="state">' + (tab === "list" ? 'No open bids. Tap <b>New bid</b>, or tap <b>We\'ll bid</b> in Lead generation.' : 'Won bids become projects. Won and lost bids show here and teach the next bid.') + '</div>');
     list.forEach(function(o){ var el = $("b" + o.row);
       var e = el.querySelector(".be"); if(e) e.onclick = function(){ var ed = el.querySelector(".ed"); if(ed.classList.toggle("on")){ ed.innerHTML = form(o.row, o.r); wireForm(ed.querySelector(".fm"), o.row, o.r); } };
-      el.querySelector(".bp").onclick = function(){ proposal(o.r); };
+      el.querySelector(".bp").onclick = function(){ PVROW = o.row; proposal(o.r); };
       if(el.querySelector(".bw")) wonLost(el, o.row, o.r); });
   }
   function show(t){ tab = t; Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); }); render(); }
@@ -279,6 +303,11 @@ html,body{margin:0;background:#EEF3EF}
       company = st(0); $("m-title").textContent = company ? company + " bids" : "Bids";
       $("m-badge").textContent = company.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
       show(PRE.project ? "new" : tab);
+      if(DEMO){ VALID = [[""],[""],[plus30()]]; if(tab !== "new") render(); }
+      else ppost({ action: "load" }).then(function(pd){ if(pd && pd.ok){ VALID = ((pd.ranges || [])[3] || {}).values || []; if(tab !== "new") render(); } }).catch(function(){});
+      if(DEMO){ CREDS = [["Master electrician certificate","ME-4411","Alberta","2028-05-01"],["WCB clearance letter","998877","WCB Alberta","2027-03-31"],["Liability insurance ($5M)","POL-55","Intact","2027-03-01"]]; }
+      else { var vb = new URLSearchParams({ c: CLIENT_SLUG }); fetch(VERIFY_HOOK, { method: "POST", body: vb }).then(function(r){ return r.json(); }).then(function(v){
+        CREDS = (((v && v.v && v.v[1]) || {}).values || []).filter(function(x){ if(!x || !x[0] || /^TEST/i.test(x[0])) return false; if(!x[3]) return true; var d = new Date(String(x[3]).slice(0,10) + "T12:00:00"); return isNaN(d) || d >= new Date(); }); }).catch(function(){}); }
     }).catch(function(){ $("m-body").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
   }
   load();
