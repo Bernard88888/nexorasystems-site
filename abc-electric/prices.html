@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF3EF">
+<title>Price watch</title>
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#EEF3EF}
+#nxr{--bg:#EEF3EF;--surface:#FFFFFF;--ink:#14231B;--muted:#56655C;--line:#D3DDD6;--field:#F6F9F7;--accent:#16754A;--accent-ink:#FFFFFF;--accent-soft:#E1F0E7;--warn:#7A5B00;--warn-soft:#FFF4DB;
+  font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;box-sizing:border-box;padding:22px 16px 60px;-webkit-font-smoothing:antialiased}
+#nxr *{box-sizing:border-box}
+#nxr .wrap{max-width:720px;margin:0 auto}
+#nxr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#nxr .head{display:flex;align-items:center;gap:14px;margin:2px 0 18px}
+#nxr .badge{width:50px;height:50px;border-radius:15px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:17px}
+#nxr h1{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+#nxr .head p{margin:3px 0 0;font-size:14px;color:var(--muted);font-weight:600}
+#nxr h2{font-size:16px;font-weight:800;margin:24px 0 10px;color:var(--muted)}
+#nxr .state{background:var(--surface);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--muted);font-size:15px}
+#nxr .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+#nxr .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#nxr .ttl{font-size:19px;font-weight:800;margin:0}
+#nxr .meta{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.45}
+#nxr .pill{flex:none;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+#nxr .notes{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.45;color:var(--muted);margin:12px 0}
+#nxr .ask{background:var(--warn-soft);border:1px solid #E6C873;border-radius:12px;padding:11px 12px;font-size:14px;line-height:1.45;color:var(--warn);margin:0 0 12px}
+#nxr .ask ul{margin:4px 0 0;padding-left:18px}
+#nxr label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px;color:var(--muted)}
+#nxr input,#nxr textarea{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;outline:none}
+#nxr input{height:44px;padding:0 10px}
+#nxr textarea{min-height:90px;padding:10px 12px;line-height:1.45;resize:vertical}
+#nxr input:focus,#nxr textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr .item{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;display:grid;grid-template-columns:1fr 34px;gap:8px}
+#nxr .item .nums{grid-column:1 / span 2;display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+#nxr .item .amt{grid-column:1 / span 2;font-size:13px;font-weight:800;color:var(--muted);text-align:right}
+#nxr .item.labour{background:#F7FBF8}
+#nxr .del{width:34px;height:44px;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:10px;display:grid;place-items:center}
+#nxr .addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#nxr .add{height:42px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#nxr .tot{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+#nxr .tot div{display:flex;justify-content:space-between;padding:3px 0}
+#nxr .tot .big{font-size:20px;font-weight:800}
+#nxr .chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;font-weight:700}
+#nxr .chk input{width:20px;height:20px;accent-color:var(--accent)}
+#nxr .btn{height:52px;border-radius:14px;font:inherit;font-size:16px;font-weight:800;cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;background:var(--accent);color:var(--accent-ink)}
+#nxr .btn:active{transform:scale(.98)}
+#nxr .btn:disabled{opacity:.6}
+#nxr .result{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700}
+#nxr .result.on{display:block}
+#nxr .result.good{background:var(--accent-soft);color:var(--accent)}
+#nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
+#nxr .hist{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#nxr .hist > div{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--line);font-size:14px}
+#nxr .hist > div:first-child{border-top:0}
+#nxr .proof{background:var(--accent-soft);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--accent);margin-top:12px}
+#nxr select{width:100%;height:44px;font:inherit;font-size:15px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:0 10px}
+#nxr .hist > .hrow{display:block;padding:12px 14px;border-top:1px solid var(--line)}
+#nxr .hist .hrow:first-child{border-top:0}
+#nxr .hist .hl{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:0;border:0}
+#nxr .ptog{margin-top:8px;border:1px solid var(--line);background:var(--field);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer}
+@media (prefers-reduced-motion:reduce){#nxr .btn:active{transform:none}}
+#nxr .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+#nxr .tabs button{height:42px;border:0;border-radius:10px;background:none;font:inherit;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer}
+#nxr .tabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#nxr .up{color:#B3261E;font-weight:800}
+#nxr .down{color:var(--accent);font-weight:800}
+#nxr .alert{background:#FDECEA;border:1px solid #F2B8B5;color:#B3261E;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;margin-bottom:14px;line-height:1.45}
+#nxr .pl{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#nxr .pl > div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:11px 14px;border-top:1px solid var(--line);font-size:14px}
+#nxr .pl > div:first-child{border-top:0}
+#nxr .pl small{color:var(--muted);font-size:12px}
+#nxr .pl .r{text-align:right}
+#nxr .ln{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+#nxr .ln.flag{border-color:#F2B8B5;background:#FFF7F6}
+#nxr .ln .g{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:8px}
+#nxr .ln .cmp{font-size:13px;margin-top:6px}
+#nxr .pl small.up{color:#B3261E}
+#nxr .pl small.down{color:var(--accent)}
+</style>
+</head><body>
+<div id="nxr"><div class="wrap">
+  <div class="head"><div class="badge" id="p-badge">··</div><div><h1 id="p-title">Price watch</h1><p id="p-sub">Loading…</p></div></div>
+  <div class="tabs"><button type="button" data-t="add" aria-pressed="true">Add prices</button><button type="button" data-t="list" aria-pressed="false">Price list</button></div>
+  <div id="p-alert"></div>
+  <div id="p-body"><div class="state">Loading…</div></div>
+</div></div>
+<script>
+(function(){
+  /* ===== PER-CLIENT SETTINGS ===== */
+  var CLIENT_SLUG = "abc-electric";
+  var HOOK = "https://hook.us2.make.com/fsc4yhky6wontkl56rh7tmkgo0ssgqln";
+  var LIMIT = 5; /* warn when a price goes up more than this % */
+  /* ================================ */
+  /* Price List A-H: code, description, store, price, date, source, previous price, change % (one row per price seen; newest wins) */
+  var q = new URLSearchParams(location.search), KEY = q.get("k") || "", DEMO = q.get("demo") === "1";
+  var $ = function(id){ return document.getElementById(id); };
+  var LIST = [], STORES = [], company = "", tab = "add", READ = null;
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[^0-9.\-]/g, "")); return isNaN(n) ? 0 : n; }
+  function money(n){ return "$" + Number(n).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth()+1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", CLIENT_SLUG); b.set("k", KEY);
+    return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok:false }; }); }); }
+  function norm(s){ return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function keyOf(code, desc){ return code ? "c:" + norm(code) : "d:" + norm(desc); }
+  /* newest price per item */
+  function latest(){ var m = {}; LIST.forEach(function(r){ if(!r || !(r[0] || r[1]) || !num(r[3])) return; var k = keyOf(r[0], r[1]);
+      if(!m[k] || String(r[4]) >= String(m[k][4])) m[k] = r; if(r[1]) { var kd = "d:" + norm(r[1]); if(!m[kd] || String(r[4]) >= String(m[kd][4])) m[kd] = r; } });
+    return m; }
+  function primary(){ var m = {}; LIST.forEach(function(r){ if(!r || !(r[0] || r[1]) || !num(r[3])) return; var k = keyOf(r[0], r[1]);
+      if(!m[k] || String(r[4]) >= String(m[k][4])) m[k] = r; }); return m; }
+  function find(m, code, desc){ return (code && m["c:" + norm(code)]) || m["d:" + norm(desc)] || null; }
+  function pct(now, before){ return before ? (now - before) / before * 100 : null; }
+
+  function alerts(){ var m = primary(), seen = {}, ups = [];
+    Object.keys(m).forEach(function(k){ var r = m[k], id = r[0] + "|" + r[1] + "|" + r[4]; if(seen[id]) return; seen[id] = 1;
+      var c = num(r[7]); if(c > LIMIT && (new Date() - new Date(String(r[4]) + "T12:00:00")) < 30 * 864e5) ups.push(r); });
+    $("p-alert").innerHTML = ups.length ? '<div class="alert">' + ups.length + ' price' + (ups.length > 1 ? 's' : '') + ' went up more than ' + LIMIT + '% in the last 30 days: ' + ups.slice(0, 4).map(function(r){ return esc(r[1]) + ' (+' + num(r[7]).toFixed(1) + '%)'; }).join(", ") + (ups.length > 4 ? '…' : '') + '. Check your open bids and quotes.</div>' : ""; }
+
+  function addView(){
+    if(READ){ return reviewView(); }
+    return '<div class="card"><p class="ttl">Add prices from a store invoice or quote</p><div class="meta">Open the store\'s email or PDF, select all the text, copy it, and paste it here. Nexora reads the prices and warns you if any went up more than ' + LIMIT + '%.</div>' +
+      '<label>Paste the invoice or quote</label><textarea id="p-text" style="min-height:180px" placeholder="Paste the text of the invoice or quote here"></textarea>' +
+      '<button type="button" class="btn" id="p-read">Read the prices</button><div class="result" id="p-res"></div></div>';
+  }
+  function reviewView(){ var m = latest(), d = READ, lines = d.lines || [], up = 0;
+    var rows = lines.map(function(x, i){ var old = find(m, x.code, x.desc), p = num(x.price), c = old ? pct(p, num(old[3])) : null, flag = c != null && c > LIMIT; if(flag) up++;
+      return '<div class="ln' + (flag ? ' flag' : '') + '" data-i="' + i + '"><input class="desc" value="' + esc(x.desc) + '" aria-label="Description"><div class="g"><input class="code" value="' + esc(x.code) + '" placeholder="Part #" aria-label="Part number"><input class="price" inputmode="decimal" value="' + (p ? p.toFixed(2) : "") + '" placeholder="Price each" aria-label="Price each"></div>' +
+        '<div class="cmp">' + (old ? 'Last price ' + money(num(old[3])) + ' (' + esc(old[2]) + ', ' + esc(old[4]) + ') · <span class="' + (c > 0 ? 'up' : 'down') + '">' + (c > 0 ? '+' : '') + c.toFixed(1) + '%</span>' + (flag ? ' <b class="up">More than ' + LIMIT + '% up</b>' : '') : '<span style="color:var(--muted)">New item, no price on file yet</span>') + '</div></div>'; }).join("");
+    return '<div class="card"><p class="ttl">Check the prices</p><div class="meta">' + lines.length + ' line' + (lines.length === 1 ? '' : 's') + ' found' + (up ? ' · <span class="up">' + up + ' went up more than ' + LIMIT + '%</span>' : '') + '. Fix anything that looks wrong, then save.</div>' +
+      '<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px"><div><label>Store</label><input id="p-store" list="p-stores" value="' + esc(d.store || "") + '"></div><div><label>Date</label><input id="p-date" type="date" value="' + esc(d.date || today()) + '"></div></div>' +
+      '<datalist id="p-stores">' + STORES.map(function(s){ return '<option value="' + esc(s) + '">'; }).join("") + '</datalist>' +
+      '<label>Lines</label>' + (rows || '<div class="state">No prices found in that text. Try copying the whole invoice.</div>') +
+      '<button type="button" class="btn" id="p-save"' + (lines.length ? '' : ' disabled') + '>Save to my price list</button><button type="button" class="btn" id="p-back" style="background:var(--field);color:var(--ink);border:1px solid var(--line)">Start over</button><div class="result" id="p-res"></div></div>';
+  }
+  function listView(){ var m = primary(), seen = {}, rows = [];
+    Object.keys(m).forEach(function(k){ var r = m[k], id = r[0] + "|" + r[1] + "|" + r[4] + "|" + r[3]; if(seen[id]) return; seen[id] = 1; rows.push(r); });
+    rows.sort(function(a, b){ return String(a[1]).localeCompare(String(b[1])); });
+    return '<input id="p-find" placeholder="Search a part or store" style="margin-bottom:10px">' +
+      (rows.length ? '<div class="pl" id="p-pl">' + rows.map(function(r){ var c = num(r[7]);
+        return '<div data-s="' + esc(norm(r[0] + " " + r[1] + " " + r[2])) + '"><span><b>' + esc(r[1]) + '</b><br><small>' + esc([r[0], r[2], r[4]].filter(Boolean).join(" · ")) + '</small></span><span class="r"><b>' + money(num(r[3])) + '</b><br><small class="' + (c > LIMIT ? 'up' : (c < 0 ? 'down' : '')) + '">' + (r[7] !== "" && r[7] != null && r[6] ? (c > 0 ? '+' : '') + c.toFixed(1) + '%' : '') + '</small></span></div>'; }).join("") + '</div>'
+        : '<div class="state">No prices yet. Paste a store invoice in <b>Add prices</b>.</div>');
+  }
+  function draw(){
+    Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.setAttribute("aria-pressed", b.dataset.t === tab ? "true" : "false"); });
+    $("p-body").innerHTML = tab === "add" ? addView() : listView(); alerts();
+    var n = Object.keys(latest()).length; $("p-sub").textContent = LIST.filter(function(r){ return r && num(r[3]); }).length + " prices on file";
+    if(tab === "list"){ var f = $("p-find"); if(f) f.oninput = function(){ var v = norm(f.value); Array.prototype.forEach.call(document.querySelectorAll("#p-pl > div"), function(d){ d.style.display = !v || d.getAttribute("data-s").indexOf(v) >= 0 ? "" : "none"; }); }; return; }
+    var res = $("p-res"); function show(m, g){ res.textContent = m; res.className = "result on " + (g ? "good" : "bad"); }
+    if(!READ){ $("p-read").onclick = function(){ var t = $("p-text").value.trim(), b = this; if(t.length < 20){ show("Paste the invoice or quote text first.", false); return; }
+        b.disabled = true; b.textContent = "Reading… (about 15 seconds)";
+        var go = DEMO ? new Promise(function(ok){ setTimeout(function(){ ok({ ok: true, read: { store: "Gescan Edmonton", date: today(), lines: [{ code: "DEMO-122", desc: "12/2 NMD90 cable 75m coil", unit: "coil", price: 162.5 }, { code: "DEMO-1P15", desc: "15A 1P breaker", unit: "ea", price: 14.6 }, { code: "QO120", desc: "20A 1P breaker QO", unit: "ea", price: 16.95 }] } }); }, 600); }) : post({ action: "read", text: t });
+        go.then(function(d){ b.disabled = false; b.textContent = "Read the prices"; if(d && d.ok && d.read){ READ = d.read; draw(); } else show("Couldn't read that. Try copying the whole invoice again.", false); })
+          .catch(function(){ b.disabled = false; b.textContent = "Read the prices"; show("Didn't go through. Check your connection.", false); }); };
+      return; }
+    $("p-back").onclick = function(){ READ = null; draw(); };
+    var sv = $("p-save"); if(sv) sv.onclick = function(){ var m = latest(), store = $("p-store").value.trim(), date = $("p-date").value || today(), b = this;
+      var vals = Array.prototype.map.call(document.querySelectorAll(".ln"), function(L){ var desc = L.querySelector(".desc").value.trim(), code = L.querySelector(".code").value.trim(), p = num(L.querySelector(".price").value), old = find(m, code, desc), before = old ? num(old[3]) : 0, c = before ? pct(p, before) : null;
+        return [code, desc, store, p ? p.toFixed(2) : "", date, "Pasted invoice/quote", before ? before.toFixed(2) : "", c == null ? "" : c.toFixed(1)]; }).filter(function(v){ return v[1] && v[3]; });
+      if(!vals.length){ show("No lines with a price to save.", false); return; }
+      b.disabled = true;
+      (DEMO ? Promise.resolve({ ok: true }) : post({ action: "save", vals: JSON.stringify(vals) })).then(function(d){ b.disabled = false;
+        if(d && d.ok){ LIST = LIST.concat(vals); READ = null; tab = "list"; draw(); } else show("Didn't save. Try again.", false); })
+        .catch(function(){ b.disabled = false; show("Didn't save. Check your connection.", false); }); };
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function(b){ b.onclick = function(){ tab = b.dataset.t; draw(); }; });
+  var DEMO_D = { ok: true, ranges: [{ values: [["ABC Electric"]] }, { values: [["DEMO-122","12/2 NMD90 cable, 75 m coil","Gescan Edmonton","148.00","2026-11-15","DEMO invoice","",""],["DEMO-1P15","15 A single-pole breaker","Gescan Edmonton","14.20","2026-11-15","DEMO invoice","",""],["DEMO-DR","Decora receptacle 15 A, white","Home Depot Pro","3.10","2026-11-20","DEMO quote","",""]] }, { values: [["Gescan Edmonton"],["Home Depot Pro"]] }] };
+  if(!KEY && !DEMO){ $("p-body").innerHTML = '<div class="state">This link is missing its key. Open it from your office app.</div>'; $("p-sub").textContent = ""; return; }
+  (DEMO ? Promise.resolve(DEMO_D) : post({ action: "load" })).then(function(d){
+    if(!d || !d.ok){ $("p-body").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("p-sub").textContent = ""; return; }
+    var R = d.ranges || []; function v(i){ return (R[i] && R[i].values) || []; }
+    company = (v(0)[0] || [])[0] || ""; LIST = v(1); STORES = v(2).map(function(r){ return r && r[0]; }).filter(Boolean);
+    $("p-title").textContent = company ? company + " price watch" : "Price watch";
+    $("p-badge").textContent = company.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
+    draw();
+  }).catch(function(){ $("p-body").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });
+})();
+</script>
+<script>
+/* Back to the app home (set by crew.html / boss.html) */
+(function(){ var h; try { h = localStorage.getItem("nx_hub"); } catch(e){} if(!h) return;
+  var a = document.createElement("a"); a.href = h; a.textContent = "\u2039 Home"; a.setAttribute("aria-label", "Back to home");
+  a.style.cssText = "position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:50;padding:8px 13px;border-radius:999px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:800 14px Manrope,system-ui,sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(20,35,27,.08)";
+  document.body.appendChild(a); })();
+</script>
+<script src="nx-words.js"></script>
+</body></html>
