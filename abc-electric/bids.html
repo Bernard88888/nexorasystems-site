@@ -51,6 +51,10 @@ html,body{margin:0;background:#EEF3EF}
 #nxr .who{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--muted);font-weight:700}
 #nxr .who input{flex:1;height:42px;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;outline:none}
 #nxr .who input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr .bys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 10px;padding:10px 12px;border-radius:12px;background:#E4EEF7;border:1px solid #BCD3E8}
+#nxr .bys b{width:100%;font-size:12.5px;color:#1F5A8A;text-transform:uppercase;letter-spacing:.03em}
+#nxr .bys span{font-size:13.5px;font-weight:700;color:#14231B;background:#FFFFFF;border:1px solid #BCD3E8;border-radius:8px;padding:4px 8px}
+#nxr .bys span.lim{background:#FDECEA;border-color:#E9A79F;color:#B3261E}
 #nxr .det{width:100%;height:46px;margin-top:10px;border-radius:12px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 #jd{position:fixed;inset:0;z-index:60;background:#EEF3EF;overflow:auto;display:none;font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#14231B;-webkit-font-smoothing:antialiased}
 #jd.on{display:block}
@@ -131,6 +135,14 @@ html,body{margin:0;background:#EEF3EF}
   function kind(r){ var d = String(r[10] || ""); return /^bid/i.test(d) ? "bid" : /^pass/i.test(d) ? "pass" : "open"; }
   function pillCls(t){ return /permit/i.test(t) ? " permit" : /invite/i.test(t) ? " invite" : ""; }
 
+  /* Column I: "Before you start" = who can bid | where to bid | requirements (set by 6b) */
+  function before(t){
+    t = String(t || "").trim(); if(!t || /^none$/i.test(t)) return "";
+    var parts = t.split(/\s*\|\s*|\s*;\s*/).filter(Boolean);
+    return '<div class="bys"><b>Before you start</b>' + parts.map(function(p){
+      return '<span' + (/only|invited|prequalif|no public bid|standing offer/i.test(p) ? ' class="lim"' : '') + '>' + esc(p) + '</span>'; }).join("") + '</div>';
+  }
+
   function card(o){
     var r = o.r, k = kind(r), left = daysLeft(r[7]), val = money(r[9]);
     var facts = [];
@@ -141,8 +153,8 @@ html,body{margin:0;background:#EEF3EF}
       '<div class="top"><div><p class="ttl">' + esc(r[3] || r[4]) + '</p><div class="meta">' + esc(r[2]) + (r[0] ? ' · found ' + esc(String(r[0]).slice(0,10)) : '') + '</div></div>' +
       '<span class="pill' + pillCls(r[1]) + '">' + esc(r[1] || "Bid") + '</span></div>' +
       (facts.length ? '<div class="facts">' + facts.join("") + '</div>' : '') +
+      before(r[8]) +
       (r[6] ? '<p class="why">' + esc(r[6]) + '</p>' : '') +
-      (r[8] && !/^none$/i.test(r[8]) ? '<p class="flags">Watch for: ' + esc(r[8]) + '</p>' : '') +
       (r[11] ? '<a class="open" href="' + esc(r[11]) + '" target="_blank" rel="noopener">Open the posting <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') +
       (r[4] ? '<button type="button" class="det" data-row="' + o.row + '"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>Job details</button>' : '') +
       (k === "open" ? '<div class="acts"><button type="button" class="btn pass">Pass</button><button type="button" class="btn ok">We\'ll bid</button></div>' :
@@ -187,9 +199,9 @@ html,body{margin:0;background:#EEF3EF}
   });
 
   var DEMO_ROWS = [
-    ["2026-12-01","Public tender","Elk Island Public Schools","School lighting retrofit to LED, 3 schools","AB-2026-07790","Sherwood Park","Lighting retrofit with controls in occupied schools; fits your institutional work and size.","2026-12-09","Mandatory site visit Dec 4; 10% bid bond","","","https://purchasing.alberta.ca/"],
-    ["2026-12-01","Permit lead","City of Edmonton permit (Commercial Final)","(03) Interior Alterations - Office Buildings (520)","EDM-0-000","10216 - 124 STREET NW, WESTMOUNT, Edmonton","Office fit-out at $1.2M; the GC will need an electrical sub for power, lighting and data rough-in.","","","1200000","","https://data.edmonton.ca/d/24uj-dj8v"],
-    ["2026-11-30","Bid invite","Ledcor <estimating@example.com>","Leduc Fire Hall Renovation","Leduc Fire Hall","Leduc","Div 26/27/28 for a fire hall reno: new service, lighting and fire alarm.","2026-12-15","Bonding required","","Bid - Dave Dec 1",""]];
+    ["2026-12-01","Public tender","Elk Island Public Schools","School lighting retrofit to LED, 3 schools","AB-2026-07790","Sherwood Park","Lighting retrofit with controls in occupied schools; fits your institutional work and size.","2026-12-09","Open to all | Bid on Bonfire (account needed) | Bid bond 10% | Mandatory site meeting Dec 4","","","https://purchasing.alberta.ca/"],
+    ["2026-12-01","Permit lead","City of Edmonton permit (Commercial Final)","(03) Interior Alterations - Office Buildings (520)","EDM-0-000","10216 - 124 STREET NW, WESTMOUNT, Edmonton","Office fit-out at $1.2M; the GC will need an electrical sub for power, lighting and data rough-in.","","No public bid: contact the owner or GC","1200000","","https://data.edmonton.ca/d/24uj-dj8v"],
+    ["2026-11-30","Bid invite","Ledcor <estimating@example.com>","Leduc Fire Hall Renovation","Leduc Fire Hall","Leduc","Div 26/27/28 for a fire hall reno: new service, lighting and fire alarm.","2026-12-15","Invited by the GC | Bonding required","","Bid - Dave Dec 1",""]];
 
   if(!KEY && !DEMO){ $("b-list").innerHTML = '<div class="state">This link is missing its key. Use the link from your morning email.</div>'; $("b-sub").textContent = ""; return; }
   var start = DEMO ? Promise.resolve({ ok: true, company: "ABC Electric (demo)", rows: DEMO_ROWS }) : post({ action: "load" });
