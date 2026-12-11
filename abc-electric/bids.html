@@ -51,6 +51,10 @@ html,body{margin:0;background:#EEF3EF}
 #nxr .who{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--muted);font-weight:700}
 #nxr .who input{flex:1;height:42px;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;outline:none}
 #nxr .who input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#nxr .bys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 10px;padding:10px 12px;border-radius:12px;background:#E4EEF7;border:1px solid #BCD3E8}
+#nxr .bys b{width:100%;font-size:12.5px;color:#1F5A8A;text-transform:uppercase;letter-spacing:.03em}
+#nxr .bys span{font-size:13.5px;font-weight:700;color:#14231B;background:#FFFFFF;border:1px solid #BCD3E8;border-radius:8px;padding:4px 8px}
+#nxr .bys span.lim{background:#FDECEA;border-color:#E9A79F;color:#B3261E}
 #nxr .det{width:100%;height:46px;margin-top:10px;border-radius:12px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:inherit;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 #jd{position:fixed;inset:0;z-index:60;background:#EEF3EF;overflow:auto;display:none;font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#14231B;-webkit-font-smoothing:antialiased}
 #jd.on{display:block}
@@ -82,6 +86,46 @@ html,body{margin:0;background:#EEF3EF}
 #jd .go{width:100%;height:50px;margin-top:12px;border:0;border-radius:13px;background:#16754A;color:#FFFFFF;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 #jd .go:disabled{opacity:.55}
 #jd .warn{color:#7A5B00;font-weight:700}
+#ss{position:fixed;inset:0;z-index:60;background:#EEF3EF;overflow:auto;display:none;font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#14231B;-webkit-font-smoothing:antialiased}
+#ss.on{display:block}
+#ss *{box-sizing:border-box}
+#ss .in{max-width:820px;margin:0 auto;padding:16px 16px 70px}
+#ss .bar{position:sticky;top:0;z-index:2;background:#EEF3EF;display:flex;gap:8px;align-items:center;padding:10px 0 12px}
+#ss .bar h2{flex:1;margin:0;font-size:19px;line-height:1.25;font-weight:800}
+#ss .sb{height:40px;padding:0 14px;border-radius:11px;border:1px solid #D3DDD6;background:#FFFFFF;font:inherit;font-size:14px;font-weight:800;color:#14231B;cursor:pointer}
+#ss .box{background:#FFFFFF;border:1px solid #D3DDD6;border-radius:18px;padding:16px;margin-bottom:12px}
+#ss .box h3{margin:0 0 10px;font-size:16px;font-weight:800}
+#ss .sum{font-size:15px;line-height:1.55;margin:0}
+#ss .msg{font-size:15px;line-height:1.5;color:#56655C}
+#ss .msg b{color:#14231B}
+#ss .row{display:grid;grid-template-columns:190px 1fr;gap:4px 14px;padding:9px 0;border-top:1px solid #EEF3EF}
+#ss .row:first-of-type{border-top:0}
+#ss .lab{font-size:13.5px;font-weight:800;color:#56655C}
+#ss .val{font-size:14.5px;line-height:1.5;white-space:pre-wrap}
+#ss .src{display:block;font-size:12px;color:#8A968F;margin-top:2px}
+#ss .chip{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+#ss .chip.F{background:#E1F0E7;color:#16754A}
+#ss .chip.E{background:#FFF4DB;color:#7A5B00}
+#ss .chip.N{background:#FDECEA;color:#B3261E}
+#ss .key{font-size:13px;color:#56655C;margin:0 0 12px}
+#ss ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.55}
+#ss .drop{display:block;border:2px dashed #D3DDD6;border-radius:14px;padding:16px;text-align:center;font-size:14.5px;color:#56655C;cursor:pointer;background:#F6F9F7}
+#ss .drop.over{border-color:#16754A;background:#E1F0E7}
+#ss .files{margin:10px 0 0;padding:0;list-style:none;font-size:13.5px}
+#ss .files li{padding:5px 0;border-top:1px solid #EEF3EF}
+#ss .go{width:100%;height:50px;margin-top:12px;border:0;border-radius:13px;background:#16754A;color:#FFFFFF;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+#ss .go:disabled{opacity:.55}
+#ss .warn{color:#7A5B00;font-weight:700}
+#ss .areas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ss .area{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid #D3DDD6;border-radius:12px;background:#F6F9F7;cursor:pointer;font-size:14.5px;font-weight:800;line-height:1.25}
+#ss .area input{width:20px;height:20px;margin:0;accent-color:#16754A;flex:none}
+#ss .area small{display:block;font-weight:600;font-size:12px;color:#56655C;margin-top:2px}
+#ss .area.on{border-color:#16754A;background:#E1F0E7}
+#ss label.l{display:block;font-size:14px;font-weight:800;margin:12px 0 6px}
+#ss textarea,#ss input.t{width:100%;font:inherit;font-size:15px;color:#14231B;background:#F6F9F7;border:1px solid #D3DDD6;border-radius:12px;padding:10px 12px;outline:none}
+#ss textarea{min-height:70px;resize:vertical;line-height:1.45}
+@media (max-width:600px){#ss .areas{grid-template-columns:1fr}}
+#nxr .ssbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;margin:0 0 14px;border-radius:14px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
 @media (max-width:600px){#jd .row{grid-template-columns:1fr}}
 @media print{body>*:not(#jd){display:none!important}#jd{position:static;display:block;background:#fff}#jd .bar .sb,#jd .noprint{display:none!important}#jd .box{break-inside:avoid-page;border-color:#bbb}}
 @media (max-width:520px){#nxr .acts .ok{order:2}}
@@ -94,6 +138,7 @@ html,body{margin:0;background:#EEF3EF}
     <div><h1 id="b-title">Bids inbox</h1><p id="b-sub">Loading…</p></div>
   </div>
   <a href='/abc-electric/jobs?tab=history' id='b-hist' style='display:none;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#FFFFFF;border:1px solid #D3DDD6;color:#16754A;font-weight:800;font-size:14.5px;text-decoration:none'>Before you price: see bid vs actual on past jobs &rarr;</a>
+  <button type="button" class="ssbtn" id="b-ss"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search settings: areas and type of work</button>
   <div class="tabs" role="tablist">
     <button type="button" class="on" data-t="open">To decide</button>
     <button type="button" data-t="bid">Bidding</button>
@@ -131,6 +176,14 @@ html,body{margin:0;background:#EEF3EF}
   function kind(r){ var d = String(r[10] || ""); return /^bid/i.test(d) ? "bid" : /^pass/i.test(d) ? "pass" : "open"; }
   function pillCls(t){ return /permit/i.test(t) ? " permit" : /invite/i.test(t) ? " invite" : ""; }
 
+  /* Column I: "Before you start" = who can bid | where to bid | requirements (set by 6b) */
+  function before(t){
+    t = String(t || "").trim(); if(!t || /^none$/i.test(t)) return "";
+    var parts = t.split(/\s*\|\s*|\s*;\s*/).filter(Boolean);
+    return '<div class="bys"><b>Before you start</b>' + parts.map(function(p){
+      return '<span' + (/only|invited|prequalif|no public bid|standing offer/i.test(p) ? ' class="lim"' : '') + '>' + esc(p) + '</span>'; }).join("") + '</div>';
+  }
+
   function card(o){
     var r = o.r, k = kind(r), left = daysLeft(r[7]), val = money(r[9]);
     var facts = [];
@@ -141,8 +194,8 @@ html,body{margin:0;background:#EEF3EF}
       '<div class="top"><div><p class="ttl">' + esc(r[3] || r[4]) + '</p><div class="meta">' + esc(r[2]) + (r[0] ? ' · found ' + esc(String(r[0]).slice(0,10)) : '') + '</div></div>' +
       '<span class="pill' + pillCls(r[1]) + '">' + esc(r[1] || "Bid") + '</span></div>' +
       (facts.length ? '<div class="facts">' + facts.join("") + '</div>' : '') +
+      before(r[8]) +
       (r[6] ? '<p class="why">' + esc(r[6]) + '</p>' : '') +
-      (r[8] && !/^none$/i.test(r[8]) ? '<p class="flags">Watch for: ' + esc(r[8]) + '</p>' : '') +
       (r[11] ? '<a class="open" href="' + esc(r[11]) + '" target="_blank" rel="noopener">Open the posting <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') +
       (r[4] ? '<button type="button" class="det" data-row="' + o.row + '"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>Job details</button>' : '') +
       (k === "open" ? '<div class="acts"><button type="button" class="btn pass">Pass</button><button type="button" class="btn ok">We\'ll bid</button></div>' :
@@ -187,16 +240,16 @@ html,body{margin:0;background:#EEF3EF}
   });
 
   var DEMO_ROWS = [
-    ["2026-12-01","Public tender","Elk Island Public Schools","School lighting retrofit to LED, 3 schools","AB-2026-07790","Sherwood Park","Lighting retrofit with controls in occupied schools; fits your institutional work and size.","2026-12-09","Mandatory site visit Dec 4; 10% bid bond","","","https://purchasing.alberta.ca/"],
-    ["2026-12-01","Permit lead","City of Edmonton permit (Commercial Final)","(03) Interior Alterations - Office Buildings (520)","EDM-0-000","10216 - 124 STREET NW, WESTMOUNT, Edmonton","Office fit-out at $1.2M; the GC will need an electrical sub for power, lighting and data rough-in.","","","1200000","","https://data.edmonton.ca/d/24uj-dj8v"],
-    ["2026-11-30","Bid invite","Ledcor <estimating@example.com>","Leduc Fire Hall Renovation","Leduc Fire Hall","Leduc","Div 26/27/28 for a fire hall reno: new service, lighting and fire alarm.","2026-12-15","Bonding required","","Bid - Dave Dec 1",""]];
+    ["2026-12-01","Public tender","Elk Island Public Schools","School lighting retrofit to LED, 3 schools","AB-2026-07790","Sherwood Park","Lighting retrofit with controls in occupied schools; fits your institutional work and size.","2026-12-09","Open to all | Bid on Bonfire (account needed) | Bid bond 10% | Mandatory site meeting Dec 4","","","https://purchasing.alberta.ca/"],
+    ["2026-12-01","Permit lead","City of Edmonton permit (Commercial Final)","(03) Interior Alterations - Office Buildings (520)","EDM-0-000","10216 - 124 STREET NW, WESTMOUNT, Edmonton","Office fit-out at $1.2M; the GC will need an electrical sub for power, lighting and data rough-in.","","No public bid: contact the owner or GC","1200000","","https://data.edmonton.ca/d/24uj-dj8v"],
+    ["2026-11-30","Bid invite","Ledcor <estimating@example.com>","Leduc Fire Hall Renovation","Leduc Fire Hall","Leduc","Div 26/27/28 for a fire hall reno: new service, lighting and fire alarm.","2026-12-15","Invited by the GC | Bonding required","","Bid - Dave Dec 1",""]];
 
   if(!KEY && !DEMO){ $("b-list").innerHTML = '<div class="state">This link is missing its key. Use the link from your morning email.</div>'; $("b-sub").textContent = ""; return; }
   var start = DEMO ? Promise.resolve({ ok: true, company: "ABC Electric (demo)", rows: DEMO_ROWS }) : post({ action: "load" });
   start.then(function(d){
     if(!d || !d.ok){ $("b-list").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("b-sub").textContent = ""; return; }
     $("b-title").textContent = d.company ? d.company + " bids" : "Bids inbox"; $("b-badge").textContent = initials(d.company);
-    rows = d.rows || []; window.NX_BIDS = { rows: rows, hook2: JD_HOOK, client: CLIENT_SLUG, key: KEY, demo: DEMO }; render();
+    rows = d.rows || []; window.NX_BIDS = { rows: rows, hook1: HOOK, hook2: JD_HOOK, client: CLIENT_SLUG, key: KEY, demo: DEMO }; render();
   }).catch(function(){ $("b-list").innerHTML = '<div class="state">Could not load jobs. Check your connection and refresh.</div>'; });
 })();
 </script>
@@ -390,6 +443,87 @@ html,body{margin:0;background:#EEF3EF}
       { t: "Crew", items: [{ l: "Number of workers", v: "4 electricians (2 journeymen, 2 apprentices) plus a foreman part time.", s: "E", src: "worked out from the scope and schedule" }] }
     ],
     questions: ["Which work is by others (ceiling repair, patching)?", "Are the drawings E1-E9 the latest after Addendum 1?"] };
+})();
+</script>
+<script>
+/* ===== Search settings (6c: profile / saveprofile -> 'Bid Search'!B2:B6). B2 = ticked areas with their towns, so the morning search knows them. ===== */
+(function(){
+  var AREAS = [
+    ["Edmonton area", "Edmonton, St. Albert, Sherwood Park, Strathcona County, Leduc, Nisku, Beaumont, Spruce Grove, Stony Plain, Parkland County, Fort Saskatchewan, Morinville, Sturgeon County"],
+    ["Calgary area", "Calgary, Airdrie, Cochrane, Okotoks, Chestermere, High River, Rocky View County, Foothills County"],
+    ["Red Deer area", "Red Deer, Sylvan Lake, Lacombe, Blackfalds, Innisfail, Ponoka, Penhold, Red Deer County, Lacombe County"],
+    ["Whitecourt area", "Whitecourt, Fox Creek, Mayerthorpe, Swan Hills, Woodlands County"],
+    ["Edson / Hinton area", "Edson, Hinton, Jasper, Yellowhead County"],
+    ["Drayton Valley / Rocky Mountain House area", "Drayton Valley, Rocky Mountain House, Brazeau County, Clearwater County"],
+    ["Camrose / Wetaskiwin area", "Camrose, Wetaskiwin, Millet, Tofield, Camrose County"],
+    ["Athabasca / Westlock / Slave Lake area", "Athabasca, Westlock, Barrhead, Slave Lake, Boyle, Lac La Biche"],
+    ["Cold Lake / Bonnyville / St. Paul area", "Cold Lake, Bonnyville, St. Paul, Elk Point, Smoky Lake"],
+    ["Lloydminster / Vermilion / Wainwright area", "Lloydminster, Vermilion, Wainwright, Vegreville"],
+    ["Fort McMurray / Wood Buffalo", "Fort McMurray, Regional Municipality of Wood Buffalo, oil sands sites"],
+    ["Grande Prairie area", "Grande Prairie, Sexsmith, Beaverlodge, Grande Cache, Valleyview, County of Grande Prairie"],
+    ["Peace River area", "Peace River, Grimshaw, Manning, High Level, Fairview"],
+    ["Drumheller / Hanna area", "Drumheller, Hanna, Three Hills, Olds, Didsbury"],
+    ["Canmore / Banff area", "Canmore, Banff, Bow Valley"],
+    ["Lethbridge area", "Lethbridge, Coaldale, Taber, Cardston, Pincher Creek, Fort Macleod, Claresholm"],
+    ["Medicine Hat / Brooks area", "Medicine Hat, Redcliff, Brooks, County of Forty Mile"],
+    ["All of Alberta", "anywhere in Alberta"]
+  ];
+  var box = document.createElement("div"); box.id = "ss"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+  document.body.appendChild(box);
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function B(){ return window.NX_BIDS || {}; }
+  function $(id){ return document.getElementById(id); }
+  function post(d){ var b = new URLSearchParams(d); b.set("client", B().client); b.set("k", B().key);
+    return fetch(B().hook1, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok: false }; }); }); }
+
+  function open(){
+    if(!B().client){ return; }
+    box.innerHTML = '<div class="in"><div class="bar"><h2>Search settings</h2><button type="button" class="sb" id="ss-close">Close</button></div><div id="ss-body"><div class="box msg">Loading…</div></div></div>';
+    box.classList.add("on"); document.body.style.overflow = "hidden";
+    $("ss-close").onclick = close;
+    var go = B().demo ? Promise.resolve({ ok: true, profile: [[AREAS[0][0] + " (" + AREAS[0][1] + "); " + AREAS[2][0] + " (" + AREAS[2][1] + ")"], ["Commercial and institutional electrical"], ["Single-family homes"], ["$250,000 to $10,000,000"], ["Open shop. COR."]] }) : post({ action: "profile" });
+    go.then(function(d){ if(!d || !d.ok){ $("ss-body").innerHTML = '<div class="box msg warn">Could not load your settings. Try again.</div>'; return; } form(d.profile || []); })
+      .catch(function(){ $("ss-body").innerHTML = '<div class="box msg warn">Could not load your settings. Check your connection.</div>'; });
+  }
+  function close(){ box.classList.remove("on"); document.body.style.overflow = ""; }
+
+  function form(p){
+    var v = function(i){ return (p[i] && p[i][0]) || ""; }, area = v(0), other = area;
+    AREAS.forEach(function(a){ other = other.split(a[0] + " (" + a[1] + ")").join(""); });
+    other = other.replace(/^[;\s]+|[;\s]+$/g, "").replace(/(;\s*){2,}/g, "; ");
+    var known = AREAS.some(function(a){ return area.indexOf(a[0] + " (") >= 0; });
+    var h = '<div class="box"><h3>Where do you want work?</h3><div class="msg" style="margin-bottom:10px">Tick every area you will travel to. The morning search only shows jobs in these areas.</div><div class="areas">' +
+      AREAS.map(function(a, i){ var on = area.indexOf(a[0] + " (") >= 0;
+        return '<label class="area' + (on ? ' on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (on ? ' checked' : '') + '><span>' + esc(a[0]) + '<small>' + esc(a[1]) + '</small></span></label>'; }).join("") + '</div>' +
+      '<label class="l" for="ss-other">Other places (optional)</label><input class="t" id="ss-other" value="' + esc(known ? other : area) + '" placeholder="e.g. Saskatoon, northeast BC"></div>' +
+      '<div class="box"><h3>What work do you want?</h3>' +
+      '<label class="l" for="ss-want">Work you want</label><textarea id="ss-want" placeholder="e.g. Commercial electrical, schools, service upgrades, lighting retrofits">' + esc(v(1)) + '</textarea>' +
+      '<label class="l" for="ss-skip">Work you skip</label><textarea id="ss-skip" placeholder="e.g. Houses, high-voltage lines, engineering-only">' + esc(v(2)) + '</textarea>' +
+      '<label class="l" for="ss-size">Job size</label><input class="t" id="ss-size" value="' + esc(v(3)) + '" placeholder="e.g. $50,000 to $2,000,000">' +
+      '<label class="l" for="ss-notes">What you have (helps the search)</label><textarea id="ss-notes" placeholder="e.g. COR, bonding up to $1M, 8 electricians, union or open shop">' + esc(v(4)) + '</textarea></div>' +
+      '<button type="button" class="go" id="ss-save">Save my search settings</button><div class="box msg" id="ss-out" style="display:none;margin-top:12px"></div>';
+    $("ss-body").innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll(".area input"), function(c){ c.onchange = function(){ c.parentNode.classList.toggle("on", c.checked); }; });
+    $("ss-save").onclick = save;
+  }
+  function save(){
+    var picked = [];
+    Array.prototype.forEach.call(box.querySelectorAll(".area input"), function(c){ if(c.checked){ var a = AREAS[+c.getAttribute("data-i")]; picked.push(a[0] + " (" + a[1] + ")"); } });
+    var other = $("ss-other").value.trim(); if(other) picked.push(other);
+    var out = $("ss-out"), btn = $("ss-save");
+    function say(m, good){ out.style.display = "block"; out.className = "box msg" + (good ? "" : " warn"); out.innerHTML = m; }
+    if(!picked.length){ say("Tick at least one area.", false); return; }
+    var want = $("ss-want").value.trim();
+    if(want.length < 4){ say("Write the work you want (a few words is fine).", false); return; }
+    var vals = [[picked.join("; ")], [want], [$("ss-skip").value.trim()], [$("ss-size").value.trim()], [$("ss-notes").value.trim()]];
+    btn.disabled = true; btn.textContent = "Saving…";
+    (B().demo ? Promise.resolve({ ok: true }) : post({ action: "saveprofile", vals: JSON.stringify(vals) })).then(function(d){
+      btn.disabled = false; btn.textContent = "Save my search settings";
+      if(d && d.ok) say("<b>Saved.</b> Tomorrow morning's search uses these settings.", true); else say("Didn't save. Try again.", false);
+    }).catch(function(){ btn.disabled = false; btn.textContent = "Save my search settings"; say("Didn't save. Check your connection.", false); });
+  }
+  document.addEventListener("click", function(e){ if(e.target.closest && e.target.closest("#b-ss")) open(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && box.classList.contains("on")) close(); });
 })();
 </script>
 <script>
