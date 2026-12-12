@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Review the bundles - Nexora Control Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EEF3EF;color:#14231B;font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;background:#fff;border-bottom:1px solid #D3DDD6;position:sticky;top:0;z-index:3}
+header h1{font-size:17px;margin:0;font-weight:800}
+header a{color:#16754A;font-weight:800;font-size:13px;text-decoration:none}
+.tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.tabs button{border:1px solid #D3DDD6;background:#fff;border-radius:9px;padding:7px 11px;font:inherit;font-size:13px;font-weight:800;color:#56655C;cursor:pointer}
+.tabs button.on{background:#16754A;color:#fff;border-color:#16754A}
+.tabs small{font-weight:700;opacity:.8}
+main{display:grid;grid-template-columns:260px 420px 1fr;gap:16px;padding:16px 18px;align-items:start}
+.list{background:#fff;border:1px solid #D3DDD6;border-radius:14px;padding:8px}
+.list .it{display:block;width:100%;text-align:left;border:0;background:none;border-radius:9px;padding:9px 10px;font:inherit;font-size:13.5px;cursor:pointer;color:#14231B}
+.list .it:hover{background:#F6F9F7}
+.list .it.on{background:#E1F0E7}
+.list .it b{display:block;font-size:13.5px}
+.list .it span{font-size:12px;color:#56655C}
+.list .it i{float:right;font-style:normal;font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 7px}
+.list .it i.done{background:#E1F0E7;color:#16754A}
+.list .it i.note{background:#FFF4DB;color:#7A5B00}
+.list h3{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#56655C;margin:10px 10px 4px}
+.phone{background:#14231B;border-radius:34px;padding:12px;position:sticky;top:72px}
+.phone iframe{width:100%;height:760px;border:0;border-radius:24px;background:#EEF3EF;display:block}
+.side{background:#fff;border:1px solid #D3DDD6;border-radius:14px;padding:16px;position:sticky;top:72px}
+.side h2{margin:0 0 4px;font-size:18px}
+.side p{margin:0 0 10px;color:#56655C;font-size:13.5px;line-height:1.5}
+.side textarea{width:100%;min-height:200px;font:inherit;font-size:14.5px;line-height:1.5;border:1px solid #D3DDD6;border-radius:12px;padding:10px 12px;background:#F6F9F7;resize:vertical}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.btn.g{background:#16754A;color:#fff}
+.btn.o{background:#fff;border:1px solid #D3DDD6;color:#14231B}
+.msg{font-size:13px;font-weight:700;color:#16754A}
+.msg.bad{color:#B3261E}
+.open{font-size:13px;color:#16754A;font-weight:800}
+.lock{max-width:460px;margin:60px auto;background:#fff;border:1px solid #D3DDD6;border-radius:14px;padding:20px}
+.lock input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #D3DDD6;border-radius:10px;margin:10px 0}
+@media (max-width:1100px){main{grid-template-columns:1fr}.phone,.side{position:static}}
+</style>
+</head><body>
+<header><a href="/control/">&lsaquo; Control Room</a><h1>Review the bundles</h1><div class="tabs" id="tabs"></div></header>
+<div id="app"></div>
+<script>
+(function(){
+  var HOOK = "https://hook.us2.make.com/9m17k438kg7fmincaeb4o6anill4uevi"; /* 16. Review notes */
+  var BASE = "/abc-electric/";
+  /* [page, screen name, who uses it, what to check] */
+  var B = {
+    "Shop": [
+      ["crew.html", "Foreman home", "Foreman", "Is it clear which tile to tap? Anything missing?"],
+      ["index.html", "Send an extra", "Foreman", "Can a foreman fill it in quickly with gloves on?"],
+      ["approve.html", "Approve an extra", "Owner (from the email)", "Opens from the owner's email link. In demo it may be empty."],
+      ["order.html", "Order parts", "Foreman", ""],
+      ["review.html", "Review parts orders", "Approver", ""],
+      ["delay.html", "Log a delay or redo", "Foreman", ""],
+      ["delays.html", "Delays by project", "Owner", ""],
+      ["quote.html", "Site walk", "Foreman", ""],
+      ["quotes.html", "Price and send a quote", "Owner", "Includes credentials, permit and QR."],
+      ["paid.html", "Get Paid + Paperwork", "Owner", ""],
+      ["prices.html", "Price watch", "Owner", ""],
+      ["../verify.html?c=abc-electric", "Homeowner QR check", "Homeowner (public)", "What a customer sees after scanning the QR code."]
+    ],
+    "Crew": [
+      ["jobs.html", "Projects + bid vs actual", "Owner / PM", ""],
+      ["fillin.html", "Fill-in work", "Foreman", ""],
+      ["mybids.html", "Bids + proposal", "Owner", ""],
+      ["codecheck.html", "Code check", "Owner", ""],
+      ["gc.html", "GC: subs and awards", "Owner", ""],
+      ["sub.html", "Sub's page", "Subcontractor", ""],
+      ["pm.html", "Property managers", "Owner", ""]
+    ],
+    "Office": [
+      ["office.html", "Owner home", "Owner", "Is every tile the owner needs there, in the right order?"]
+    ],
+    "Lead Generation": [
+      ["bids.html", "Lead generation list", "Owner", "Check: Before you start box, Project details button (sheet + add documents), Search settings (areas)."]
+    ]
+  };
+  var q = new URLSearchParams(location.search), K = q.get("k") || "";
+  try { if(K) localStorage.setItem("nx_review_k", K); else K = localStorage.getItem("nx_review_k") || ""; } catch(e){}
+  var bundle = q.get("b") && B[q.get("b")] ? q.get("b") : "Shop", sel = 0, NOTES = {};
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function post(d){ var b = new URLSearchParams(d); b.set("k", K); return fetch(HOOK, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok: false }; }); }); }
+  function key(b, p){ return b + "|" + p; }
+  function url(p){ var u = (p.indexOf("../") === 0 ? "/" + p.slice(3) : BASE + p); return u + (u.indexOf("?") >= 0 ? "&" : "?") + "demo=1"; }
+
+  if(!K){
+    $("app").innerHTML = '<div class="lock"><b>Enter your review code</b><p style="color:#56655C;font-size:14px">It is in the link Claude gave you. You only do this once on this computer.</p><input id="kk" placeholder="Review code"><button class="btn g" id="kgo">Open</button></div>';
+    $("kgo").onclick = function(){ var v = $("kk").value.trim(); if(v){ try { localStorage.setItem("nx_review_k", v); } catch(e){} location.search = "?k=" + encodeURIComponent(v); } };
+    return;
+  }
+  function tabs(){
+    $("tabs").innerHTML = Object.keys(B).map(function(n){
+      var done = B[n].filter(function(s){ var x = NOTES[key(n, s[0])]; return x && (x.ok === "yes" || x.note); }).length;
+      return '<button data-b="' + esc(n) + '"' + (n === bundle ? ' class="on"' : '') + '>' + esc(n) + ' <small>' + done + '/' + B[n].length + '</small></button>'; }).join("");
+    Array.prototype.forEach.call($("tabs").querySelectorAll("button"), function(b){ b.onclick = function(){ bundle = b.getAttribute("data-b"); sel = 0; draw(); }; });
+  }
+  function draw(){
+    tabs();
+    var L = B[bundle], s = L[sel], n = NOTES[key(bundle, s[0])] || {};
+    $("app").innerHTML = '<main><div class="list"><h3>' + esc(bundle) + ' screens</h3>' + L.map(function(x, i){
+        var m = NOTES[key(bundle, x[0])] || {}, tag = m.note ? '<i class="note">note</i>' : m.ok === "yes" ? '<i class="done">OK</i>' : '';
+        return '<button class="it' + (i === sel ? ' on' : '') + '" data-i="' + i + '">' + tag + '<b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></button>'; }).join("") + '</div>' +
+      '<div class="phone"><iframe id="fr" src="' + esc(url(s[0])) + '" title="' + esc(s[1]) + '"></iframe></div>' +
+      '<div class="side"><h2>' + esc(s[1]) + '</h2><p>Used by: ' + esc(s[2]) + (s[3] ? '<br>' + esc(s[3]) : '') + '<br>This is demo data. Nothing you do here reaches a client.</p>' +
+      '<a class="open" href="' + esc(url(s[0])) + '" target="_blank" rel="noopener">Open full size &#8599;</a>' +
+      '<p style="margin-top:12px"><b>What should change on this screen?</b> Write it the way you would tell a worker. Claude reads these notes.</p>' +
+      '<textarea id="nt" placeholder="e.g. Move the Save button up. Rename Extra work to Extras. Too many fields.">' + esc(n.note || "") + '</textarea>' +
+      '<div class="row"><button class="btn g" id="sv">Save note</button><button class="btn o" id="okb">' + (n.ok === "yes" ? "Marked OK" : "Looks good, no change") + '</button>' +
+      (sel < L.length - 1 ? '<button class="btn o" id="nx">Next screen &rsaquo;</button>' : '') + '<span class="msg" id="ms"></span></div></div></main>';
+    Array.prototype.forEach.call(document.querySelectorAll(".list .it"), function(b){ b.onclick = function(){ sel = +b.getAttribute("data-i"); draw(); }; });
+    $("sv").onclick = function(){ save($("nt").value.trim(), n.ok || ""); };
+    $("okb").onclick = function(){ save($("nt").value.trim(), "yes"); };
+    var nx = $("nx"); if(nx) nx.onclick = function(){ sel++; draw(); };
+  }
+  function save(note, ok){
+    var s = B[bundle][sel], m = $("ms"); m.className = "msg"; m.textContent = "Saving…";
+    post({ action: "save", bundle: bundle, page: s[0], screen: s[1], note: note, ok: ok }).then(function(d){
+      if(d && d.ok){ NOTES[key(bundle, s[0])] = { note: note, ok: ok }; m.textContent = "Saved"; setTimeout(draw, 500); }
+      else { m.className = "msg bad"; m.textContent = "Not saved. Check the review code in your link."; }
+    }).catch(function(){ m.className = "msg bad"; m.textContent = "Not saved. Check your connection."; });
+  }
+  post({ action: "load" }).then(function(d){
+    if(d && d.ok) (d.notes || []).forEach(function(x){ NOTES[key(x.bundle, x.page)] = x; });
+    else if(d && d.ok === false){ try { localStorage.removeItem("nx_review_k"); } catch(e){} }
+    draw();
+  }).catch(draw);
+})();
+</script>
+</body></html>
