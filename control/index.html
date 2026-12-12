@@ -43,7 +43,7 @@ a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
 <header><b>Nexora Control Room</b><div class="m" id="sum"></div></header>
 <main>
 <div class="grid">
- <section><h2>Your actions <small id="actc"></small></h2><table class="act" id="mine"></table></section>
+ <section><h2>Your actions <small id="actc"></small> <a href="/control/review.html" style="font-size:13px;margin-left:10px;color:#16754A">Review the bundles &rsaquo;</a></h2><table class="act" id="mine"></table></section>
  <section><h2>Problems <small>none need you right now</small></h2><table id="prob"></table></section>
 </div>
 <section><h2>Bundles <small>what each sells · client pages · automation · data</small></h2><div class="wrap"><table id="bund"></table></div></section>
@@ -57,7 +57,7 @@ a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
 <script>
 (function(){
 var SITE = "https://nexorasystems.one/";
-var SNAP = "Dec 10, 2026, 10:30 pm";
+var SNAP = "Dec 11, 2026, 6:30 pm";
 var ST = { live: ["live","Live"], wait: ["wait","Ready to publish"], todo: ["todo","Building"], no: ["no","Not for sale"] };
 /* ============ BUNDLES ============ */
 var BUNDLES = [
@@ -89,7 +89,7 @@ var BUNDLES = [
  ]},
  { name: "Lead Generation", who: "On its own or added to any bundle. Sell this first.", price: "Setup $99 · $149/month (decided)",
    apps: [
-   { n: "Morning list of projects to bid on", s: "live", what: "Every morning: public tenders (Alberta Purchasing Connection), service contracts and new Edmonton and Calgary permits, matched to the client's trade and area with a GO / MAYBE score. One email, then the client taps Bid or Pass.", pages: [["bids.html","Owner: Lead generation",1]], runs: "6a. Feed (5:30 am) · 6b. Match + morning email (5:50 am) · 6c. Bid / Pass · 4. Forwarded bid invites", tabs: "Bid Search, Bids & Quotes" }
+   { n: "Morning list of projects to bid on", s: "live", what: "Every morning: public tenders (Alberta Purchasing Connection), service contracts and new Edmonton and Calgary permits (notices left out), matched to the client's trade and areas with a GO / MAYBE score. Each card shows Before you start (who can bid, where to bid, requirements). Project details button = full job sheet from the posting + the bid documents the client adds. Search settings: the client ticks his areas and type of work. One email, then Bid or Pass.", pages: [["bids.html","Owner: Lead generation",1]], runs: "6a. Feed (5:30 am) · 6b. Match + morning email (5:50 am) · 6c. Bid / Pass + search settings · 15. Project details · 4. Forwarded bid invites", tabs: "Bid Search, Bids & Quotes" }
  ]},
  { name: "Drawing Review", who: "Pay per drawing set. Not for sale yet.", price: "$49 to $549 per set by size",
    apps: [
@@ -104,13 +104,13 @@ var ENGINE = [
  [7163622,"1b. Friday billing summary","Email to the owner: approved extras to bill","Fridays, noon",1,0,"Client apps"],
  [7163574,"2. Change order capture","Foreman extra -> CO log -> email to owner/PM","When sent",1,0,"Client apps"],
  [7179680,"2b. Change order approval","Owner Accept / Send back / Decline","When tapped",1,0,"Client apps"],
- [7163646,"3. Crew ticket expiry alert","Monday email: crew tickets expiring","Mondays (OFF, broken)",0,0,"Client apps"],
+ [7163646,"3. Crew ticket expiry alert","Monday email to each owner: crew tickets expiring (all clients)","Mondays 5 am",1,0,"Client apps"],
  [7163689,"4. Bids and quotes inbox","Forwarded bid invites -> list -> owner alert","When an email arrives",1,0,"Client apps"],
  [7252134,"5. Parts orders","Order -> review -> PO emailed to the store","When sent",1,0,"Client apps"],
  [7252481,"5b. Parts evening summary","Email to approver: orders waiting","Daily 7 pm",1,0,"Client apps"],
  [7264307,"6a. Lead feed","Collects tenders and permits (all clients)","Daily 5:30 am",1,0,"Client apps"],
  [7264348,"6b. Lead match + morning email","Email to each client: projects to bid on","Daily 5:50 am",1,0,"Client apps"],
- [7264409,"6c. Lead generation page","Bid / Pass on the list","When tapped",1,0,"Client apps"],
+ [7264409,"6c. Lead generation page","Bid / Pass, search settings (areas)","When tapped",1,0,"Client apps"],
  [7264484,"7. Delay app","Delay log, GC notice (owner sends), close-out report","When sent",1,0,"Client apps"],
  [7264573,"8. Site-walk quotes","AI draft -> owner prices -> customer email (owner sends)","When sent",1,0,"Client apps"],
  [7269059,"9. Projects and fill-in work","Pick-list, PM routing, fill-in tasks","When used",1,0,"Client apps"],
@@ -126,14 +126,16 @@ var ENGINE = [
  [7181126,"9b. Silent-client check","Email to you: clients with no activity in 3+ days","Daily 6 am",1,1,"Your operations"],
  [7181130,"9c. Friday client value report","Email to you: value delivered per client","Fridays 1:30 pm",1,0,"Your operations"],
  [7188265,"10a. Import prospects","Adds contractors from your Prospect List sheet","Daily 5 am",1,0,"Your sales"],
- [7188284,"10b. Inbound lead alert","Website lead -> prospect list -> alert you","OFF (invalid, needs fixing)",0,1,"Your sales"],
+ [7188284,"10b. Inbound lead alert","Website lead -> prospect list -> email you","When a form comes in",1,0,"Your sales"],
  [7188303,"10c. Cold email sequence","4 emails, max 25/day, stops on reply","OFF until you approve",0,0,"Your sales"],
  [7188286,"10d. Unsubscribe link","Stops all emails to that person (CASL)","When clicked",1,0,"Your sales"],
- [7188311,"10e. Reply catcher","Prospect replies -> stop sequence -> alert you","OFF (invalid, needs fixing)",0,0,"Your sales"],
+ [7188311,"10e. Reply catcher","Prospect replies -> stop sequence -> email you","OFF until your Titan mailbox is connected",0,0,"Your sales"],
  [7188320,"10f. Monday pipeline report","Email to you: sales pipeline","Mondays 5:30 am",1,0,"Your sales"],
  [7359009,"10g. Lead outcome tap","Replied / booked / no / wrong fit","When tapped",1,0,"Your sales"],
- [7359884,"10h. Pain radar","News signals -> email to you only","OFF (invalid, needs fixing)",0,3,"Your sales"],
- [7163564,"0. Create client workbook","Makes a new client workbook","Run once per client",0,0,"Setup"],
+ [7359884,"10h. Pain radar","News signals -> email to you only","Hourly",1,0,"Your sales"],
+ [7411543,"N. New client setup","One step: full workbook (all tabs), settings, owner key, search areas, client added; emails you the links","Run by Claude per client",1,0,"Setup"],
+ [7411506,"16. Review notes","Your notes from the review pages, read by Claude","When you save a note",1,0,"Setup"],
+ [7163564,"0. Create client workbook (old)","Replaced by N. New client setup","Not used",0,0,"Setup"],
  [7367545,"S. Setup tool (any client)","Adds tabs / writes values for any client","Run by Claude",1,0,"Setup"],
  [7252095,"5s. Setup parts tabs","ABC only for now","Run once",1,0,"Setup"],
  [7264339,"6s. Setup lead generation","ABC only for now","Run once",1,0,"Setup"],
@@ -152,22 +154,20 @@ var CLIENTS = [
 /* ============ TO-DO ============ */
 var TODO = [
  ["1. Missed-call text back","Last Shop part. Waiting for your Twilio account SID and a test number.","cl"],
- ["2. Review page for each bundle in this control room","Click every owner and foreman screen with demo data and mark what to change.","cl"],
- ["3. Update the contractors page","Shop, Crew, Office and Lead Generation with their features. Plain words, no dollar amounts.","cl"],
- ["4. One-step client setup, Workspace email, broken automations","Training video done Dec 10. Then you start selling.","cl"],
+ ["2. Apply your review notes","As soon as you save notes on the review pages, Claude reads them and fixes the screens.","cl"],
+ ["Review every bundle screen","Open the review pages (link in Claude's message), type what to change under each screen, or tap Looks good.","me"],
  ["Send Claude your Twilio account SID + a test phone number","Needed for missed-call text back (last Shop part).","me"],
- ["Merge the pull requests Claude sends","Yellow banner in GitHub: Compare and pull request, Merge, Confirm.","me"],
- ["Review every bundle screen and list what to change","When step 2 is ready.","me"],
- ["Lawyer check: lien and holdback days","Get Paid settings are placeholders (60 days, marked CONFIRM).","me"]
+ ["Add your business mailing address","Required by Canada's anti-spam law in cold emails. Cold emails stay off until it is in.","me"],
+ ["Connect your Titan mailbox in Make","So cold emails go out from bernard@nexorasystems.one and replies are caught (10c, 10e).","me"],
+ ["Lawyer check: lien and holdback days","Get Paid settings are placeholders (60 days, marked CONFIRM).","me"],
+ ["Yes / no: more lead sources","CanadaBuys, Alberta Major Projects, municipal bid sites, blog/news alerts.","me"],
+ ["Trash the test workbook in Google Drive","Named: Nexora - TEST Setup Electric (delete me). Made by Claude's setup test.","me"],
+ ["Merge the pull requests Claude sends","Yellow banner in GitHub: Compare and pull request, Merge, Confirm.","me"]
 ];
 
 /* ============ PROBLEMS (plain words: what's wrong, what it means, who acts) ============ */
 var PROBLEMS = [
- [7188311,"10e. Reply catcher","Off. Broken setup.","Replies to your cold emails are not caught, so the sequence would keep emailing people who answered.","Claude fixes it. Cold emails stay off until then.","cl"],
- [7188284,"10b. Inbound lead alert","Off. Broken setup.","A contractor who fills in your website form does not reach you.","Claude fixes it.","cl"],
- [7359884,"10h. Pain radar","Off. Was failing every hour today (Google permission error).","You get no news/forum signals for now.","Claude fixes it.","cl"],
- [7181126,"9b. Silent-client check","Failed once on Dec 5 (Google permission error).","One morning's check was skipped. No clients yet, so no impact.","Claude checks it.","cl"],
- [7163646,"3. Crew ticket expiry alert","Off. Broken.","Monday crew-ticket reminders don't go out. Not sold yet.","Claude fixes it or removes it.","cl"]
+ [7188311,"10e. Reply catcher + 10c cold emails","Off. Your company email is on Titan, not Google, so Make cannot read or send from bernard@nexorasystems.one.","Replies to cold emails can't be caught yet, so cold emails stay off.","You: add your Titan mailbox to Make (IMAP/SMTP). Then Claude switches 10c and 10e to it.","me"]
 ];
 /* ============ RENDER ============ */
 function $(i){ return document.getElementById(i); }
