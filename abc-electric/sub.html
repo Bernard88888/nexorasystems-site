@@ -108,7 +108,8 @@ html,body{margin:0;background:#EEF3EF}
       <div class="f" data-for="Quote Invoice Change"><label for="o-amt" id="o-amt-l">Amount before GST ($)</label><input class="plain" id="o-amt" inputmode="decimal" placeholder="e.g. 48500"></div>
       <div class="f" data-for="Documents"><label for="o-wcb">WCB account #</label><input class="plain" id="o-wcb"></div>
       <div class="f" data-for="Documents"><div class="two"><div><label for="o-wd">WCB letter valid to</label><input class="plain" id="o-wd" type="date"></div><div><label for="o-id">Insurance to</label><input class="plain" id="o-id" type="date"></div></div>
-        <div class="note" id="o-docnote">Also email the WCB clearance letter and insurance certificate to the GC.</div></div>
+        <div class="note" id="o-docnote">Attach the WCB clearance letter and insurance certificate below.</div></div>
+      <div class="f" data-for="Quote Daily report Invoice Change Documents Message"><label for="o-files">Attach files (optional)</label><input id="o-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,image/*" style="font:inherit;font-size:15px;width:100%"><div class="hint" id="o-flist" style="display:block">PDF, photos, Word or Excel. Up to 10 files, 4 MB in all.</div></div>
       <div class="f" data-for="Quote Daily report Invoice Change Documents Message"><label for="o-det" id="o-det-l">Details</label><textarea id="o-det"></textarea>
         <div class="hint"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Tap the microphone on your keyboard and just talk.</span></div></div>
       <div class="f" data-for="Quote Daily report Invoice Change Documents Message"><label for="o-name">Your name</label><div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input id="o-name" autocomplete="name" placeholder="e.g. Dave"></div></div>
@@ -164,15 +165,27 @@ html,body{margin:0;background:#EEF3EF}
     var text = lines.join("\n"), b = this;
     var data = { action: "subsubmit", type: type, job: job, work: type === "Quote" && pkg ? pkg[0] : "", amount: type === "Documents" || type === "Daily report" || type === "Message" ? "" : amt, details: text, details_html: esc(text).replace(/\n/g, "<br>") };
     if(type === "Documents"){ data.wcb = $("o-wcb").value.trim(); data.wcb_date = $("o-wd").value; data.ins_date = $("o-id").value; }
+    var FL = Array.prototype.slice.call(($("o-files") || {}).files || []).slice(0, 10), tot = FL.reduce(function(a, f){ return a + f.size; }, 0);
+    if(tot > 4 * 1024 * 1024){ err("Those files are too big together (" + Math.round(tot / 1048576 * 10) / 10 + " MB). Send 4 MB or less at a time."); return; }
     err(""); b.disabled = true; b.classList.add("busy");
     (DEMO ? new Promise(function(r){ setTimeout(function(){ r({ ok: true }); }, 500); }) : post(data)).then(function(d){
       b.disabled = false; b.classList.remove("busy");
       if(!d || !d.ok){ err("Didn't go through. Tap Send again."); return; }
+      if(FL.length && !DEMO) sendFiles(FL, type, text);
       $("o-done-p").textContent = gc + " has your " + type.toLowerCase() + "."; $("o-sum").textContent = (job ? job + "\n" : "") + (data.amount ? "$" + data.amount + "\n" : "") + text;
       $("nxo").classList.add("sent"); window.scrollTo(0, 0);
     }).catch(function(){ b.disabled = false; b.classList.remove("busy"); err("No signal? Your text is still here. Tap Send again."); });
   };
-  $("o-again").onclick = function(){ ["o-amt","o-det","o-inv","o-crew","o-hrs"].forEach(function(i){ $(i).value = ""; }); $("nxo").classList.remove("sent"); };
+  function sendFiles(FL, kind, note){
+    Promise.all(FL.map(function(f){ return new Promise(function(ok){ var r = new FileReader(); r.onload = function(){ ok(String(r.result).split(",")[1] || ""); }; r.onerror = function(){ ok(""); }; r.readAsDataURL(f); }); })).then(function(B){
+      var names = [], files = []; B.forEach(function(b, i){ if(b){ files.push(b); names.push(FL[i].name.replace(/[|,]/g, " ")); } });
+      if(!files.length) return;
+      fetch("https://hook.us2.make.com/ijp6gmrjfmswxpuhwf4d3jw0jajfj7w3", { method: "POST", body: new URLSearchParams({ client: CLIENT_SLUG, s: S, sk: SK, kind: kind, note: (note || "").slice(0, 500), names: names.join("|"), files: files.join(",") }) })
+        .then(function(r){ $("o-done-p").textContent += r.ok ? " " + files.length + " file(s) attached and sent." : " The files didn't go through: email them to the GC."; })
+        .catch(function(){ $("o-done-p").textContent += " The files didn't go through: email them to the GC."; });
+    });
+  }
+  $("o-again").onclick = function(){ if($("o-files")) $("o-files").value = ""; ["o-amt","o-det","o-inv","o-crew","o-hrs"].forEach(function(i){ $(i).value = ""; }); $("nxo").classList.remove("sent"); };
 
   var start = DEMO ? Promise.resolve({ ok: true, gc: "ABC Electric", company: "Prairie Plumbing", trade: "Plumbing", pay: "Lump sum", pkg: ["W-1","2026-12-01","Riverside Clinic","Plumbing","Rough-in and finish plumbing, level 1 and 2 washrooms.","2026-12-10"], jobs: [["Riverside Clinic"],["Sherwood Park warehouse"]] })
     : (S && SK ? post({ action: "subload" }) : Promise.resolve(null));
