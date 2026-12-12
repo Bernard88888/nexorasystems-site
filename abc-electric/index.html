@@ -236,18 +236,19 @@
     $("nxf-send-label").textContent = "Send back for approval";
   }
 
+  function nxText(k,w,j){ try { fetch("https://hook.us2.make.com/mxfpjiwcu2fvupk5hrb1gr509b0rjs2a", { method: "POST", body: new URLSearchParams({ client: "abc-electric", kind: k, who: w || "", job: j || "" }) }).catch(function(){}); } catch(e){} }
   $("nxf-send").onclick = function(){
     if(listening) stopTalk();
     var job=$("nxf-job").value.trim(), name=$("nxf-name").value.trim(), note=$("nxf-note").value.trim();
     if(!job||!name||!note){ err(!note ? "Add a few words about the work, then tap Send." : "Fill in the job and your name, then tap Send."); return; }
     err("");
     try{ localStorage.setItem("nxf_name",name); localStorage.setItem("nxf_job",job); }catch(e){}
-    var d = new URLSearchParams(); d.append("job",job); d.append("foreman",name);
+    var d = new URLSearchParams(); d.append("client","abc-electric"); d.append("job",job); d.append("foreman",name);
     if(fix){ d.append("fix_co",fix.co); d.append("fix_row",fix.row); }
     if(type==="co"){ d.append("note",note); d.append("photo_url",""); } else { d.append("report",note); d.append("date",""); }
     var btn=$("nxf-send"); btn.disabled=true; btn.className="send busy"; $("nxf-send-label").textContent="Sending";
     fetch(type==="co"?CO_HOOK:DAILY_HOOK,{method:"POST",body:d})
-      .then(function(r){ if(!r.ok) throw 0; $("nxf-note").value="";
+      .then(function(r){ if(!r.ok) throw 0; $("nxf-note").value=""; if(type==="co") nxText("extra",name,job);
         if(fix){ copy.co.title="Sent back for approval"; copy.co.text="Your update is on its way. Thanks!"; fix=null;
           try{ history.replaceState(null,"",location.pathname); }catch(e){} $("nxf-send-label").textContent="Send"; $("nxf-note-label").textContent=copy.co.label; }
         showDone(job,name); })

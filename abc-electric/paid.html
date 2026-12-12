@@ -66,6 +66,7 @@ html,body{margin:0;background:#EEF3EF}
 @media (max-width:420px){#nxr .tabs button{font-size:12.5px}}
 #print{display:none;font-family:'Segoe UI',Roboto,Arial,sans-serif;color:#14231B;padding:30px}
 @media print{body *{visibility:hidden}#print,#print *{visibility:visible}#print{display:block;position:absolute;left:0;top:0;width:100%}}
+#nxr details.closed{margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}#nxr details.closed summary{cursor:pointer;font-weight:800;font-size:14.5px}#nxr .crow{padding:8px 0;border-top:1px solid var(--line);font-size:14px}#nxr .crow span{color:var(--muted)}
 </style>
 </head><body>
 <div id="nxr"><div class="wrap">
@@ -182,10 +183,12 @@ html,body{margin:0;background:#EEF3EF}
     all.forEach(function(o){ if(num(o.r[9]) > 0 && !/paid/i.test(o.r[18] || "")) held += num(o.r[9]); });
     open.sort(function(a, b){ return (days(a.r[10]) == null ? 9999 : days(a.r[10])) - (days(b.r[10]) == null ? 9999 : days(b.r[10])); });
     var paidList = all.filter(function(o){ return isPaid(o.r) && num(o.r[9]) > 0 && !/paid/i.test(o.r[18] || ""); });
+    var closed = all.filter(function(o){ return isPaid(o.r) && paidList.indexOf(o) < 0; });
     $("m-sub").textContent = money(owed) + " owed to you";
     $("m-body").innerHTML = '<div class="stats"><div class="stat"><b>' + money(owed) + '</b><span>Owed now</span></div><div class="stat"><b>' + late + '</b><span>Late</span></div><div class="stat"><b>' + money(held) + '</b><span>Holdbacks held</span></div></div>' +
       (open.length ? open.map(owedCard).join("") : '<div class="state">Nobody owes you money right now. Add invoices in <b>New invoice</b>.</div>') +
-      (paidList.length ? '<h2>Paid, holdback still held</h2>' + paidList.map(owedCard).join("") : '') +
+      (paidList.length ? '<h2>Paid, holdback still held</h2><div class="small" style="margin:-4px 0 10px">The invoice is paid but the holdback is not in yet. Tap <b>Holdback paid</b> when it comes in and it moves to Paid and closed.</div>' + paidList.map(owedCard).join("") : '') +
+      (closed.length ? '<details class="closed"><summary>Paid and closed (' + closed.length + ') - kept for your records and the GC report card</summary>' + closed.map(function(o){ return '<div class="crow"><b>' + esc(o.r[0]) + '</b> ' + esc(o.r[3]) + ' <span>' + money(o.r[7]) + (o.r[12] ? ' · paid ' + esc(o.r[12]) : '') + '</span></div>'; }).join("") + '</details>' : '') +
       '<div class="note">Reminders open in your own email, so nothing goes to a customer unless you send it. Lien and holdback days come from your Get Paid settings: check the exact rules for your province with your lawyer.</div>';
     open.concat(paidList).forEach(wireOwed);
   }
@@ -296,7 +299,10 @@ html,body{margin:0;background:#EEF3EF}
       if(!d || !d.ok){ $("m-body").innerHTML = '<div class="state">This link is not valid any more. Ask Nexora for a new one.</div>'; $("m-sub").textContent = ""; return; }
       var R = d.ranges || []; function v(i){ return (R[i] && R[i].values) || []; }
       SET = v(0); GP = v(1); INV = v(2); PAP = v(3); JOBS = v(4);
-      company = st(0); $("m-title").textContent = "Get Paid";
+      company = st(0); var PAPER = q.get("tab") === "paper";
+      $("m-title").textContent = PAPER ? "Paperwork" : "Get Paid";
+      var pb = document.querySelector('.tabs button[data-t="paper"]');
+      if(PAPER){ document.querySelector(".tabs").style.display = "none"; document.title = "Paperwork"; } else if(pb){ pb.style.display = "none"; }
       $("m-badge").textContent = company.split(/\s+/).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··";
       show(q.get("tab") || tab);
     }).catch(function(){ $("m-body").innerHTML = '<div class="state">Could not load. Check your connection and refresh.</div>'; });

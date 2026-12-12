@@ -144,6 +144,7 @@ html,body{margin:0;background:#EEF3EF}
 (function(){
   /* ===== PER-CLIENT SETTINGS ===== */
   var CLIENT_SLUG = "abc-electric";
+  function nxText(k,w,j){ try { fetch("https://hook.us2.make.com/mxfpjiwcu2fvupk5hrb1gr509b0rjs2a", { method: "POST", body: new URLSearchParams({ client: CLIENT_SLUG, kind: k, who: w || "", job: j || "" }) }).catch(function(){}); } catch(e){} }
   var CLIENT_NAME = "ABC Electric";
   var HOOK = "https://hook.us2.make.com/a5b50s2dtspo6u5iwnoj1fh11piodl3f";
   /* ================================ */
@@ -174,6 +175,7 @@ html,body{margin:0;background:#EEF3EF}
     var go = DEMO ? new Promise(function(r){ setTimeout(function(){ r({ ok: true }); }, 700); }) : fetch(HOOK, { method: "POST", body: body }).then(function(r){ return r.json(); });
     go.then(function(d){
       if(!d || !d.ok) throw 0;
+      if(!DEMO) nxText("delay", name, job);
       $("o-sum").textContent = (type === "Rework" ? "Rework" : "Delay") + (cause ? " · " + cause : "") + (job ? "\n" + job : "") + "\n\n" + note;
       document.getElementById("nxo").classList.add("sent"); window.scrollTo(0, 0);
     }).catch(function(){ err("Didn't send. Check your signal and tap Send again. Your note is still here."); })
