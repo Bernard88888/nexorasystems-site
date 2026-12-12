@@ -87,9 +87,10 @@ html,body{margin:0;background:#EEF3EF}
     </div>
 
     <p class="q">Pickup or delivery?</p>
-    <div class="seg two" id="o-del" role="group" aria-label="Pickup or delivery">
+    <div class="seg three" id="o-del" role="group" aria-label="Pickup or delivery">
       <button type="button" data-v="Pickup at counter" aria-pressed="true">Pickup</button>
-      <button type="button" data-v="Deliver to site" aria-pressed="false">Deliver to site</button>
+      <button type="button" data-v="Deliver to site" aria-pressed="false">To site</button>
+      <button type="button" data-v="Deliver to the shop" aria-pressed="false">To shop</button>
     </div>
 
     <div class="panel">
@@ -131,6 +132,7 @@ html,body{margin:0;background:#EEF3EF}
 (function(){
   /* ===== PER-CLIENT SETTINGS ===== */
   var CLIENT_SLUG = "abc-electric";
+  function nxText(k,w,j){ try { fetch("https://hook.us2.make.com/mxfpjiwcu2fvupk5hrb1gr509b0rjs2a", { method: "POST", body: new URLSearchParams({ client: CLIENT_SLUG, kind: k, who: w || "", job: j || "" }) }).catch(function(){}); } catch(e){} }
   var HOOK = "https://hook.us2.make.com/ghbz5vpxnpqzpv1rg1nv8dcz11s1r2bf";
   /* ================================ */
 
@@ -196,6 +198,7 @@ html,body{margin:0;background:#EEF3EF}
                   : post({ action: "submit", oid: oid(), job: job, foreman: name, store: store, needed: when, delivery: delivery, request: need, wo: "" });
     go.then(function(d){
       if(!d || !d.ok) throw 0;
+      if(!DEMO && when === "Today") nxText("parts", name, job);
       var who = d.approver || "The office";
       $("o-done-txt").textContent = d.mode === "office" || when === "Today"
         ? who + " has it now. You'll get the PO number as soon as it's approved."

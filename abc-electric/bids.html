@@ -47,6 +47,7 @@ html,body{margin:0;background:#EEF3EF}
 #nxr .result.good{background:var(--accent-soft);color:var(--accent)}
 #nxr .result.bad{background:var(--warn-soft);color:var(--warn)}
 #nxr .card.done{opacity:.7}
+#nxr .start{display:flex;align-items:center;justify-content:center;height:46px;margin-top:10px;border-radius:12px;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:15px;text-decoration:none}
 #nxr .decided{margin-top:10px;font-size:13.5px;font-weight:800;color:var(--muted)}
 #nxr .who{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;color:var(--muted);font-weight:700}
 #nxr .who input{flex:1;height:42px;font:inherit;font-size:15px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 12px;outline:none}
@@ -199,8 +200,12 @@ html,body{margin:0;background:#EEF3EF}
       (r[11] ? '<a class="open" href="' + esc(r[11]) + '" target="_blank" rel="noopener">Open the posting <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></svg></a>' : '') +
       (r[4] ? '<button type="button" class="det" data-row="' + o.row + '"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>Job details</button>' : '') +
       (k === "open" ? '<div class="acts"><button type="button" class="btn pass">Pass</button><button type="button" class="btn ok">We\'ll bid</button></div>' :
-        '<div class="decided">' + esc(r[10]) + '</div>') +
+        '<div class="decided">' + esc(r[10]) + '</div>' + (k === "bid" ? '<a class="start" href="' + esc(startUrl(r)) + '">Start this bid in Bids &rsaquo;</a>' : '')) +
       '<div class="result"></div></div>';
+  }
+
+  function startUrl(r){
+    return "mybids.html?" + new URLSearchParams({ k: KEY, new: "1", project: r[3] || r[4] || "", gc: r[2] || "", site: r[5] || "", close: r[7] || "", src: r[11] || "" }).toString() + (DEMO ? "&demo=1" : "");
   }
 
   function render(){
@@ -225,8 +230,8 @@ html,body{margin:0;background:#EEF3EF}
       var go = DEMO ? Promise.resolve({ ok: true }) : post({ action: "decide", row: o.row, title: r[3] || "", decision: dec, by: by });
       go.then(function(d){
         if(d && d.ok){ r[10] = dec + " - " + by; el.classList.add("done"); el.querySelector(".acts").style.display = "none";
-          result(dec === "Bid" ? "Marked to bid. It's in your Bidding tab." : "Passed. It won't come back.", true);
-          setTimeout(render, 1400); }
+          if(dec === "Bid"){ var x = el.querySelector(".result"); x.className = "result on good"; x.innerHTML = 'Marked to bid. <a href="' + esc(startUrl(r)) + '" style="color:inherit;font-weight:800">Start the bid in Bids now &rsaquo;</a> (it is also in your Bidding tab)'; }
+          else { result("Passed. It won't come back.", true); setTimeout(render, 1400); } }
         else if(d && d.error === "moved"){ result("The list changed. Refresh the page and try again.", false); }
         else { Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.disabled = false; }); result("Didn't go through. Check your connection and try again.", false); }
       }).catch(function(){ Array.prototype.forEach.call(el.querySelectorAll("button"), function(b){ b.disabled = false; }); result("Didn't go through. Check your connection and try again.", false); });
