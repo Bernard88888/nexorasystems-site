@@ -35,9 +35,10 @@ window.NX_DEMO_DATA = function(role){
   var paper = [["Certificate of Recognition (COR)","COR-12345","ACSA",d(204),"","Current",""],["WCB clearance letter","998877","WCB Alberta",d(23),"","Current",""]];
   var stores = [["EECOL Sherwood Park","counter@eecol.example","100234"],["Gescan Edmonton","orders@gescan.example","55871"]];
   var prices = [["EEC-LED4","LED pot light 4 inch","EECOL Sherwood Park","54.20",d(-30),"Invoice"],["SP12","Sub-panel 12 circuit 100A","Gescan Edmonton","268.00",d(-31),"Invoice"],["QO120","Square D QO 20A 1P breaker","EECOL Sherwood Park","16.95",d(-71),"Invoice"]];
+  var calls = [[d(-1) + " 16:40","+15875550188","No message left","","Called back",d(-1),"CA1"],[d(0) + " 09:12","+17805550143","Hi, this is Linda on 92 Street. Our kitchen breaker keeps tripping and now the fridge is off. Can someone come this week? My number is 780 555 0143.","","New","","CA2"]];
   var search = [["Service area","Edmonton area (...); Red Deer area (...); Whitecourt area (...)"]];
   if(role !== "owner") return { ok: true, ranges: [ { values: [["ABC Electric (demo)"]] }, { values: jobs.map(function(j){ return j.slice(0,3); }) }, { values: jobs.map(function(j){ return [j[6]]; }) },
     { values: co.map(function(c){ return c.slice(0,5); }) }, { values: co.map(function(c){ return [c[13]]; }) }, { values: delays.map(function(x){ return x.slice(0,5); }) },
     { values: orders.map(function(o){ return o.slice(0,9); }) }, { values: orders.map(function(o){ return [o[10]]; }) }, { values: [["Mike R."],["Kyle T."]] }, { values: stores.map(function(s){ return [s[0]]; }) } ] };
-  return { ok: true, ranges: [settings, parts, co, delays, orders, quotes, jobs, inv, gp, bids, subs, tickets, paper, [], search, stores, prices].map(function(v){ return { values: v }; }) };
+  return { ok: true, ranges: [settings, parts, co, delays, orders, quotes, jobs, inv, gp, bids, subs, tickets, paper, [], search, stores, prices, calls].map(function(v){ return { values: v }; }) };
 };

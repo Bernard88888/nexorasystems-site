@@ -18,7 +18,8 @@ var H = {
   jd: "https://hook.us2.make.com/7eabokkasrezwy1ejkfkltntkcqgmdx7",
   text: "https://hook.us2.make.com/mxfpjiwcu2fvupk5hrb1gr509b0rjs2a",
   photos: "https://hook.us2.make.com/zob78bdrmw37l1hh5ktxkrh8ji4ol7nl",
-  read: "https://hook.us2.make.com/6siyghqb9sgsy72daxrmdibbn5d1vybv"
+  read: "https://hook.us2.make.com/6siyghqb9sgsy72daxrmdibbn5d1vybv",
+  calls: "https://hook.us2.make.com/tkyhi3yyx4j05bl635qh20hcjru63dso"
 };
 var GST = 5;
 
@@ -76,7 +77,8 @@ function buildOwner(R){
     jobs: rowsOf(V(R, 6), 16).filter(function(o){ return o.r[1]; }), inv: rowsOf(V(R, 7), 20).filter(function(o){ return o.r[0]; }),
     bids: rowsOf(V(R, 9), 12).filter(function(o){ return (o.r[3] || o.r[4]) && !/supplier quote/i.test(o.r[1]); }),
     subs: rowsOf(V(R, 10), 13).filter(function(o){ return o.r[0]; }), tickets: rowsOf(V(R, 11), 6).filter(function(o){ return o.r[0]; }),
-    paper: rowsOf(V(R, 12), 7).filter(function(o){ return o.r[0]; }), foremen: rowsOf(V(R, 13), 3), search: V(R, 14), stores: V(R, 15).filter(function(r){ return r && r[0]; }), prices: V(R, 16).filter(function(r){ return r && r[1] && num(r[3]); }).reverse()
+    paper: rowsOf(V(R, 12), 7).filter(function(o){ return o.r[0]; }), foremen: rowsOf(V(R, 13), 3), search: V(R, 14), stores: V(R, 15).filter(function(r){ return r && r[0]; }), prices: V(R, 16).filter(function(r){ return r && r[1] && num(r[3]); }).reverse(),
+    calls: rowsOf(V(R, 17), 7).filter(function(o){ return o.r[1]; }).reverse()
   };
   return m;
 }
@@ -201,6 +203,8 @@ TABS.today = function(){
       .concat(pendO.map(function(o){ return item({ go: "order", a: o.row, icon: "cart", c: "g", t: "Parts for " + (o.r[6] || "the job").toLowerCase(), s: "Parts order · " + o.r[3] + (o.r[4] ? " · " + o.r[4] : "") }); }));
     h += lbl(SOLO ? "Check and send" : "Needs your OK") + card(todo, "Nothing waiting for you. Nice.");
   }
+  var newC = M.calls.filter(function(o){ return !/called back|done/i.test(o.r[4]); });
+  if(newC.length) h += lbl("Missed calls") + card(newC.slice(0, 5).map(callItem), "");
   if(newD.length) h += lbl("Delays this week") + card(newD.map(function(o){ return item({ go: "delay", a: o.row, icon: "clock", c: "a", t: (o.r[4] || o.r[3] || "Delay"), s: o.r[1] + (o.r[2] ? " · " + o.r[2] : ""), chip: nice(o.r[0]), cc: "n" }); }), "");
   if(late.length) h += lbl("Chase payment") + card(late.map(function(o){ var s = invStatus(o.r); return item({ go: "inv", a: o.row, av: initials(o.r[3]), c: "r", t: o.r[3], s: o.r[0] + (o.r[2] ? " · " + o.r[2] : ""), r: money(owing(o.r)), chip: s[0], cc: s[1] }); }), "");
   var exp = expiring();
@@ -548,6 +552,7 @@ function expiring(){ var out = [], add = function(who, what, date){ var d = days
   (M.tickets || []).forEach(function(o){ add(o.r[0], o.r[2], o.r[3]); });
   return out.sort(function(a, b){ return a.d - b.d; }); }
 function moreSheet(){ openSheet('<h3>More</h3><div class="card">' +
+  opt("page", "calls", "phone", "b", "Missed calls", "Voicemails from customers, call them back") +
   opt("page", "paper", "shield", "a", "Paperwork", "Subs’ WCB and insurance, crew tickets, your papers") +
   opt("page", "hire", "hire", "g", "Hire", "Write a job ad, find electricians") +
   opt("page", "settings", "gear", "n", "Settings", "Company, rates, stores, your areas") + '</div>'); }
@@ -582,7 +587,33 @@ function settingsPage(){
     lbl("Stores") + '<div class="block" style="padding:6px 16px">' + (M.stores.length ? kvs(M.stores.map(function(r){ return [r[0], r[2] ? "Account " + r[2] : ""]; })) : '<div class="empty">No stores yet.</div>') + '</div>' +
     '<div class="note" style="padding:12px 4px">To change these, ask Nexora or edit the Settings, Parts Setup and Stores tabs in your Nexora sheet.</div></div>' };
 }
-function page(n){ return n === "paper" ? paperPage() : n === "hire" ? hirePage() : settingsPage(); }
+
+/* ---------- Missed calls (scenario 23 fills the Calls tab) ---------- */
+function telOf(n){ return String(n || "").replace(/[^\d+]/g, ""); }
+function niceTel(n){ var d = String(n || "").replace(/\D/g, "").slice(-10); return d.length === 10 ? "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6) : n; }
+function callItem(o){ var back = /called back|done/i.test(o.r[4]), msg = /^no message/i.test(o.r[2]) ? "Hung up, no message" : o.r[2];
+  return item({ go: "call", a: o.row, icon: "phone", c: back ? "n" : "b", t: niceTel(o.r[1]), s: msg, chip: back ? "Called back" : nice(String(o.r[0]).slice(0, 10)), cc: back ? "g" : "n" }); }
+function callsPage(){
+  var open = M.calls.filter(function(o){ return !/called back|done/i.test(o.r[4]); }), old = M.calls.filter(function(o){ return /called back|done/i.test(o.r[4]); });
+  return { html: head("Missed calls") + '<div class="big" style="padding-top:0"><h1>Missed calls</h1><p>When you can’t answer, callers hear your message and can leave a voicemail. You get a text right away.</p></div>' +
+    lbl("To call back") + card(open.map(callItem), "No one waiting for a call back.") + (old.length ? lbl("Done") + card(old.slice(0, 20).map(callItem), "") : "") +
+    (M.calls.length ? "" : '<div class="note">Nothing yet. Once your phone sends missed calls to your Nexora number, they show up here.</div>') };
+}
+function callView(row){
+  var o = M.calls.filter(function(x){ return x.row === +row; })[0], r = o.r, back = /called back|done/i.test(r[4]);
+  var msg = /^no message/i.test(r[2]) ? "They hung up before leaving a message." : r[2];
+  return { html: head("Missed call") + '<div class="big" style="padding-top:0"><p>' + esc(r[0]) + '</p><h1>' + esc(niceTel(r[1])) + '</h1></div>' +
+    '<div class="wrap"><div class="block" style="font-size:16px;line-height:1.55;font-weight:600">' + esc(msg) + '</div>' +
+    (r[3] && /^https?:/.test(r[3]) ? '<div class="block" style="margin-top:10px"><div class="hint" style="margin:0 0 6px">Listen to the voicemail</div><audio controls preload="none" src="' + esc(r[3]) + '" style="width:100%"></audio></div>' : '') +
+    (r[5] ? '<div class="note">Called back ' + esc(nice(r[5])) + '</div>' : '') + '</div>' +
+    '<div class="foot"><a class="btn p" href="tel:' + esc(telOf(r[1])) + '">' + ic("phone") + 'Call back now</a>' + (back ? '' : '<button class="btn s" id="c-done" style="margin-top:10px">' + ic("check") + 'I called them back</button>') + '</div>',
+    wire: function(root){ var b = root.querySelector("#c-done"); if(!b) return; b.onclick = function(){
+      if(DEMO){ r[4] = "Called back"; r[5] = today(); done("Marked as called back. (Demo: nothing was saved.)"); return; }
+      busy(b, true, "Saving...");
+      post(H.calls, { step: "mark", row: o.row }).then(function(x){ if(x && x.ok){ r[4] = "Called back"; r[5] = today(); done("Marked as called back."); } else { busy(b, false); toast("Could not save. Check your signal and try again."); } })
+        .catch(function(){ busy(b, false); toast("Could not save. Check your signal and try again."); }); }; } };
+}
+function page(n){ return n === "calls" ? callsPage() : n === "paper" ? paperPage() : n === "hire" ? hirePage() : settingsPage(); }
 
 /* ============================================================
    FORMS (owner, Solo, foreman)
@@ -769,7 +800,7 @@ TABS.sent = function(){
 var ACT = {
   tab: function(t){ goTab(t); }, more: moreSheet, page: function(n){ push(page, n); },
   job: function(r){ push(jobHub, r); }, extra: function(r){ push(extraView, r); }, order: function(r){ push(orderView, r); }, delay: function(r){ push(delayView, r); },
-  bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
+  call: function(r){ push(callView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
   dnotice: function(row){ var o = M.delays.filter(function(x){ return x.row === +row; })[0], r = o.r, j = jobByName(r[1]);
     var txt = "Hello,\n\nThis is a delay notice from " + M.company + " for " + r[1] + ".\n\nDate: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\nWhat happened: " + r[6] + "\nImpact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" + (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") + "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + M.company;
     openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">This sends from Nexora\u2019s email with you copied, only when you tap Send.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("send") + 'Send to the GC</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
