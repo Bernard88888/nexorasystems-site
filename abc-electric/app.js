@@ -17,7 +17,8 @@ var H = {
   bids: "https://hook.us2.make.com/dpk8q5pasv12ww1ngnqv7jodqmuwili6",
   jd: "https://hook.us2.make.com/7eabokkasrezwy1ejkfkltntkcqgmdx7",
   text: "https://hook.us2.make.com/mxfpjiwcu2fvupk5hrb1gr509b0rjs2a",
-  photos: "https://hook.us2.make.com/zob78bdrmw37l1hh5ktxkrh8ji4ol7nl"
+  photos: "https://hook.us2.make.com/zob78bdrmw37l1hh5ktxkrh8ji4ol7nl",
+  read: "https://hook.us2.make.com/6siyghqb9sgsy72daxrmdibbn5d1vybv"
 };
 var GST = 5;
 
@@ -75,7 +76,7 @@ function buildOwner(R){
     jobs: rowsOf(V(R, 6), 16).filter(function(o){ return o.r[1]; }), inv: rowsOf(V(R, 7), 20).filter(function(o){ return o.r[0]; }),
     bids: rowsOf(V(R, 9), 12).filter(function(o){ return (o.r[3] || o.r[4]) && !/supplier quote/i.test(o.r[1]); }),
     subs: rowsOf(V(R, 10), 13).filter(function(o){ return o.r[0]; }), tickets: rowsOf(V(R, 11), 6).filter(function(o){ return o.r[0]; }),
-    paper: rowsOf(V(R, 12), 7).filter(function(o){ return o.r[0]; }), foremen: rowsOf(V(R, 13), 3), search: V(R, 14), stores: V(R, 15).filter(function(r){ return r && r[0]; })
+    paper: rowsOf(V(R, 12), 7).filter(function(o){ return o.r[0]; }), foremen: rowsOf(V(R, 13), 3), search: V(R, 14), stores: V(R, 15).filter(function(r){ return r && r[0]; }), prices: V(R, 16).filter(function(r){ return r && r[1] && num(r[3]); }).reverse()
   };
   return m;
 }
@@ -263,14 +264,43 @@ function xDecide(row, action){
     : '<label>' + (action === "sendback" ? "What do you need from " + esc(r[3] || "the foreman") + "?" : "Why? (short)") + '</label><input id="s-why" placeholder="' + (action === "sendback" ? "Example: how many hours, and who asked?" : "Example: in the contract already") + '">';
   openSheet('<h3>' + (action === "approve" ? "Approve this extra" : action === "sendback" ? "Send it back" : "Decline it") + '</h3><div class="f" style="padding:0">' + body + '</div><div style="margin-top:16px"><button class="btn p" data-keep data-go="xgo" data-a="' + action + '|' + row + '">' + (action === "approve" ? "Approve" : action === "sendback" ? "Send back" : "Decline") + '</button></div><div class="msg" style="margin:12px 0 0"></div>');
 }
+function parseLines(j){ try { var o = JSON.parse(j || "{}"); return (o.lines || []).map(function(l){ return { qty: l.qty || "", unit: l.unit || "ea", said: l.said || "", sup: l.supplier_part || "", mfr: l.mfr_part || "", desc: l.description || "", match: l.match || "new", note: l.note || "" }; }); } catch(e){ return []; } }
+var LTAG = { known: ["g", "Bought before"], guess: ["a", "Best guess, check it"], "new": ["r", "Not sure, fill it in"], approved: ["g", "Approved"] };
+function lineEdit(l){ var t = LTAG[l.match] || LTAG["new"];
+  return '<div class="pl"><div class="pl1"><input class="qty" inputmode="decimal" value="' + esc(l.qty) + '" aria-label="Quantity"><input class="unit" value="' + esc(l.unit) + '" aria-label="Unit"><button class="del" aria-label="Remove">' + ic("x") + '</button></div>' +
+    '<input class="desc" value="' + esc(l.desc) + '" placeholder="Description" aria-label="Description"><div class="pl1"><input class="sup" value="' + esc(l.sup) + '" placeholder="Store part #" aria-label="Store part number"><input class="mfr" value="' + esc(l.mfr) + '" placeholder="Mfr part #" aria-label="Manufacturer part number"></div>' +
+    '<span class="chip ' + t[0] + '">' + t[1] + '</span>' + (l.said ? '<span class="pls">said "' + esc(l.said) + '"' + (l.note ? " · " + esc(l.note) : "") + '</span>' : '') + '</div>'; }
 function orderView(row){
   var o = M.orders.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Parts") + '<div class="loading">Not found.</div>' };
-  var r = o.r, lines = []; try { lines = JSON.parse(r[9] || "{}").lines || []; } catch(e){}
-  var h = head("Parts order") + '<div class="wrap" style="padding-top:6px"><div class="block"><span class="chip ' + (isPending(r[2]) ? "a" : "g") + '">' + esc(isPending(r[2]) ? "Waiting for your OK" : r[2]) + '</span><div style="font-size:21px;font-weight:800;margin-top:8px">' + esc(r[3]) + '</div><div style="margin-top:10px">' +
-    kvs([["From", r[4]], ["Store", r[5]], ["When", r[6]], ["Delivery", r[7]], ["PO #", r[10]], ["Sent", r[1]]]) + '</div>' + (r[8] ? '<div class="flag b">"' + esc(r[8]) + '"</div>' : '') + '</div>' +
-    (lines.length ? lbl("Parts list") + '<div class="block" style="padding:4px 16px">' + lines.map(function(l){ return '<div class="price"><div class="q">' + esc(l.description || l.said) + '<span style="color:var(--mute)">' + esc([l.supplier_part, l.mfr_part].filter(Boolean).join(" · ")) + '</span></div><b>' + esc((l.qty || "") + " " + (l.unit || "")) + '</b></div>'; }).join("") + '</div>' : '') + '</div>';
-  if(isPending(r[2]) && ROLE === "owner") h += '<div class="foot"><a class="btn p" href="' + esc(oldLink("review.html")) + '">' + ic("check") + 'Check the parts and send to the store</a></div>';
-  return { html: h };
+  var r = o.r, lines = parseLines(r[9]), pend = isPending(r[2]) && ROLE === "owner";
+  var h = head("Parts order") + '<div class="wrap" style="padding-top:6px"><div class="block"><span class="chip ' + (pend ? "a" : "g") + '">' + esc(pend ? "Waiting for your OK" : r[2]) + '</span><div style="font-size:21px;font-weight:800;margin-top:8px">' + esc(r[3]) + '</div><div style="margin-top:10px">' +
+    kvs([["From", r[4]], ["Store", r[5]], ["When", /\d{4}-\d{2}-\d{2}/.test(r[6]) ? nice(r[6]) : r[6]], ["Where", r[7]], ["PO #", r[10]], ["Sent", r[1]]]) + '</div>' + (r[8] ? '<div class="flag b">"' + esc(r[8]) + '"</div>' : '') + '</div></div>';
+  if(!pend){ h += lines.length ? lbl("Parts") + '<div class="wrap"><div class="block" style="padding:4px 16px">' + lines.map(function(l){ return '<div class="price"><div class="q">' + esc(l.desc || l.said) + '<span style="color:var(--mute)">' + esc([l.sup, l.mfr].filter(Boolean).join(" · ")) + '</span></div><b>' + esc(l.qty + " " + l.unit) + '</b></div>'; }).join("") + '</div></div>' : ''; return { html: h }; }
+  h += lbl("Check the parts") + '<div class="wrap"><div class="plines" id="pl">' + lines.map(lineEdit).join("") + '</div><button class="addph" id="pl-add" style="width:100%;margin-top:10px">+ Add a line</button></div>' +
+    '<div class="f"><div class="row2"><div><label for="p-wo">WO # (optional)</label><input id="p-wo" value="' + esc(r[11]) + '"></div><div><label for="p-by">Approved by</label><input id="p-by" value="' + esc(M.approver) + '"></div></div>' +
+    '<label for="p-note">Note to the store (optional)</label><input id="p-note" placeholder="Example: call Mike when it’s ready"></div><div class="msg"></div>' +
+    '<div class="foot"><button class="btn p" id="p-ok">' + ic("send") + 'Approve and send to ' + esc(r[5] || "the store") + '</button><button class="btn s" id="p-back">Send back to ' + esc(r[4] || "the foreman") + '</button></div>';
+  return { html: h, wire: function(root){
+    var box = root.querySelector("#pl"), bind = function(){ box.querySelectorAll(".del").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); b.closest(".pl").remove(); }; }); };
+    bind(); root.querySelector("#pl-add").onclick = function(e){ e.preventDefault(); var d = document.createElement("div"); d.innerHTML = lineEdit({ qty: "1", unit: "ea", desc: "", sup: "", mfr: "", match: "new", note: "" }); box.appendChild(d.firstChild); bind(); box.lastChild.querySelector(".desc").focus(); };
+    var read = function(){ return Array.prototype.map.call(box.querySelectorAll(".pl"), function(L, i){ var g = function(c){ return L.querySelector("." + c).value.trim(); }; return { qty: g("qty"), unit: g("unit"), sup: g("sup"), mfr: g("mfr"), desc: g("desc"), said: (lines[i] || {}).said || "" }; }).filter(function(l){ return l.qty && l.desc; }); };
+    root.querySelector("#p-ok").onclick = function(){ var btn = this, L = read(), by = root.querySelector("#p-by").value.trim() || M.approver, wo = root.querySelector("#p-wo").value.trim(), note = root.querySelector("#p-note").value.trim();
+      if(!L.length) return msg(root, "Add at least one line with a quantity and description.", false);
+      var lj = JSON.stringify({ lines: L.map(function(l){ return { qty: l.qty, unit: l.unit, said: l.said, supplier_part: l.sup, mfr_part: l.mfr, description: l.desc, match: "approved" }; }) });
+      var st = M.stores.filter(function(s){ return s[0] === r[5]; })[0] || [];
+      var td = 'style="border:1px solid #D3DDD6"';
+      var tbl = '<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;width:100%;margin:6px 0 14px"><tr style="background:#F1F5F2;text-align:left"><th ' + td + '>Qty</th><th ' + td + '>Store part #</th><th ' + td + '>Mfr part #</th><th ' + td + '>Description</th></tr>' +
+        L.map(function(l){ return '<tr><td ' + td + '><b>' + esc(l.qty) + '</b> ' + esc(l.unit) + '</td><td ' + td + '>' + esc(l.sup) + '</td><td ' + td + '>' + esc(l.mfr) + '</td><td ' + td + '>' + esc(l.desc) + '</td></tr>'; }).join("") + '</table>' + (note ? '<p><b>Note:</b> ' + esc(note) + '</p>' : '');
+      var rowsOut = L.map(function(l){ return ["__DATE__", "__PO__", r[3], r[5], l.sup, l.mfr, l.desc, l.qty, l.unit, l.said]; });
+      busy(btn, true, "Sending to the store…");
+      (DEMO ? Promise.resolve({ ok: true, po: "2026-0149" }) : post(H.parts, { action: "approve", row: o.row, id: r[0], by: by, wo: wo, account: st[2] || "", vals: JSON.stringify([[lj, "__PO__", wo, by, "__NOW__", note]]), lines_rows: JSON.stringify(rowsOut), email_html: tbl }))
+        .then(function(d){ busy(btn, false); if(d && d.already) return done("Already handled: " + d.status); if(!d || !d.ok) throw 0; done("Sent. PO " + d.po + " went to " + r[5] + ", and " + (r[4] || "the foreman") + " gets the PO number."); })
+        .catch(function(){ busy(btn, false); msg(root, "Didn’t go through. Check your signal and try again.", false); }); };
+    root.querySelector("#p-back").onclick = function(){ openSheet('<h3>Send it back</h3><div class="f" style="padding:0"><label for="s-why" style="margin-top:4px">What does ' + esc(r[4] || "the foreman") + ' need to fix?</label><input id="s-why" placeholder="Example: which box depth, 1-1/2 or 2-1/8?"></div><div style="margin-top:16px"><button class="btn p" id="s-go">Send back</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
+      sh.querySelector("#s-go").onclick = function(){ var why = sh.querySelector("#s-why").value.trim(), by = root.querySelector("#p-by").value.trim() || M.approver; if(!why) return msg(sh, "Say what needs fixing.", false); this.disabled = true;
+        (DEMO ? Promise.resolve({ ok: true }) : post(H.parts, { action: "sendback", row: o.row, id: r[0], by: by, reason: why, vals: JSON.stringify([[r[9] || "", "", "", by, "__NOW__", why]]) }))
+          .then(function(d){ if(!d || !d.ok) throw 0; closeSheet(); done("Sent back to " + (r[4] || "the foreman") + "."); }).catch(function(){ msg(sh, "Didn’t go through. Try again.", false); }); }; }); };
+  } };
 }
 function oldLink(p){ return p + "?k=" + encodeURIComponent(KEY) + (DEMO ? "&demo=1" : ""); }
 function delayView(row){
@@ -279,7 +309,7 @@ function delayView(row){
   var h = head(r[3] || "Delay") + '<div class="wrap" style="padding-top:6px"><div class="block"><span class="chip a">' + esc(r[3] || "Delay") + (r[4] ? " · " + esc(r[4]) : "") + '</span><div style="font-size:20px;font-weight:800;margin-top:8px;line-height:1.35">' + esc(r[6] || r[11]) + '</div><div style="margin-top:10px">' +
     kvs([["Job", r[1]], ["From", r[2]], ["Caused by", r[5]], ["Where", r[7]], ["Crew", r[8]], ["Hours lost", r[9]], ["Crew did instead", r[10]], ["Date", nice(r[0])], ["GC notice", r[12] || "Not sent yet"]]) + '</div>' +
     (r[11] ? '<div class="flag b">"' + esc(r[11]) + '"</div>' : '') + '</div></div>';
-  if(ROLE === "owner") h += '<div class="foot"><a class="btn s" href="' + esc(oldLink("delays.html")) + '">' + ic("mail") + 'Delay notice to the GC</a></div>';
+  if(ROLE === "owner") h += '<div class="foot"><button class="btn ' + (r[12] ? "s" : "p") + '" data-go="dnotice" data-a="' + o.row + '">' + ic("mail") + (r[12] ? "Send the notice again" : "Send a delay notice to the GC") + '</button></div>';
   return { html: h };
 }
 
@@ -361,19 +391,120 @@ function quoteList(){
     '<div class="note">Quotes up to ' + money(C.quoteLimit || 20000) + '. A quote starts with a site walk: photos, each with what you see and need.</div>';
 }
 function quoteSt(r){ var s = String(r[2] || ""); return /accept|won/i.test(s) ? ["Accepted", "g"] : /sent/i.test(s) ? ["Sent " + nice(r[10] || r[0]), "b"] : /lost|declin/i.test(s) ? ["Lost", "n"] : ["Price it", "a"]; }
+var VERIFY = "https://hook.us2.make.com/yjmcp07dr6h5ud9ncj6ta55y6q0x1ngv", SITE = "https://nexorasystems.one/";
+function creds(){ return (M.paper || []).map(function(o){ return o.r; }).filter(function(x){ if(!x[0] || /^TEST/i.test(x[0])) return false; var d = days(x[3]); return d === null || d >= 0; }); }
+function words(t){ return String(t || "").toLowerCase().replace(/[^a-z0-9/ ]+/g, " ").split(/\s+/).filter(function(w){ return w.length > 1 && !/^(the|and|for|with|ea|of|to|a|in)$/.test(w); }); }
+function bestMatch(desc, code, list, getDesc, getCode){ var w = words(desc), best = null, score = 0;
+  list.forEach(function(x){ var c = String(getCode(x) || "").toLowerCase(); if(code && c && c === String(code).toLowerCase()){ best = x; score = 99; return; }
+    var xw = words(getDesc(x)), n = w.filter(function(t){ return xw.indexOf(t) >= 0; }).length; if(n > score){ score = n; best = x; } });
+  return score >= 2 ? best : null; }
+function lastPaid(desc){ var p = M.prices || []; return bestMatch(desc, "", p, function(r){ return r[1] + " " + r[0]; }, function(r){ return r[0]; }); }
 function quoteView(row){
   var o = M.quotes.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Quote") + '<div class="loading">Not found.</div>' };
   var r = o.r, st = quoteSt(r), d = {}; try { d = JSON.parse(r[8] || "{}"); } catch(e){}
+  var draftQ = /draft/i.test(r[2] || "") || !r[2];
+  var head1 = head("Quote") + '<div class="hero"><span class="chip ' + st[1] + '">' + esc(st[0]) + '</span><h2 style="margin-top:8px">' + esc(r[3] || r[1]) + '</h2><p>' + esc([r[5], r[6] ? "site walk by " + r[6] : "", r[1]].filter(Boolean).join(" · ")) + '</p></div>';
   var notes = String(r[7] || "").split(/\s*\|\s*/).filter(Boolean);
-  var h = head("Quote") + '<div class="hero"><span class="chip ' + st[1] + '">' + esc(st[0]) + '</span><h2 style="margin-top:8px">' + esc(r[3] || r[1]) + '</h2><p>' + esc([r[5], r[6] ? "site walk by " + r[6] : "", r[1]].filter(Boolean).join(" · ")) + '</p></div>' +
-    lbl("From the site walk" + (num(r[11]) ? " · " + plural(num(r[11]), "photo") : "")) + '<div class="wrap"><div class="block" style="font-size:15px;line-height:1.55;font-weight:600">' + notes.map(function(n){ return '<p style="margin:0 0 8px">' + esc(n) + '</p>'; }).join("") + '</div></div>' +
-    ((d.scope || []).length ? lbl("Scope (draft)") + '<div class="wrap"><div class="block" style="padding:6px 16px">' + d.scope.map(function(s){ return '<div class="cond ok">' + ic("check") + '<span>' + esc(s) + '</span></div>'; }).join("") + '</div></div>' : '') +
-    ((d.questions || []).length ? lbl("To check before you price") + '<div class="wrap"><div class="block" style="padding:6px 16px">' + d.questions.map(function(s){ return '<div class="cond q">' + ic("shield") + '<span>' + esc(s) + '</span></div>'; }).join("") + '</div></div>' : '') +
-    (num(r[9]) ? '<div class="wrap" style="margin-top:12px"><div class="block" style="padding:6px 16px">' + kvs([["Total before GST", money2(r[9])], ["Sent", nice(r[10])], ["Customer email", r[4]]]) + '</div></div>' : '');
-  h += '<div class="foot"><a class="btn p" href="' + esc(oldLink("quotes.html")) + '">' + ic("money") + (num(r[9]) ? 'Open the quote' : 'Price it and send') + '</a></div>';
-  return { html: h };
+  var walk = lbl("From the site walk" + (num(r[11]) ? " · " + plural(num(r[11]), "photo") + " in your email" : "")) + '<div class="wrap"><div class="block" style="font-size:15px;line-height:1.55;font-weight:600">' + notes.map(function(n){ return '<p style="margin:0 0 8px">' + esc(n) + '</p>'; }).join("") + '</div></div>' +
+    ((d.questions || []).length ? lbl("Check before you price") + '<div class="wrap"><div class="block" style="padding:6px 16px">' + d.questions.map(function(x){ return '<div class="cond q">' + ic("shield") + '<span>' + esc(x) + '</span></div>'; }).join("") + '</div></div>' : '');
+  if(!draftQ) return { html: head1 + walk + '<div class="wrap" style="margin-top:12px"><div class="block" style="padding:6px 16px">' + kvs([["Total", money2(r[9])], ["Sent", nice(r[10])], ["Customer email", r[4]]]) + '</div></div>' };
+  if(!QI[o.row]) QI[o.row] = (d.items || []).map(function(it){ var lab = /labou?r/i.test(it.type), x = { type: lab ? "labour" : "material", desc: it.desc || "", qty: it.qty || "", unit: it.unit || (lab ? "hr" : "ea"), price: lab ? M.rate : "", src: lab ? null : { k: "hand" } };
+    if(!lab){ var p = lastPaid(x.desc); if(p){ x.price = num(p[3]); x.src = { k: "paid", d: p[4], s: p[2] }; } else x.price = ""; } return x; });
+  var items = QI[o.row], valid = addDays(today(), 14);
+  var h = head1 + walk + lbl("Scope the customer sees") + '<div class="f" style="padding-top:0"><textarea id="q-scope">' + esc((d.scope || []).join("\n")) + '</textarea></div>' +
+    lbl("Materials, labour, other trades", '<button data-go="qstore" data-a="' + o.row + '">Get store price</button>') + '<div class="wrap"><div class="plines" id="qi"></div>' +
+    '<div class="row2" style="margin-top:10px"><button class="addph" data-add="material">+ Material</button><button class="addph" data-add="labour">+ Labour</button></div><button class="addph" data-add="trade" style="width:100%;margin-top:10px">+ Another trade’s quote</button>' +
+    '<div class="block" style="margin-top:12px;padding:6px 16px" id="q-tot"></div></div>' +
+    '<div class="f"><label for="q-valid">Prices good until</label><input id="q-valid" type="date" value="' + valid + '"><div class="hint">Printed on the quote with a line that material is re-priced after that date (copper and tariffs move fast). Have your lawyer check the wording once.</div>' +
+    '<div class="checks" style="margin-top:12px"><label class="cond" style="margin:0;font-weight:700"><input type="checkbox" id="q-show" style="width:22px;height:22px;accent-color:var(--accent)"><span>Show line prices to the customer</span></label>' +
+    '<label class="cond" style="margin:0;font-weight:700"><input type="checkbox" id="q-pinc" style="width:22px;height:22px;accent-color:var(--accent)" checked><span>Permit and inspection included</span></label></div>' +
+    '<label for="q-permit">Permit # (optional)</label><input id="q-permit" placeholder="Example: EL-2026-01234">' +
+    '<div class="flag ' + (creds().length ? "g" : "a") + '">' + (creds().length ? 'Printed on the quote: ' + esc(creds().map(function(x){ return x[0]; }).join(" · ")) + ', and a QR code the customer can scan.' : 'No licence or insurance on file yet. Add them in More › Paperwork so they show on your quotes.') + '</div>' +
+    '<label for="q-to">Customer email</label><input id="q-to" type="email" value="' + esc(r[4]) + '"><label for="q-terms">Terms</label><textarea id="q-terms" style="min-height:70px">Any extra work found on site will be quoted before it is done.</textarea></div><div class="msg"></div>' +
+    '<div class="foot"><button class="btn p" id="q-send">' + ic("send") + 'Send the quote</button></div>';
+  return { html: h, wire: function(root){ quoteWire(root, o, items); } };
 }
-
+var QI = {};
+var SRC = { store: ["g", "Store quote"], paid: ["a", "Last paid"], hand: ["r", "Typed by hand"] };
+function qiHtml(x, i){ var lab = x.type === "labour", tr = x.type === "trade", s = x.src && SRC[x.src.k];
+  return '<div class="pl" data-i="' + i + '"><div class="pl1"><input class="desc" value="' + esc(x.desc) + '" placeholder="' + (lab ? "Labour task" : tr ? "Trade and company (example: plumbing, Prairie Plumbing)" : "Material") + '" aria-label="Description"><button class="del" aria-label="Remove">' + ic("x") + '</button></div>' +
+    (tr ? '<div class="pl1"><input class="price" inputmode="decimal" value="' + esc(x.price) + '" placeholder="Their price $" aria-label="Their price" style="flex:1"></div>' :
+      '<div class="pl1"><input class="qty" inputmode="decimal" value="' + esc(x.qty) + '" placeholder="Qty" aria-label="Quantity"><input class="unit" value="' + esc(x.unit) + '" aria-label="Unit"><input class="price" inputmode="decimal" value="' + esc(x.price) + '" placeholder="' + (lab ? "$/hr" : "$ each") + '" aria-label="Unit price" style="flex:1"></div>') +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>' + (lab ? '<span class="chip b">Labour</span>' : tr ? '<span class="chip p">Other trade, + your ' + M.markup + '% markup</span>' : s ? '<span class="src chip ' + s[0] + '"><i style="background:currentColor;width:7px;height:7px;border-radius:7px;display:inline-block;margin-right:5px"></i>' + s[1] + (x.src.d ? " · " + esc(nice(x.src.d)) : "") + (x.src.s ? " · " + esc(x.src.s) : "") + '</span>' : '') + '</span><b class="amt"></b></div></div>'; }
+function qAmt(x){ var a = x.type === "trade" ? num(x.price) : num(x.qty) * num(x.price); return x.type === "labour" ? a : a * (1 + M.markup / 100); }
+function quoteWire(root, o, items){
+  var box = root.querySelector("#qi"), r = o.r;
+  var tot = function(){ var m = 0, l = 0, t2 = 0; items.forEach(function(x, i){ var a = qAmt(x); if(x.type === "labour") l += a; else if(x.type === "trade") t2 += a; else m += a; var el = box.querySelector('[data-i="' + i + '"] .amt'); if(el) el.textContent = a ? money2(a) : ""; });
+    var g = (m + l + t2) * GST / 100; root.querySelector("#q-tot").innerHTML = kvs([["Material (with " + M.markup + "% markup)", money2(m)], ["Labour", money2(l)], ["Other trades", t2 ? money2(t2) : ""], ["GST " + GST + "%", money2(g)]]) + '<div class="kv"><span style="color:var(--ink);font-weight:800">Total</span><b style="font-size:19px">' + money2(m + l + t2 + g) + '</b></div>';
+    return { m: m, l: l, t2: t2, g: g, t: m + l + t2 + g }; };
+  var draw2 = function(){ box.innerHTML = items.map(qiHtml).join("");
+    box.querySelectorAll(".pl").forEach(function(L){ var i = +L.getAttribute("data-i"), x = items[i];
+      L.querySelectorAll("input").forEach(function(inp){ inp.oninput = function(){ x[inp.className] = inp.value; if(inp.className === "price" && x.type === "material"){ x.src = { k: "hand" }; var c = L.querySelector(".src"); if(c){ c.className = "src chip r"; c.textContent = "Typed by hand"; } } tot(); }; });
+      L.querySelector(".del").onclick = function(e){ e.preventDefault(); items.splice(i, 1); draw2(); }; });
+    tot(); };
+  root.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); var t = b.getAttribute("data-add"); items.push({ type: t, desc: "", qty: t === "trade" ? 1 : "", unit: t === "labour" ? "hr" : "ea", price: t === "labour" ? M.rate : "", src: t === "material" ? { k: "hand" } : null }); draw2(); var all = box.querySelectorAll(".desc"); all[all.length - 1].focus(); }; });
+  draw2();
+  QW = { o: o, items: items, redraw: draw2 };
+  root.querySelector("#q-send").onclick = function(){ var btn = this, to = root.querySelector("#q-to").value.trim(), T = tot();
+    if(!/@/.test(to)) return msg(root, "Add the customer’s email.", false);
+    if(!T.t) return msg(root, "Add prices so the quote has a total.", false);
+    var noP = items.filter(function(x){ return x.desc && !qAmt(x); }).length;
+    if(noP && !btn.getAttribute("data-ok")){ btn.setAttribute("data-ok", "1"); return msg(root, noP + " line(s) have no price. Tap Send again to send anyway.", false); }
+    var showP = root.querySelector("#q-show").checked, pinc = root.querySelector("#q-pinc").checked, permit = root.querySelector("#q-permit").value.trim(), valid = root.querySelector("#q-valid").value;
+    var scope = root.querySelector("#q-scope").value.trim().split(/\n+/).filter(Boolean), td = 'style="padding:9px 8px;border-bottom:1px solid #E3EAE5;font-size:14px"';
+    var terms = (valid ? "Prices are good until " + nice(valid) + ". Material prices (copper, wire and other products) change often; if the work is approved after that date, material is re-priced at the supplier’s current price. " : "") + root.querySelector("#q-terms").value.trim();
+    var u = SITE + "verify.html?c=" + encodeURIComponent(C.slug) + "&q=" + encodeURIComponent(r[1]), li = 'style="padding:3px 0;font-size:14px;color:#14231B"', cr = creds();
+    var proof = '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border:1px solid #D3DDD6;border-radius:14px;background:#F6F9F7"><tr><td style="padding:14px 16px;vertical-align:top"><div style="font-size:15px;font-weight:800;color:#16754A;margin-bottom:6px">Licensed, insured and safe</div>' +
+      cr.map(function(x){ return '<div ' + li + '>&#10003; ' + esc(x[0]) + (x[1] ? ' <span style="color:#56655C">#' + esc(x[1]) + '</span>' : '') + '</div>'; }).join("") +
+      (pinc ? '<div ' + li + '>&#10003; <b>Permit and inspection included</b>' + (permit ? ' <span style="color:#56655C">(permit #' + esc(permit) + ')</span>' : '') + '</div>' : '') +
+      '<div style="font-size:12px;color:#56655C;margin-top:8px;line-height:1.4">Scan the code or <a href="' + u + '" style="color:#16754A">tap here</a> to check our papers and your permit and inspection. No prices are shown.</div></td>' +
+      '<td width="124" style="padding:12px;vertical-align:middle;text-align:center"><a href="' + u + '"><img src="https://quickchart.io/qr?size=200&margin=1&text=' + encodeURIComponent(u) + '" width="100" height="100" alt="Scan to check this contractor" style="display:block;border:0;margin:0 auto"></a></td></tr></table>';
+    var html = '<div style="background:#EEF3EF;padding:24px 12px;font-family:Manrope,Segoe UI,Roboto,Helvetica,Arial,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #D3DDD6;border-radius:18px"><tr><td style="padding:26px">' +
+      '<div style="font-size:22px;font-weight:800;color:#14231B">' + esc(M.company) + '</div><div style="color:#56655C;font-size:14px;margin:2px 0 18px">Quote ' + esc(r[1]) + ' · ' + new Date().toLocaleDateString("en-CA", { year: "numeric", month: "long", day: "numeric" }) + '</div>' +
+      '<div style="font-size:15px;color:#14231B;line-height:1.5"><b>Prepared for:</b> ' + esc(r[3]) + (r[5] ? '<br><b>Site:</b> ' + esc(r[5]) : '') + '</div>' +
+      '<div style="font-size:16px;font-weight:800;margin:18px 0 6px;color:#14231B">Scope of work</div><ul style="margin:0;padding-left:20px;font-size:15px;line-height:1.55;color:#14231B">' + scope.map(function(x){ return '<li>' + esc(x.replace(/^[-•]\s*/, "")) + '</li>'; }).join("") + '</ul>' +
+      (showP ? '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border-collapse:collapse">' + items.filter(function(x){ return x.desc; }).map(function(x){ var a = qAmt(x); return '<tr><td ' + td + '>' + esc(x.desc) + (x.type !== "trade" && x.qty ? ' <span style="color:#56655C">(' + esc(x.qty) + ' ' + esc(x.unit) + ')</span>' : '') + '</td><td ' + td + ' align="right">' + (a ? money2(a) : '') + '</td></tr>'; }).join("") + '</table>' : '') +
+      '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;font-size:15px"><tr><td style="padding:4px 0;color:#56655C">Subtotal</td><td align="right">' + money2(T.m + T.l + T.t2) + '</td></tr><tr><td style="padding:4px 0;color:#56655C">GST ' + GST + '%</td><td align="right">' + money2(T.g) + '</td></tr><tr><td style="padding:8px 0;font-size:20px;font-weight:800;color:#14231B">Total</td><td align="right" style="font-size:20px;font-weight:800;color:#16754A">' + money2(T.t) + '</td></tr></table>' +
+      proof + '<p style="font-size:13px;color:#56655C;line-height:1.5;margin-top:16px">' + esc(terms) + '</p><p style="font-size:15px;color:#14231B">Reply to this email to accept or ask a question.</p></td></tr></table></div>';
+    busy(btn, true, "Sending…");
+    (DEMO ? Promise.resolve({ ok: true }) : post(H.quote, { action: "send", row: o.row, to: to, subject: "Your quote from " + M.company + " (" + r[1] + ")", html: html, total: T.t.toFixed(2) })).then(function(d){ busy(btn, false); if(!d || !d.ok) throw 0;
+      if(!DEMO){ var info = { q: r[1], kind: String(r[7] || "").split(/\.\s*Needs:/)[0].trim(), sent: today(), pinc: pinc ? "Y" : "N", permit: permit, insp: "" }; try { fetch(VERIFY, { method: "POST", body: new URLSearchParams({ c: C.slug, action: "save", k: KEY, q: r[1], row: o.row, pinc: info.pinc, permit: permit, insp: "", info: JSON.stringify(info) }) }); } catch(e){} }
+      delete QI[o.row]; done("Sent to " + to + ". You were copied."); }).catch(function(){ busy(btn, false); msg(root, "Didn’t go through. Check your signal and try again.", false); });
+  };
+}
+var QW = null;
+function storeSheet(row){
+  var it = QW && QW.items.filter(function(x){ return x.type === "material" && x.desc; }) || [], o = QW.o;
+  var list = it.map(function(x){ return (x.qty || "") + " " + (x.unit || "") + "  " + x.desc; }).join("\n");
+  var stores = M.stores.filter(function(r){ return /@/.test(r[1] || ""); });
+  var body = "Hi,\n\nCould you price these for a quote (account " + "[ACCOUNT]" + ")?\n\n" + list + "\n\nThanks,\n" + M.approver + "\n" + M.company;
+  openSheet('<h3>Get store price</h3><p class="hint" style="margin:0 4px 10px">1. Send your list to your counter rep. It opens in <b>your own email</b>.</p><div class="card">' +
+    (stores.length ? stores.map(function(r){ var b = body.replace("[ACCOUNT]", r[2] || "your account"); return '<a class="item" href="mailto:' + esc(r[1]) + '?subject=' + encodeURIComponent("Price request: " + (o.r[3] || "quote") + " (" + o.r[1] + ")") + '&body=' + encodeURIComponent(b) + '"><span class="av g">' + ic("mail") + '</span><span class="it"><b>' + esc(r[0]) + '</b><span>' + esc(r[1]) + '</span></span>' + ic("chev", "chev") + '</a>'; }).join("") : '<div class="empty">No store emails yet. Add them in your Stores tab.</div>') + '</div>' +
+    '<p class="hint" style="margin:16px 4px 10px">2. When the store replies, bring their prices in. Paste the email text, or attach their PDF or a photo.</p>' +
+    '<div class="f" style="padding:0"><textarea id="sq-text" placeholder="Paste the store’s reply here" style="min-height:90px"></textarea></div>' +
+    '<div class="row2" style="margin-top:10px"><button class="btn s" id="sq-file">' + ic("file") + 'Attach PDF or photo</button><button class="btn p" id="sq-go">Read prices</button></div><input type="file" id="sq-f" accept="application/pdf,image/*" hidden><div class="msg" style="margin:12px 0 0"></div>', function(sh){
+      var read = function(text){ if(String(text).trim().length < 20) return msg(sh, "Paste the store’s reply first.", false); msg(sh, "Reading the prices… about 15 seconds.", true);
+        (DEMO ? Promise.resolve({ ok: true, read: { store: "EECOL Sherwood Park", date: today(), lines: [{ code: "", desc: "LED pot light 4 inch", price: 57 }, { code: "", desc: "12 circuit sub-panel", price: 268 }] } }) : post(H.read, { kind: "storequote", text: String(text).slice(0, 20000) }))
+          .then(function(d){ if(!d || !d.ok || !d.read) throw 0; var n = 0;
+            QW.items.forEach(function(x){ if(x.type !== "material") return; var m = bestMatch(x.desc, "", d.read.lines || [], function(l){ return l.desc + " " + l.code; }, function(l){ return l.code; }); if(m && num(m.price)){ x.price = num(m.price); x.src = { k: "store", d: d.read.date || today(), s: d.read.store || "" }; n++; } });
+            closeSheet(); QW.redraw(); if(d.read.valid_until){ var v = document.getElementById("q-valid"); if(v) v.value = d.read.valid_until; }
+            toast(n ? plural(n, "price") + " filled in from the store." : "No lines matched. Type the prices you see."); }).catch(function(){ msg(sh, "Couldn’t read that. Try pasting the whole email.", false); }); };
+      sh.querySelector("#sq-go").onclick = function(){ read(sh.querySelector("#sq-text").value); };
+      sh.querySelector("#sq-file").onclick = function(){ sh.querySelector("#sq-f").click(); };
+      sh.querySelector("#sq-f").onchange = function(){ var f = this.files[0]; if(!f) return; msg(sh, "Reading the file…", true); docText(f).then(read).catch(function(){ msg(sh, "Couldn’t read that file. Paste the text instead.", false); }); };
+    });
+}
+/* text from a PDF (pdf.js) or a photo (Tesseract), loaded only when needed */
+function loadScript(src){ return new Promise(function(ok, no){ if(document.querySelector('script[src="' + src + '"]')) return ok(); var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function docText(file){
+  if(/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)){
+    return loadScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js").then(function(){ var P = window.pdfjsLib; P.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      return file.arrayBuffer().then(function(b){ return P.getDocument({ data: b }).promise; }).then(function(pdf){ var n = Math.min(pdf.numPages, 8), ps = [];
+        for(var i = 1; i <= n; i++) ps.push(pdf.getPage(i).then(function(p){ return p.getTextContent(); }).then(function(c){ return c.items.map(function(x){ return x.str; }).join(" "); }));
+        return Promise.all(ps).then(function(a){ return a.join("\n"); }); }); });
+  }
+  return loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js").then(function(){ return window.Tesseract.recognize(file, "eng").then(function(r){ return r.data.text; }); });
+}
 /* ---------- Calendar ---------- */
 var calY, calM, calD;
 function calEvents(){
@@ -575,7 +706,8 @@ function walkForm(){
 }
 function nextInv(){ var y = new Date().getFullYear(), n = 0; M.inv.forEach(function(o){ var m = String(o.r[0]).match(/^INV-(\d{4})-(\d+)$/); if(m && +m[1] === y) n = Math.max(n, +m[2]); }); return "INV-" + y + "-" + ("00" + (n + 1)).slice(-3); }
 function invoiceForm(fj){
-  var h = head("Track an invoice") + '<div class="f"><div class="hint" style="margin-top:8px">After you send an invoice from QuickBooks, Excel or paper, add it here. The app starts the payment clock and reminds you.</div>' + jobPickHtml(fj) +
+  var h = head("Track an invoice") + '<div class="f"><div class="hint" style="margin-top:8px">After you send an invoice from QuickBooks, Excel or paper, add it here. The app starts the payment clock and reminds you.</div>' +
+    '<button class="addph" id="i-scan" style="width:100%;margin-top:12px">' + ic("cam") + 'Take a photo or attach the PDF</button><input type="file" id="i-f" accept="image/*,application/pdf" hidden><div class="hint">The app reads the invoice #, date, amount and PO for you. Check them before you save.</div><div class="flag g" id="i-read" style="display:none">Read from your invoice. Check the numbers before you save.</div>' + jobPickHtml(fj) +
     '<div class="row2"><div><label for="i-cu">Customer or GC</label><input id="i-cu"></div><div><label for="i-ce">Their accounts email</label><input id="i-ce" type="email"></div></div>' +
     '<label for="i-in">Invoice #</label><input id="i-in" value="' + esc(nextInv()) + '"><label for="i-ds">Date sent</label><input id="i-ds" type="date" value="' + today() + '">' +
     '<div class="row2"><div><label for="i-am">Amount before GST</label><input id="i-am" inputmode="decimal" placeholder="0.00"></div><div><label for="i-hb">Holdback %</label><input id="i-hb" inputmode="decimal" value="' + esc(gp(1, 10)) + '"></div></div>' +
@@ -591,6 +723,15 @@ function invoiceForm(fj){
     var fillJob = function(name){ var j = jobByName(name); if(j){ if(!$("i-cu").value) $("i-cu").value = j.r[2] || ""; if(!$("i-ce").value) $("i-ce").value = j.r[3] || ""; } };
     var jp = root.querySelector("#f-job"); if(jp) jp.onpick = function(b){ $("i-cu").value = ""; $("i-ce").value = ""; fillJob(b.getAttribute("data-v")); };
     fillJob(jobOf(root, fj)); $("i-ds").onchange = due; root.oninput = calc; due(); calc();
+    $("i-scan").onclick = function(e){ e.preventDefault(); $("i-f").click(); };
+    $("i-f").onchange = function(){ var f = this.files[0], btn = $("i-scan"); if(!f) return; btn.textContent = /pdf/i.test(f.type) ? "Reading the PDF…" : "Reading the photo… (about 20 seconds)";
+      (DEMO ? Promise.resolve({ ok: true, read: { invoice: "INV-2026-048", po: "PO-55102", date: today(), amount: "6450.00", holdback_pct: "10", customer: "" } }) : docText(f).then(function(t){ return post(H.read, { kind: "invoice", text: String(t).slice(0, 20000) }); }))
+        .then(function(d){ if(!d || !d.ok || !d.read) throw 0; var x = d.read;
+          if(x.invoice) $("i-in").value = x.invoice; if(/^\d{4}-\d{2}-\d{2}$/.test(x.date || "")){ $("i-ds").value = x.date; due(); }
+          if(x.customer) $("i-cu").value = x.customer; if(/@/.test(x.email || "")) $("i-ce").value = x.email;
+          if(num(x.amount)) $("i-am").value = num(x.amount).toFixed(2); if(x.holdback_pct !== "" && x.holdback_pct != null) $("i-hb").value = num(x.holdback_pct);
+          if(x.po) $("i-no").value = "PO " + x.po; calc(); $("i-read").style.display = "block"; btn.innerHTML = ic("cam") + "Read another invoice"; })
+        .catch(function(){ btn.innerHTML = ic("cam") + "Take a photo or attach the PDF"; msg(root, "Couldn\u2019t read that invoice. Type the numbers instead.", false); }); };
     $("f-go").onclick = function(){ var btn = this, c = calc(), jn = jobOf(root, fj), j = jobByName(jn);
       if(!c.a) return msg(root, "Add the amount.", false); if(!$("i-cu").value.trim()) return msg(root, "Add the customer.", false);
       var miss = [0,1,2,3,4].filter(function(i){ return !$("c" + i).checked; }).length;
@@ -629,7 +770,14 @@ var ACT = {
   tab: function(t){ goTab(t); }, more: moreSheet, page: function(n){ push(page, n); },
   job: function(r){ push(jobHub, r); }, extra: function(r){ push(extraView, r); }, order: function(r){ push(orderView, r); }, delay: function(r){ push(delayView, r); },
   bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
-  custs: function(){ push(custsView); }, closed: function(){ push(closedView); },
+  dnotice: function(row){ var o = M.delays.filter(function(x){ return x.row === +row; })[0], r = o.r, j = jobByName(r[1]);
+    var txt = "Hello,\n\nThis is a delay notice from " + M.company + " for " + r[1] + ".\n\nDate: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\nWhat happened: " + r[6] + "\nImpact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" + (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") + "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + M.company;
+    openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">This sends from Nexora\u2019s email with you copied, only when you tap Send.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("send") + 'Send to the GC</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
+      sh.querySelector("#n-go").onclick = function(){ var to = sh.querySelector("#n-to").value.trim(); if(!/@/.test(to)) return msg(sh, "Add the GC\u2019s email first.", false); store("nx_gc_" + r[1], to); this.disabled = true;
+        var html = '<div style="font-family:Segoe UI,Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#14231B">' + esc(sh.querySelector("#n-msg").value).replace(/\n/g, "<br>") + '</div>';
+        (DEMO ? Promise.resolve({ ok: true }) : post(H.delay, { action: "notice", row: o.row, to: to, subject: sh.querySelector("#n-sub").value.trim(), html: html })).then(function(d){ if(!d || !d.ok) throw 0; closeSheet(); done("Sent to " + to + ". You were copied."); })
+          .catch(function(){ sh.querySelector("#n-go").disabled = false; msg(sh, "Didn\u2019t go through. Try again.", false); }); }; }); },
+  custs: function(){ push(custsView); }, qstore: function(r){ storeSheet(r); }, closed: function(){ push(closedView); },
   jseg: function(s){ jobSeg = s; draw(); }, mseg: function(s){ monSeg = s; draw(); }, bseg: function(s){ bidSeg = s; draw(); },
   cday: function(d){ calD = +d; draw(); }, cmon: function(n){ calM += +n; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } var now = new Date(); calD = (calY === now.getFullYear() && calM === now.getMonth()) ? now.getDate() : 1; draw(); },
   form: function(a){ extraKind = "Extra work"; push(form, a); },
