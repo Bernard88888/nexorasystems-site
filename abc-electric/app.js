@@ -212,7 +212,10 @@ TABS.today = function(){
   h += '<div class="wrap" style="margin-top:18px"><button class="banner" data-go="tab" data-a="work"><span class="av">' + ic("search") + '</span><span style="flex:1"><b>' + plural(openBids.length, "job") + ' to bid on</b><span>' + esc(areaNames() || "Set your areas in Find work") + '</span></span>' + ic("chev") + '</button></div>';
   return { html: h };
 };
-function areaNames(){ var a = (M.search[0] || [])[1] || ""; return a.replace(/\s*\([^)]*\)/g, "").split(/\s*;\s*|\s*\n\s*/).filter(Boolean).slice(0, 3).join(", "); }
+function areaNames(){ var a = (M.search[0] || [])[1] || "";
+  var n = a.replace(/\s*\([^)]*\)/g, "").split(/\s*;\s*|\s*\n\s*/).filter(Boolean).map(function(x){ return x.replace(/ area$/i, "").replace(/ \/ Wood Buffalo$/i, ""); });
+  if(n.some(function(x){ return /^all of alberta$/i.test(x); })) return "All of Alberta";
+  return n.length > 4 ? n.slice(0, 3).join(", ") + " + " + (n.length - 3) + " more" : n.join(", "); }
 
 /* ---------- Jobs ---------- */
 var jobSeg = "Active";

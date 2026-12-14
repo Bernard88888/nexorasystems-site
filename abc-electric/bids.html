@@ -473,6 +473,8 @@ html,body{margin:0;background:#EEF3EF}
     ["Medicine Hat / Brooks area", "Medicine Hat, Redcliff, Brooks, County of Forty Mile"],
     ["All of Alberta", "anywhere in Alberta"]
   ];
+  /* Major cities: Edmonton, Calgary, Red Deer, Whitecourt, Fort McMurray, Grande Prairie, Lethbridge, Medicine Hat */
+  var MAJOR = [0, 1, 2, 3, 10, 11, 15, 16];
   var box = document.createElement("div"); box.id = "ss"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
   document.body.appendChild(box);
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -486,7 +488,7 @@ html,body{margin:0;background:#EEF3EF}
     box.innerHTML = '<div class="in"><div class="bar"><h2>Search settings</h2><button type="button" class="sb" id="ss-close">Close</button></div><div id="ss-body"><div class="box msg">Loading…</div></div></div>';
     box.classList.add("on"); document.body.style.overflow = "hidden";
     $("ss-close").onclick = close;
-    var go = B().demo ? Promise.resolve({ ok: true, profile: [[AREAS[0][0] + " (" + AREAS[0][1] + "); " + AREAS[2][0] + " (" + AREAS[2][1] + ")"], ["Commercial and institutional electrical"], ["Single-family homes"], ["$250,000 to $10,000,000"], ["Open shop. COR."]] }) : post({ action: "profile" });
+    var go = B().demo ? Promise.resolve({ ok: true, profile: [[MAJOR.map(function(i){ return AREAS[i][0] + " (" + AREAS[i][1] + ")"; }).join("; ")], ["Commercial and institutional electrical"], ["Single-family homes"], ["$250,000 to $10,000,000"], ["Open shop. COR."]] }) : post({ action: "profile" });
     go.then(function(d){ if(!d || !d.ok){ $("ss-body").innerHTML = '<div class="box msg warn">Could not load your settings. Try again.</div>'; return; } form(d.profile || []); })
       .catch(function(){ $("ss-body").innerHTML = '<div class="box msg warn">Could not load your settings. Check your connection.</div>'; });
   }
@@ -497,7 +499,7 @@ html,body{margin:0;background:#EEF3EF}
     AREAS.forEach(function(a){ other = other.split(a[0] + " (" + a[1] + ")").join(""); });
     other = other.replace(/^[;\s]+|[;\s]+$/g, "").replace(/(;\s*){2,}/g, "; ");
     var known = AREAS.some(function(a){ return area.indexOf(a[0] + " (") >= 0; });
-    var h = '<div class="box"><h3>Where do you want work?</h3><div class="msg" style="margin-bottom:10px">Tick every area you will travel to. The morning search only shows jobs in these areas.</div><div class="areas">' +
+    var h = '<div class="box"><h3>Where do you want work?</h3><div class="msg" style="margin-bottom:10px">Tick every area you will travel to. The morning search only shows jobs in these areas.</div><div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" class="sb" id="ss-major">Tick all major cities</button><button type="button" class="sb" id="ss-none">Clear</button></div><div class="areas">' +
       AREAS.map(function(a, i){ var on = area.indexOf(a[0] + " (") >= 0;
         return '<label class="area' + (on ? ' on' : '') + '"><input type="checkbox" data-i="' + i + '"' + (on ? ' checked' : '') + '><span>' + esc(a[0]) + '<small>' + esc(a[1]) + '</small></span></label>'; }).join("") + '</div>' +
       '<label class="l" for="ss-other">Other places (optional)</label><input class="t" id="ss-other" value="' + esc(known ? other : area) + '" placeholder="e.g. Saskatoon, northeast BC"></div>' +
@@ -509,6 +511,9 @@ html,body{margin:0;background:#EEF3EF}
       '<button type="button" class="go" id="ss-save">Save my search settings</button><div class="box msg" id="ss-out" style="display:none;margin-top:12px"></div>';
     $("ss-body").innerHTML = h;
     Array.prototype.forEach.call(box.querySelectorAll(".area input"), function(c){ c.onchange = function(){ c.parentNode.classList.toggle("on", c.checked); }; });
+    function tick(list){ Array.prototype.forEach.call(box.querySelectorAll(".area input"), function(c){ var i = +c.getAttribute("data-i"); c.checked = list.indexOf(i) >= 0 || (list === MAJOR && c.checked && i !== AREAS.length - 1); c.parentNode.classList.toggle("on", c.checked); }); }
+    $("ss-major").onclick = function(){ tick(MAJOR); };
+    $("ss-none").onclick = function(){ tick([]); };
     $("ss-save").onclick = save;
   }
   function save(){
