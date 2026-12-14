@@ -562,12 +562,51 @@ function moreSheet(){ openSheet('<h3>More</h3><div class="card">' +
 function paperPage(){
   var st = function(date){ var d = days(date); return d === null ? ["No date", "n"] : d < 0 ? ["Expired", "r"] : d <= 30 ? [plural(d, "day") + " left", "a"] : ["Good to " + nice(date), "g"]; };
   var subs = M.subs.map(function(o){ var w = st(o.r[7]), i = st(o.r[8]), worst = [w, i].sort(function(a, b){ return "rang".indexOf(a[1]) - "rang".indexOf(b[1]); })[0];
-    return '<div class="item"><span class="av ' + worst[1] + '">' + esc(initials(o.r[0])) + '</span><span class="it"><b>' + esc(o.r[0]) + '</b><span>WCB: ' + esc(w[0]) + ' · Insurance: ' + esc(i[0]) + '</span></span></div>'; });
-  var tix = M.tickets.map(function(o){ var s = st(o.r[3]); return '<div class="item"><span class="av ' + s[1] + '">' + esc(initials(o.r[0])) + '</span><span class="it"><b>' + esc(o.r[0]) + '</b><span>' + esc(o.r[2]) + '</span></span><span class="ir"><span class="chip ' + s[1] + '">' + esc(s[0]) + '</span></span></div>'; });
-  var own = M.paper.map(function(o){ var s = st(o.r[3]); return '<div class="item"><span class="av ' + s[1] + '">' + ic("shield") + '</span><span class="it"><b>' + esc(o.r[0]) + '</b><span>' + esc([o.r[1], o.r[2]].filter(Boolean).join(" · ")) + '</span></span><span class="ir"><span class="chip ' + s[1] + '">' + esc(s[0]) + '</span></span></div>'; });
+    return '<button class="item" data-go="psub" data-a="' + o.row + '"><span class="av ' + worst[1] + '">' + esc(initials(o.r[0])) + '</span><span class="it"><b>' + esc(o.r[0]) + '</b><span>WCB: ' + esc(w[0]) + ' · Insurance: ' + esc(i[0]) + '</span></span>' + ic("chev", "chev") + '</button>'; });
+  var tix = M.tickets.map(function(o){ var s = st(o.r[3]); return '<button class="item" data-go="ptix" data-a="' + o.row + '"><span class="av ' + s[1] + '">' + esc(initials(o.r[0])) + '</span><span class="it"><b>' + esc(o.r[0]) + '</b><span>' + esc(o.r[2]) + '</span></span><span class="ir"><span class="chip ' + s[1] + '">' + esc(s[0]) + '</span></span>' + ic("chev", "chev") + '</button>'; });
+  var own = M.paper.map(function(o){ var s = st(o.r[3]); return '<button class="item" data-go="pown" data-a="' + o.row + '"><span class="av ' + s[1] + '">' + ic("shield") + '</span><span class="it"><b>' + esc(o.r[0]) + '</b><span>' + esc([o.r[1], o.r[2]].filter(Boolean).join(" · ")) + '</span></span><span class="ir"><span class="chip ' + s[1] + '">' + esc(s[0]) + '</span></span>' + ic("chev", "chev") + '</button>'; });
   var blk = function(t, a, e){ return lbl(t) + (a.length ? '<div class="wrap"><div class="card">' + a.join("") + '</div></div>' : '<div class="wrap"><div class="empty">' + e + '</div></div>'); };
   return { html: head("Paperwork") + '<div class="big" style="padding-top:0"><h1>Paperwork</h1><p>A reminder 30 days before anything expires</p></div>' + blk("Subs", subs, "No subs yet.") + blk("Crew safety tickets", tix, "No tickets yet.") + blk("Your company", own, "None yet.") +
-    '<div class="note">Subs upload their papers on their own page. Add or change papers in your Nexora sheet (tabs Subs, Crew Tickets, Paperwork).</div>' };
+    '<div class="note">Tap a line to see it or change its dates. Subs can also upload their own papers from their link. To add a new sub, ticket or paper, add a row in your Nexora sheet (tabs Subs, Crew Tickets, Paperwork).</div>' };
+}
+
+/* ---------- Paperwork detail pages ---------- */
+function papState(date){ var d = days(date); return d === null ? ["No date", "n"] : d < 0 ? ["Expired " + nice(date), "r"] : d <= 30 ? [plural(d, "day") + " left (" + nice(date) + ")", "a"] : ["Good to " + nice(date), "g"]; }
+function isoOf(s){ var d = pd(s); return d ? d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) : ""; }
+function papBlock(title, rows, flags){ return '<div class="wrap" style="padding-top:6px"><div class="block"><div style="font-size:21px;font-weight:800;line-height:1.3">' + esc(title) + '</div>' + flags + '<div style="margin-top:10px">' + kvs(rows) + '</div></div></div>'; }
+function papFlag(label, date){ var s = papState(date); return '<div class="flag ' + (s[1] === "g" ? "g" : s[1] === "n" ? "b" : s[1]) + '" style="margin-top:10px">' + esc(label) + ': ' + esc(s[0]) + '</div>'; }
+function papDates(title, fields, save){
+  openSheet('<h3>' + esc(title) + '</h3><div class="f" style="padding:0">' + fields.map(function(f, i){ return '<label for="pd' + i + '">' + esc(f[0]) + '</label><input id="pd' + i + '" ' + (f[2] === "text" ? '' : 'type="date" ') + 'value="' + esc(f[1]) + '">'; }).join("") +
+    '</div><div style="margin-top:16px"><button class="btn p" data-keep id="pd-save">Save</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
+    sh.querySelector("#pd-save").onclick = function(){ var b = this, vals = fields.map(function(f, i){ return sh.querySelector("#pd" + i).value.trim(); });
+      busy(b, true, "Saving...");
+      save(vals).then(function(d){ if(!d || d.ok === false) throw 0; closeSheet(); done("Saved." + (DEMO ? " (Demo: nothing was saved.)" : "")); })
+        .catch(function(){ busy(b, false); var m = sh.querySelector(".msg"); if(m) m.textContent = "Could not save. Check your signal and try again."; }); }; });
+}
+function subPaperView(row){
+  var o = M.subs.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Sub") + '<div class="loading">Not found.</div>' };
+  var r = o.r, link = r[5] ? location.origin + location.pathname.replace(/[^\/]*$/, "") + "sub.html?s=" + o.row + "&sk=" + r[5] : "";
+  var h = head("Sub") + papBlock(r[0], [["Trade", r[1]], ["Contact", r[2]], ["Email", r[3]], ["Phone", r[4] ? niceTel(r[4]) : ""], ["WCB #", r[6]], ["Pay", r[9]], ["Status", r[11]], ["Notes", r[10]]], papFlag("WCB", r[7]) + papFlag("Insurance", r[8]));
+  if(link) h += lbl("Their upload link") + '<div class="wrap"><div class="block" style="font-size:13.5px;word-break:break-all;font-weight:600">' + esc(link) + '</div></div>';
+  h += '<div class="foot"><button class="btn p" id="ps-dates">' + ic("clock") + 'Update WCB / insurance dates</button><div class="row2">' + (r[4] ? '<a class="btn s" href="tel:' + esc(telOf(r[4])) + '">Call</a>' : '') + (link ? '<button class="btn s" id="ps-copy">Copy their link</button>' : '') + '</div></div>';
+  return { html: h, wire: function(root){
+    root.querySelector("#ps-dates").onclick = function(){ papDates("WCB and insurance", [["WCB good until", isoOf(r[7])], ["Insurance good until", isoOf(r[8])]], function(v){ if(!DEMO && !v[0] && !v[1]) return Promise.reject(); r[7] = v[0]; r[8] = v[1]; return invSave("Subs!H" + o.row + ":I" + o.row, [[v[0], v[1]]]); }); };
+    var c = root.querySelector("#ps-copy"); if(c) c.onclick = function(){ try { navigator.clipboard.writeText(link); toast("Link copied. Send it to " + (r[2] || r[0]) + "."); } catch(e){ toast("Press and hold the link to copy it."); } }; } };
+}
+function ticketView(row){
+  var o = M.tickets.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Ticket") + '<div class="loading">Not found.</div>' };
+  var r = o.r;
+  return { html: head("Safety ticket") + papBlock(r[0], [["Ticket", r[2]], ["Email", r[1]], ["Last reminder", r[5] ? nice(r[5]) : ""]], papFlag(r[2] || "Ticket", r[3])) +
+    '<div class="foot"><button class="btn p" id="pt-date">' + ic("clock") + 'Update the expiry date</button></div>',
+    wire: function(root){ root.querySelector("#pt-date").onclick = function(){ papDates((r[2] || "Ticket") + " for " + r[0], [["Good until", isoOf(r[3])]], function(v){ r[3] = v[0]; return invSave("'Crew Tickets'!D" + o.row, [[v[0]]]); }); }; } };
+}
+function ownPaperView(row){
+  var o = M.paper.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Paper") + '<div class="loading">Not found.</div>' };
+  var r = o.r, file = /^https?:/.test(r[4]) ? r[4] : "";
+  return { html: head("Your paperwork") + papBlock(r[0], [["Number", r[1]], ["From", r[2]], ["Notes", r[6]]], papFlag("Valid", r[3])) +
+    (file ? '<div class="wrap"><a class="item" href="' + esc(file) + '" target="_blank" rel="noopener" style="border-radius:16px;margin-top:10px"><span class="av g">' + ic("doc") + '</span><span class="it"><b>Open the document</b><span>The copy saved in your Drive</span></span>' + ic("chev", "chev") + '</a></div>' : '') +
+    '<div class="foot"><button class="btn p" id="po-edit">' + ic("clock") + 'Renewed? Update it</button></div>',
+    wire: function(root){ root.querySelector("#po-edit").onclick = function(){ papDates(r[0], [["Number", r[1], "text"], ["Good until", isoOf(r[3])]], function(v){ r[1] = v[0]; r[3] = v[1]; return invSave("Paperwork!B" + o.row, [[v[0]]]).then(function(d){ if(!d || d.ok === false) return d; return invSave("Paperwork!D" + o.row, [[v[1]]]); }); }); }; } };
 }
 function hirePage(){
   return { html: head("Hire") + '<div class="f"><label>Who do you need?</label><div class="opts" data-one id="h-who"><button class="on">Journeyman electrician</button><button>Apprentice</button></div>' +
@@ -803,7 +842,7 @@ TABS.sent = function(){
 var ACT = {
   tab: function(t){ goTab(t); }, more: moreSheet, page: function(n){ push(page, n); },
   job: function(r){ push(jobHub, r); }, extra: function(r){ push(extraView, r); }, order: function(r){ push(orderView, r); }, delay: function(r){ push(delayView, r); },
-  call: function(r){ push(callView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
+  call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
   dnotice: function(row){ var o = M.delays.filter(function(x){ return x.row === +row; })[0], r = o.r, j = jobByName(r[1]);
     var txt = "Hello,\n\nThis is a delay notice from " + M.company + " for " + r[1] + ".\n\nDate: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\nWhat happened: " + r[6] + "\nImpact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" + (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") + "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + M.company;
     openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">This sends from Nexora\u2019s email with you copied, only when you tap Send.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("send") + 'Send to the GC</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
@@ -855,10 +894,19 @@ var ACT = {
    START
    ============================================================ */
 function reload(){ if(DEMO) return; load(true); }
+/* No signal: show the last data with a banner; sending still says "check your signal" and keeps what was typed */
+function offline(on, at){ var b = document.getElementById("offbar");
+  if(!on){ if(b) b.remove(); document.body.classList.remove("off"); return; }
+  if(!b){ b = document.createElement("div"); b.id = "offbar"; b.className = "offbar"; document.body.appendChild(b); }
+  var t = new Date(at || Date.now()); b.textContent = "No signal: showing what was loaded " + (t.toDateString() === new Date().toDateString() ? "at " : MON[t.getMonth()] + " " + t.getDate() + ", ") + t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ". Sending works when you’re back online.";
+  document.body.classList.add("off"); }
 function load(quiet){
   if(ROLE === "owner" && !KEY && !DEMO){ app.innerHTML = '<div class="loading">This link is missing its key. Open the app from your Nexora link once, then add it to your home screen.</div>'; return; }
   if(!quiet && !M) app.innerHTML = '<div class="loading">Loading…</div>';
   var go = DEMO ? Promise.resolve(window.NX_DEMO_DATA(ROLE)) : post(H.load, { action: ROLE === "owner" ? "load" : "field" });
+  var LK = "nx_last_" + C.slug + "_" + ROLE;
+  go = go.then(function(d){ if(d && d.ok && !DEMO){ try { localStorage.setItem(LK, JSON.stringify({ at: Date.now(), d: d })); } catch(e){} } offline(false); return d; })
+    .catch(function(err){ var c = null; try { c = JSON.parse(localStorage.getItem(LK) || "null"); } catch(e){} if(c && c.d){ offline(true, c.at); return c.d; } throw err; });
   go.then(function(d){
     if(!d || !d.ok){ app.innerHTML = '<div class="loading">This link is not valid any more. Ask Nexora for a new one.</div>'; return; }
     M = ROLE === "owner" ? buildOwner(d.ranges || []) : buildField(d.ranges || []);
@@ -866,12 +914,14 @@ function load(quiet){
     window.NX_BIDS = { rows: [], hook1: H.bids, hook2: H.jd, client: C.slug, key: KEY, demo: DEMO };
     if(ROLE === "owner"){ var rows = []; M.bids.forEach(function(o){ rows[o.row - 2] = o.r; }); window.NX_BIDS.rows = rows; }
     draw();
-  }).catch(function(){ if(!M) app.innerHTML = '<div class="loading">Could not load. Check your signal and pull down to refresh.</div>'; });
+  }).catch(function(){ if(!M) app.innerHTML = '<div class="loading">No signal, and nothing saved on this phone yet. Open the app once with signal; after that it also opens without it.</div>'; });
 }
 window.NXAPP = { start: function(role){
   ROLE = role; SOLO = role === "owner" && C.size === "solo"; S.tab = role === "owner" ? "today" : "fjobs";
   app = document.getElementById("app"); tabsEl = document.getElementById("tabs"); shade = document.getElementById("shade"); sheet = document.getElementById("sheet");
   shade.onclick = closeSheet;
+  if("serviceWorker" in navigator && !DEMO){ try { navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(function(){ return navigator.serviceWorker.ready; }).then(function(){ setTimeout(function(){ var u = [location.href].concat([].map.call(document.querySelectorAll("script[src],link[rel=stylesheet],link[rel=manifest]"), function(e){ return e.src || e.href; })); u.forEach(function(x){ fetch(x, { credentials: "same-origin" }).catch(function(){}); }); }, 1500); }).catch(function(){}); } catch(e){} }
+  window.addEventListener("online", function(){ if(document.body.classList.contains("off")) load(true); });
   window.addEventListener("popstate", function(){ if(S.stack.length){ S.stack.pop(); draw(); } });
   try { localStorage.setItem("nx_hub", (location.pathname.split("/").pop() || location.pathname) + (KEY && role === "owner" ? "?k=" + encodeURIComponent(KEY) : "")); } catch(e){}
   load();
