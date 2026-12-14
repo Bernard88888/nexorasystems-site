@@ -243,12 +243,12 @@ function jobHub(row){
     h += lbl("Money on this job") + '<div class="wrap"><div class="money"><div><b>' + (num(r[9]) ? money(num(r[9])) : "—") + '</b><span>Bid material</span></div><div><b>' + money(exApproved) + '</b><span>Extras approved</span></div><div><b>' + money(invd) + '</b><span>Invoiced</span></div><div><b>' + money(paid) + '</b><span>Paid</span></div></div></div>';
   }
   var tl = [];
-  ex.forEach(function(o){ tl.push([o.r[0], "extra", "b", (isPending(o.r[13]) ? "Extra waiting: " : /approved|billed/i.test(o.r[13]) ? "Extra approved: " : "Extra: ") + (o.r[4] || ""), [o.r[3], ROLE === "owner" && extraAmt(o.r) ? money(extraAmt(o.r)) : ""].filter(Boolean).join(" · ")]); });
-  dl.forEach(function(o){ tl.push([o.r[0], "clock", "a", (o.r[3] || "Delay") + ": " + (o.r[4] || ""), [o.r[2], o.r[9] ? o.r[9] + " hrs lost" : ""].filter(Boolean).join(" · ")]); });
-  od.forEach(function(o){ tl.push([String(o.r[1]).slice(0, 10), "cart", "g", "Parts " + (isPending(o.r[2]) ? "waiting for OK" : "ordered") + (o.r[10] ? " · PO " + o.r[10] : ""), [o.r[5], o.r[4]].filter(Boolean).join(" · ")]); });
-  if(ROLE === "owner") iv.forEach(function(o){ tl.push([o.r[1], "doc", "n", "Invoice " + o.r[0] + " sent", money(o.r[7])]); });
+  ex.forEach(function(o){ tl.push([o.r[0], "extra", "b", (isPending(o.r[13]) ? "Extra waiting: " : /approved|billed/i.test(o.r[13]) ? "Extra approved: " : "Extra: ") + (o.r[4] || ""), [o.r[3], ROLE === "owner" && extraAmt(o.r) ? money(extraAmt(o.r)) : ""].filter(Boolean).join(" · "), "extra", o.row]); });
+  dl.forEach(function(o){ tl.push([o.r[0], "clock", "a", (o.r[3] || "Delay") + ": " + (o.r[4] || ""), [o.r[2], o.r[9] ? o.r[9] + " hrs lost" : ""].filter(Boolean).join(" · "), "delay", o.row]); });
+  od.forEach(function(o){ tl.push([String(o.r[1]).slice(0, 10), "cart", "g", "Parts " + (isPending(o.r[2]) ? "waiting for OK" : "ordered") + (o.r[10] ? " · PO " + o.r[10] : ""), [o.r[5], o.r[4]].filter(Boolean).join(" · "), "order", o.row]); });
+  if(ROLE === "owner") iv.forEach(function(o){ tl.push([o.r[1], "doc", "n", "Invoice " + o.r[0] + " sent", money(o.r[7]), "inv", o.row]); });
   tl.sort(function(a, b){ return String(b[0]).localeCompare(String(a[0])); });
-  h += lbl("What happened") + (tl.length ? '<div class="wrap"><div class="tl">' + tl.slice(0, 20).map(function(t){ return '<div class="tli"><span class="dot av ' + t[2] + '">' + ic(t[1]) + '</span><div><b>' + esc(t[3]) + '</b><span>' + esc(t[4]) + '</span></div><small>' + esc(nice(t[0])) + '</small></div>'; }).join("") + '</div></div>' : '<div class="wrap"><div class="empty">Nothing yet on this job.</div></div>');
+  h += lbl("What happened") + (tl.length ? '<div class="wrap"><div class="tl">' + tl.slice(0, 20).map(function(t){ return '<button class="tli" data-go="' + t[5] + '" data-a="' + t[6] + '"><span class="dot av ' + t[2] + '">' + ic(t[1]) + '</span><div><b>' + esc(t[3]) + '</b><span>' + esc(t[4]) + '</span></div><small>' + esc(nice(t[0])) + '</small>' + ic("chev", "chev") + '</button>'; }).join("") + '</div></div>' : '<div class="wrap"><div class="empty">Nothing yet on this job.</div></div>');
   return { html: h };
 }
 function bigAct(a, icon, c, t, s){ return '<button class="bigact" data-go="form" data-a="' + a + '"><span class="av ' + c + '">' + ic(icon) + '</span><span style="flex:1"><b>' + t + '</b><span>' + s + '</span></span>' + ic("chev", "chev") + '</button>'; }
