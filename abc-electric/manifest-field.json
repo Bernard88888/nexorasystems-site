@@ -1,1 +1,1 @@
-{"name": "ABC Electric Crew", "short_name": "ABC Crew", "start_url": "foreman/", "scope": "./", "display": "standalone", "background_color": "#EEF3EF", "theme_color": "#EEF3EF", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "ABC Electric Crew", "short_name": "ABC Crew", "start_url": "../foreman/abc-electric/", "scope": "./", "display": "standalone", "background_color": "#EEF3EF", "theme_color": "#EEF3EF", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="../../abc-electric/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script>/* Phone in "Desktop site" mode: Chrome ignores the viewport and lays out at ~980px, so everything looks tiny. Scale back up to the phone width. */(function(){function fit(){try{var d=document.documentElement,w=window.innerWidth,s=screen.width;d.style.zoom="";d.style.width="";if(s&&w>s*1.25&&s<800&&matchMedia("(pointer:coarse)").matches){d.style.zoom=(w/s).toFixed(3);d.style.width=s+"px";}}catch(e){}}fit();addEventListener("orientationchange",function(){setTimeout(fit,300);});})();</script><meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F4F6F5"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ABC Crew"><title>ABC Electric Crew</title>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="../foreman/abc-electric/manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"><script src="client.js"></script>
+<script>/* Install button: shows when Chrome says this app can be added to the home screen */
+(function(){ var ev = null, b = document.createElement("button");
+  b.type = "button"; b.textContent = "Add to home screen";
+  b.style.cssText = "display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;padding:12px 20px;border:0;border-radius:999px;background:#16754A;color:#fff;font:800 15px Manrope,system-ui,sans-serif;box-shadow:0 6px 18px rgba(20,35,27,.25)";
+  addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); ev = e; b.style.display = "block"; });
+  addEventListener("appinstalled", function(){ b.style.display = "none"; });
+  b.onclick = function(){ if(!ev) return; ev.prompt(); ev.userChoice.then(function(){ ev = null; b.style.display = "none"; }); };
+  document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(b); }); })();</script>
+</head><body>
+<main class="app" id="app"><div class="loading">Loading…</div></main>
+<nav class="tabs" id="tabs"></nav><div class="shade" id="shade"></div><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<script>if(/demo=1/.test(location.search)) document.write('<script src="demo-data.js"><\/script>');</script>
+<script src="app.js"></script>
+<script>NXAPP.start("field");</script>
+</body></html>

@@ -873,7 +873,7 @@ window.NXAPP = { start: function(role){
   app = document.getElementById("app"); tabsEl = document.getElementById("tabs"); shade = document.getElementById("shade"); sheet = document.getElementById("sheet");
   shade.onclick = closeSheet;
   window.addEventListener("popstate", function(){ if(S.stack.length){ S.stack.pop(); draw(); } });
-  try { localStorage.setItem("nx_hub", (location.pathname.split("/").pop() || "foreman/") + (KEY && role === "owner" ? "?k=" + encodeURIComponent(KEY) : "")); } catch(e){}
+  try { localStorage.setItem("nx_hub", (location.pathname.split("/").pop() || location.pathname) + (KEY && role === "owner" ? "?k=" + encodeURIComponent(KEY) : "")); } catch(e){}
   load();
   document.addEventListener("visibilitychange", function(){ if(!document.hidden && M && !S.stack.length) reload(); });
 } };

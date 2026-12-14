@@ -33,16 +33,20 @@ def main():
     if os.path.exists(dst):
         sys.exit(f"{slug}/ already exists. Not touching it.")
     shutil.copytree(SRC, dst)
+    # Foreman app lives outside the client folder so the owner app (scope /<slug>/) doesn't swallow it
+    fdst = os.path.join(ROOT, "foreman", slug)
+    shutil.copytree(os.path.join(ROOT, "foreman", "abc-electric"), fdst)
     swaps = [
         ("abc-electric", slug),
         ("ABC Electric (demo)", company),
         ("ABC Electric", company),
         ("ABC Office", f"{short} Office"),
         ("ABC Crew", f"{short} Crew"),
+        ("ABC Foreman", f"{short} Foreman"),
         ('class="badge">AE<', f'class="badge">{initials(company)}<'),
     ]
     changed = 0
-    for base, _, files in os.walk(dst):
+    for base, _, files in [w for d in (dst, fdst) for w in os.walk(d)]:
         for f in files:
             if not f.endswith(TEXT):
                 continue
@@ -57,6 +61,7 @@ def main():
     print(f"Made {slug}/ for {company} ({changed} files updated).")
     print(f"Owner (Office): https://nexorasystems.one/{slug}/office.html?k=<owner key>")
     print(f"Foremen (Crew): https://nexorasystems.one/{slug}/crew.html")
+    print(f"Foreman app: https://nexorasystems.one/foreman/{slug}/")
 
 
 if __name__ == "__main__":
