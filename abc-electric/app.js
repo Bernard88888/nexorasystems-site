@@ -77,7 +77,7 @@ function buildOwner(R){
     jobs: rowsOf(V(R, 6), 16).filter(function(o){ return o.r[1]; }), inv: rowsOf(V(R, 7), 20).filter(function(o){ return o.r[0]; }),
     bids: rowsOf(V(R, 9), 12).filter(function(o){ return (o.r[3] || o.r[4]) && !/supplier quote/i.test(o.r[1]); }),
     subs: rowsOf(V(R, 10), 13).filter(function(o){ return o.r[0]; }), tickets: rowsOf(V(R, 11), 6).filter(function(o){ return o.r[0]; }),
-    paper: rowsOf(V(R, 12), 7).filter(function(o){ return o.r[0]; }), foremen: rowsOf(V(R, 13), 3), search: V(R, 14), stores: V(R, 15).filter(function(r){ return r && r[0]; }), prices: V(R, 16).filter(function(r){ return r && r[1] && num(r[3]); }).reverse(),
+    paper: rowsOf(V(R, 12), 7).filter(function(o){ return o.r[0]; }), foremen: rowsOf(V(R, 13), 3), search: V(R, 14), stores: V(R, 15).map(function(r, i){ r = (r || []).slice(); r.row = i + 2; return r; }).filter(function(r){ return r[0]; }), storeRows: V(R, 15).length, prices: V(R, 16).filter(function(r){ return r && r[1] && num(r[3]); }).reverse(),
     calls: rowsOf(V(R, 17), 7).filter(function(o){ return o.r[1]; }).reverse()
   };
   return m;
@@ -626,9 +626,36 @@ function hirePage(){
 function settingsPage(){
   var s = M.settings, p = M.parts;
   return { html: head("Settings") + '<div class="wrap" style="padding-top:6px"><div class="block" style="padding:6px 16px">' + kvs([["Company", M.company], ["Labour rate", s.labour_rate ? "$" + s.labour_rate + "/hr" : ""], ["Overtime rate", s.overtime_rate ? "$" + s.overtime_rate + "/hr" : ""], ["Markup", (s.markup_pct || M.markup) + "%"], ["Parts approver", p["Approver name"]], ["Approver cell", p["Approver cell"]], ["PO format", p["PO number format"]], ["Size", (C.size || "shop").replace(/^./, function(c){ return c.toUpperCase(); })]]) + '</div>' +
-    lbl("Stores") + '<div class="block" style="padding:6px 16px">' + (M.stores.length ? kvs(M.stores.map(function(r){ return [r[0], r[2] ? "Account " + r[2] : ""]; })) : '<div class="empty">No stores yet.</div>') + '</div>' +
-    '<div class="note" style="padding:12px 4px">To change these, ask Nexora or edit the Settings, Parts Setup and Stores tabs in your Nexora sheet.</div></div>' };
+    '</div>' + lbl("Stores your crew orders from") + card(M.stores.map(function(r){ return item({ go: "store", a: r.row, av: initials(r[0]), c: r[1] ? "g" : "a", t: r[0], s: [r[1] || "No order email: orders can't be emailed", r[2] ? "Account " + r[2] : ""].filter(Boolean).join(" · ") }); }), "No stores yet.") +
+    '<div class="wrap" style="padding-top:10px"><button class="btn s" data-go="store" data-a="new">' + ic("plus") + 'Add a store</button></div>' +
+    '<div class="wrap"><div class="note" style="padding:12px 4px">Rates, markup and approver: ask Nexora to change them, or edit the Settings and Parts Setup tabs in your Nexora sheet.</div></div>' };
 }
+/* Add, change or remove a store (Stores tab A-D: name, order email, account #, phone) */
+function storeView(a){
+  var isNew = a === "new", r = isNew ? ["", "", "", ""] : M.stores.filter(function(x){ return x.row === +a; })[0];
+  if(!r) return { html: head("Store") + '<div class="loading">Not found.</div>' };
+  var f = [["Store name and branch", "Example: EECOL Electric – Grande Prairie", r[0], "text"], ["Order email", "The branch's order or counter email", r[1], "email"], ["Your account number", "Optional", r[2], "text"], ["Phone", "Optional", r[3], "tel"]];
+  var h = head(isNew ? "Add a store" : "Store") + '<div class="f">' + f.map(function(x, i){ return '<label for="st' + i + '">' + esc(x[0]) + '</label><input id="st' + i + '" type="' + x[3] + '" placeholder="' + esc(x[1]) + '" value="' + esc(x[2] || "") + '">'; }).join("") +
+    '<div class="hint">Your crew picks this store when they order parts. The PO is emailed to the order email when you approve.</div><div class="msg"></div></div>' +
+    '<div class="foot"><button class="btn p" id="st-save">' + ic("check") + (isNew ? "Add the store" : "Save changes") + '</button>' + (isNew ? '' : '<button class="btn s" id="st-del">Remove this store</button>') + '</div>';
+  return { html: h, wire: function(root){
+    var val = function(i){ return root.querySelector("#st" + i).value.trim(); };
+    root.querySelector("#st-save").onclick = function(){ var b = this, v = [val(0), val(1), val(2), val(3)];
+      if(!v[0]){ msg(root, "Type the store name.", false); return; }
+      if(v[1] && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v[1])){ msg(root, "That email doesn’t look right.", false); return; }
+      var row = isNew ? storeFreeRow() : r.row; busy(b, true, "Saving...");
+      invSave("Stores!A" + row + ":D" + row, [v]).then(function(d){ if(!d || d.ok === false) throw 0;
+        if(isNew){ v.row = row; M.stores.push(v); M.storeRows = Math.max(M.storeRows, row - 1); } else { r[0] = v[0]; r[1] = v[1]; r[2] = v[2]; r[3] = v[3]; }
+        done(isNew ? v[0] + " is added. Your crew can pick it now." : "Saved."); })
+        .catch(function(){ busy(b, false); msg(root, "Didn’t save. Check your signal and try again.", false); }); };
+    var del = root.querySelector("#st-del"); if(del) del.onclick = function(){ var b = this;
+      if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Tap again to remove " + r[0]; return; }
+      busy(b, true, "Removing...");
+      invSave("Stores!A" + r.row + ":D" + r.row, [["", "", "", ""]]).then(function(d){ if(!d || d.ok === false) throw 0; M.stores = M.stores.filter(function(x){ return x !== r; }); done(r[0] + " is removed. Old orders keep its name."); })
+        .catch(function(){ busy(b, false); msg(root, "Didn’t save. Check your signal and try again.", false); }); };
+  } };
+}
+function storeFreeRow(){ var used = {}; M.stores.forEach(function(x){ used[x.row] = 1; }); for(var i = 2; i < 2 + (M.storeRows || 0); i++){ if(!used[i]) return i; } return 2 + (M.storeRows || 0); }
 
 /* ---------- Missed calls (scenario 23 fills the Calls tab) ---------- */
 function telOf(n){ return String(n || "").replace(/[^\d+]/g, ""); }
@@ -842,7 +869,7 @@ TABS.sent = function(){
 var ACT = {
   tab: function(t){ goTab(t); }, more: moreSheet, page: function(n){ push(page, n); },
   job: function(r){ push(jobHub, r); }, extra: function(r){ push(extraView, r); }, order: function(r){ push(orderView, r); }, delay: function(r){ push(delayView, r); },
-  call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
+  call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, store: function(r){ push(storeView, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
   dnotice: function(row){ var o = M.delays.filter(function(x){ return x.row === +row; })[0], r = o.r, j = jobByName(r[1]);
     var txt = "Hello,\n\nThis is a delay notice from " + M.company + " for " + r[1] + ".\n\nDate: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\nWhat happened: " + r[6] + "\nImpact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" + (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") + "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + M.company;
     openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">This sends from Nexora\u2019s email with you copied, only when you tap Send.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("send") + 'Send to the GC</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
