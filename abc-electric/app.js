@@ -283,7 +283,7 @@ function orderView(row){
   var o = M.orders.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Parts") + '<div class="loading">Not found.</div>' };
   var r = o.r, lines = parseLines(r[9]), pend = isPending(r[2]) && ROLE === "owner";
   var h = head("Parts order") + '<div class="wrap" style="padding-top:6px"><div class="block"><span class="chip ' + (pend ? "a" : "g") + '">' + esc(pend ? "Waiting for your OK" : r[2]) + '</span><div style="font-size:21px;font-weight:800;margin-top:8px">' + esc(r[3]) + '</div><div style="margin-top:10px">' +
-    kvs([["From", r[4]], ["Store", r[5]], ["When", /\d{4}-\d{2}-\d{2}/.test(r[6]) ? nice(r[6]) : r[6]], ["Where", r[7]], ["PO #", r[10]], ["Sent", r[1]]]) + '</div>' + (r[8] ? '<div class="flag b">"' + esc(r[8]) + '"</div>' : '') + '</div></div>';
+    kvs([["From", r[4]], ["Store", r[5]], ["When", /\d{4}-\d{2}-\d{2}/.test(r[6]) ? nice(r[6]) : r[6]], ["Where", r[7]], ["Order #", r[0]], ["PO #", r[10]], ["Sent", r[1]]]) + '</div>' + (r[8] ? '<div class="flag b">"' + esc(r[8]) + '"</div>' : '') + '</div></div>';
   if(!pend){ h += lines.length ? lbl("Parts") + '<div class="wrap"><div class="block" style="padding:4px 16px">' + lines.map(function(l){ return '<div class="price"><div class="q">' + esc(l.desc || l.said) + '<span style="color:var(--mute)">' + esc([l.sup, l.mfr].filter(Boolean).join(" · ")) + '</span></div><b>' + esc(l.qty + " " + l.unit) + '</b></div>'; }).join("") + '</div></div>' : ''; return { html: h }; }
   h += lbl("Check the parts") + '<div class="wrap"><div class="plines" id="pl">' + lines.map(lineEdit).join("") + '</div><button class="addph" id="pl-add" style="width:100%;margin-top:10px">+ Add a line</button></div>' +
     '<div class="f"><div class="row2"><div><label for="p-wo">WO # (optional)</label><input id="p-wo" value="' + esc(r[11]) + '"></div><div><label for="p-by">Approved by</label><input id="p-by" value="' + esc(M.approver) + '"></div></div>' +
@@ -298,7 +298,7 @@ function orderView(row){
       var lj = JSON.stringify({ lines: L.map(function(l){ return { qty: l.qty, unit: l.unit, said: l.said, supplier_part: l.sup, mfr_part: l.mfr, description: l.desc, match: "approved" }; }) });
       var st = M.stores.filter(function(s){ return s[0] === r[5]; })[0] || [];
       var td = 'style="border:1px solid #D3DDD6"';
-      var tbl = '<table cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;width:100%;margin:6px 0 14px"><tr style="background:#F1F5F2;text-align:left"><th ' + td + '>Qty</th><th ' + td + '>Store part #</th><th ' + td + '>Mfr part #</th><th ' + td + '>Description</th></tr>' +
+      var tbl = '<p style="font-size:14px;margin:0 0 6px"><b>Our order #:</b> ' + esc(r[0]) + '</p><table cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;width:100%;margin:6px 0 14px"><tr style="background:#F1F5F2;text-align:left"><th ' + td + '>Qty</th><th ' + td + '>Store part #</th><th ' + td + '>Mfr part #</th><th ' + td + '>Description</th></tr>' +
         L.map(function(l){ return '<tr><td ' + td + '><b>' + esc(l.qty) + '</b> ' + esc(l.unit) + '</td><td ' + td + '>' + esc(l.sup) + '</td><td ' + td + '>' + esc(l.mfr) + '</td><td ' + td + '>' + esc(l.desc) + '</td></tr>'; }).join("") + '</table>' + (note ? '<p><b>Note:</b> ' + esc(note) + '</p>' : '');
       var rowsOut = L.map(function(l){ return ["__DATE__", "__PO__", r[3], r[5], l.sup, l.mfr, l.desc, l.qty, l.unit, l.said]; });
       busy(btn, true, "Sending to the store…");
@@ -382,7 +382,7 @@ function jobReport(row){
     { t: "Summary", k: [["Extras approved", money(sum(appr, extraAmt))], ["Extras waiting", money(sum(pend, extraAmt))], ["Invoiced", money(invd)], ["Paid", money(paid)], ["Still owed", money(owed)], ["Holdback held", money(hb)], ["Delays", dl.length ? plural(dl.length, "delay") + " · " + sum(dl, function(x){ return num(x[9]); }) + " person-hours" : "None"], ["Parts orders", String(od.length)]] },
     { t: "Extras", h: ["Date", "CO #", "What", "Crew", "Hours", "Materials", "Total", "Status", "Decided by"], rows: ex.map(function(o){ var x = o.r; return [x[0], x[1], x[4], x[5], x[6], num(x[10]) ? money2(x[10]) : "", extraAmt(x) ? money2(extraAmt(x)) : "", String(x[13] || "").split(" - ")[0], x[16]]; }) },
     { t: "Delays", h: ["Date", "Reason", "Caused by", "What happened", "Crew", "Person-hours", "GC notice"], rows: dl.map(function(o){ var x = o.r; return [x[0], x[4], x[5], x[6], x[8], x[9], x[12]]; }) },
-    { t: "Parts orders", h: ["Date", "PO", "Store", "Needed", "Delivery", "Status", "Ordered by"], rows: od.map(function(o){ var x = o.r; return [String(x[1] || "").slice(0, 10), x[10], x[5], x[6], x[7], x[2], x[4]]; }) },
+    { t: "Parts orders", h: ["Date", "Order #", "PO", "Store", "Needed", "Delivery", "Status", "Ordered by"], rows: od.map(function(o){ var x = o.r; return [String(x[1] || "").slice(0, 10), x[0], x[10], x[5], x[6], x[7], x[2], x[4]]; }) },
     { t: "Invoices", h: ["Invoice", "Sent", "Amount", "Holdback", "Due", "Paid on", "Status"], rows: iv.map(function(o){ var x = o.r; return [x[0], x[1], money2(x[7]), num(x[9]) ? money2(x[9]) : "", x[10], x[12], invStatus(x)[0]]; }) }
   ];
   return repPage(r[1], [r[0], r[2], r[4] ? "PM " + r[4] : "", r[6] || "Active"].filter(Boolean).join(" · "), secs, "Job report " + r[1] + " " + today());
@@ -798,7 +798,8 @@ function extraForm(fj, arg){
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and tap Send again. Your note is still here.", false); });
     }; } };
 }
-function oid(){ var d = new Date(), p = function(n){ return ("0" + n).slice(-2); }; return "R" + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + Math.random().toString(36).slice(2, 4).toUpperCase(); }
+/* Short order number: R + seconds since 2026 in base 36 + 2 random characters (8 characters, e.g. R1B4KQ7X) */
+function oid(){ var t = Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 1000).toString(36).toUpperCase(); while(t.length < 5) t = "0" + t; return "R" + t + Math.random().toString(36).slice(2, 4).toUpperCase(); }
 function partsForm(fj){
   var stores = M.stores, last = store("nxo_store");
   var h = head("Order parts") + '<div class="f">' + jobPickHtml(fj) +
@@ -818,7 +819,7 @@ function partsForm(fj){
       store("nxf_name", name); store("nxf_job", job); store("nxo_store", st); busy(btn, true, "Matching your parts…");
       (DEMO ? Promise.resolve({ ok: true }) : post(H.parts, { action: "submit", oid: id, job: job, foreman: name, store: st, needed: when, delivery: pick(root, "f-del"), request: need, wo: "", pm: pmOf(job) })).then(function(d){ busy(btn, false); if(!d || d.ok === false) throw 0;
         if(when === "Today" && !SOLO) textOwner("parts", name, job);
-        if(!DEMO && cell.replace(/\D/g, "").length >= 10) post(H.ocell, { oid: id, cell: cell }).catch(function(){});
+        if(!DEMO && cell.replace(/\D/g, "").length >= 10) post(H.ocell, { name: name, cell: cell }).catch(function(){});
         done(SOLO ? "Your order is ready to check. Open it in Today and send it to the store." : (d.approver || "The office") + " has it. You’ll get the PO number when it’s approved."); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and try again. Your list is still here.", false); });
     }; } };
