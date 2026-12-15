@@ -798,7 +798,8 @@ function extraForm(fj, arg){
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and tap Send again. Your note is still here.", false); });
     }; } };
 }
-function oid(){ var d = new Date(), p = function(n){ return ("0" + n).slice(-2); }; return "R" + String(d.getFullYear()).slice(2) + p(d.getMonth()+1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + Math.random().toString(36).slice(2, 4).toUpperCase(); }
+/* Short order number: R + seconds since 2026 in base 36 + 2 random characters (8 characters, e.g. R1B4KQ7X) */
+function oid(){ var t = Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 1000).toString(36).toUpperCase(); while(t.length < 5) t = "0" + t; return "R" + t + Math.random().toString(36).slice(2, 4).toUpperCase(); }
 function partsForm(fj){
   var stores = M.stores, last = store("nxo_store");
   var h = head("Order parts") + '<div class="f">' + jobPickHtml(fj) +
@@ -818,7 +819,7 @@ function partsForm(fj){
       store("nxf_name", name); store("nxf_job", job); store("nxo_store", st); busy(btn, true, "Matching your parts…");
       (DEMO ? Promise.resolve({ ok: true }) : post(H.parts, { action: "submit", oid: id, job: job, foreman: name, store: st, needed: when, delivery: pick(root, "f-del"), request: need, wo: "", pm: pmOf(job) })).then(function(d){ busy(btn, false); if(!d || d.ok === false) throw 0;
         if(when === "Today" && !SOLO) textOwner("parts", name, job);
-        if(!DEMO && cell.replace(/\D/g, "").length >= 10) post(H.ocell, { oid: id, cell: cell }).catch(function(){});
+        if(!DEMO && cell.replace(/\D/g, "").length >= 10) post(H.ocell, { name: name, cell: cell }).catch(function(){});
         done(SOLO ? "Your order is ready to check. Open it in Today and send it to the store." : (d.approver || "The office") + " has it. You’ll get the PO number when it’s approved."); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and try again. Your list is still here.", false); });
     }; } };
