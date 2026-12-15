@@ -248,6 +248,7 @@ function jobHub(row){
   od.forEach(function(o){ tl.push([String(o.r[1]).slice(0, 10), "cart", "g", "Parts " + (isPending(o.r[2]) ? "waiting for OK" : "ordered") + (o.r[10] ? " · PO " + o.r[10] : ""), [o.r[5], o.r[4]].filter(Boolean).join(" · "), "order", o.row]); });
   if(ROLE === "owner") iv.forEach(function(o){ tl.push([o.r[1], "doc", "n", "Invoice " + o.r[0] + " sent", money(o.r[7]), "inv", o.row]); });
   tl.sort(function(a, b){ return String(b[0]).localeCompare(String(a[0])); });
+  if(ROLE === "owner") h += '<div class="wrap" style="padding-top:12px">' + card([item({ go: "jrep", a: id, icon: "doc", c: "g", t: "Job report", s: "Extras, delays, parts and invoices. PDF or Excel" })], "") + '</div>';
   h += lbl("What happened") + (tl.length ? '<div class="wrap"><div class="tl">' + tl.slice(0, 20).map(function(t){ return '<button class="tli" data-go="' + t[5] + '" data-a="' + t[6] + '"><span class="dot av ' + t[2] + '">' + ic(t[1]) + '</span><div><b>' + esc(t[3]) + '</b><span>' + esc(t[4]) + '</span></div><small>' + esc(nice(t[0])) + '</small>' + ic("chev", "chev") + '</button>'; }).join("") + '</div></div>' : '<div class="wrap"><div class="empty">Nothing yet on this job.</div></div>');
   return { html: h };
 }
@@ -348,6 +349,71 @@ function bidView(row){
   return { html: h };
 }
 
+
+/* ---------- Reports (job report, money report): print/PDF and Excel (CSV) ---------- */
+function rTable(head, rows){ if(!rows.length) return '<p class="rnone">None.</p>';
+  return '<table class="rt"><thead><tr>' + head.map(function(x){ return '<th>' + esc(x) + '</th>'; }).join("") + '</tr></thead><tbody>' + rows.map(function(r){ return '<tr>' + r.map(function(x){ return '<td>' + esc(x == null ? "" : x) + '</td>'; }).join("") + '</tr>'; }).join("") + '</tbody></table>'; }
+function rKpis(list){ return '<div class="rk">' + list.map(function(k){ return '<div><b>' + esc(k[1]) + '</b><span>' + esc(k[0]) + '</span></div>'; }).join("") + '</div>'; }
+function csvOf(title, sections){ var q = function(v){ v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  var out = [[title], ["Made " + today() + " by Nexora for " + M.company], []];
+  sections.forEach(function(sec){ out.push([sec.t]); if(sec.k) sec.k.forEach(function(k){ out.push([k[0], k[1]]); }); if(sec.h){ out.push(sec.h); sec.rows.forEach(function(r){ out.push(r); }); } out.push([]); });
+  return "﻿" + out.map(function(r){ return r.map(q).join(","); }).join("\r\n"); }
+function repPage(title, sub, sections, fileName){
+  var body = sections.map(function(sec){ return '<h3>' + esc(sec.t) + '</h3>' + (sec.k ? rKpis(sec.k) : '') + (sec.h ? rTable(sec.h, sec.rows) : ''); }).join("");
+  var h = head("Report") + '<div class="rep"><div class="rhead"><div><div class="rco">' + esc(M.company) + '</div><h2>' + esc(title) + '</h2><div class="rsub">' + esc(sub) + '</div></div><div class="rdate">Made ' + esc(nice(today())) + '</div></div>' + body + '<p class="rfoot">Made with Nexora from your records. Check the numbers before you send it.</p></div>' +
+    '<div class="foot noprint"><button class="btn p" id="r-pdf">' + ic("doc") + 'Save as PDF or print</button><button class="btn s" id="r-csv">Download for Excel</button></div>';
+  return { html: h, wire: function(root){
+    root.querySelector("#r-pdf").onclick = function(){ try { window.print(); } catch(e){ toast("Printing isn’t available here. Open the app in Chrome and try again."); } };
+    root.querySelector("#r-csv").onclick = function(){ var csv = csvOf(title + " — " + sub, sections), name = fileName.replace(/[^\w\- ]+/g, "").trim() + ".csv";
+      try { var file = new File([csv], name, { type: "text/csv" });
+        if(navigator.canShare && navigator.canShare({ files: [file] })){ navigator.share({ files: [file], title: title }).catch(function(){}); return; } } catch(e){}
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast("Saved to your Downloads."); };
+  } };
+}
+function jobReport(row){
+  var j = M.jobs.filter(function(o){ return o.row === +row; })[0]; if(!j) return { html: head("Report") + '<div class="loading">Not found.</div>' };
+  var r = j.r, ex = M.extras.filter(function(o){ return sameJob(j, o.r[2]); }), dl = M.delays.filter(function(o){ return sameJob(j, o.r[1]); }),
+      od = M.orders.filter(function(o){ return sameJob(j, o.r[3]); }), iv = (M.inv || []).filter(function(o){ return o.r[2] && (o.r[2] === r[0] || sameJob(j, o.r[2])); });
+  var appr = ex.filter(function(o){ return /approv/i.test(o.r[13]); }), pend = ex.filter(function(o){ return isPending(o.r[13]); });
+  var sum = function(list, f){ return list.reduce(function(a, o){ return a + f(o.r); }, 0); };
+  var invd = sum(iv, function(x){ return num(x[7]); }), paid = sum(iv, function(x){ return isPaid(x) ? num(x[7]) - (hbHeld(x) ? num(x[9]) : 0) : num(x[13]); }), owed = sum(iv.filter(function(o){ return !isPaid(o.r); }), owing), hb = sum(iv.filter(function(o){ return hbHeld(o.r); }), function(x){ return num(x[9]); });
+  var secs = [
+    { t: "Summary", k: [["Extras approved", money(sum(appr, extraAmt))], ["Extras waiting", money(sum(pend, extraAmt))], ["Invoiced", money(invd)], ["Paid", money(paid)], ["Still owed", money(owed)], ["Holdback held", money(hb)], ["Delays", dl.length ? plural(dl.length, "delay") + " · " + sum(dl, function(x){ return num(x[9]); }) + " person-hours" : "None"], ["Parts orders", String(od.length)]] },
+    { t: "Extras", h: ["Date", "CO #", "What", "Crew", "Hours", "Materials", "Total", "Status", "Decided by"], rows: ex.map(function(o){ var x = o.r; return [x[0], x[1], x[4], x[5], x[6], num(x[10]) ? money2(x[10]) : "", extraAmt(x) ? money2(extraAmt(x)) : "", String(x[13] || "").split(" - ")[0], x[16]]; }) },
+    { t: "Delays", h: ["Date", "Reason", "Caused by", "What happened", "Crew", "Person-hours", "GC notice"], rows: dl.map(function(o){ var x = o.r; return [x[0], x[4], x[5], x[6], x[8], x[9], x[12]]; }) },
+    { t: "Parts orders", h: ["Date", "PO", "Store", "Needed", "Delivery", "Status", "Ordered by"], rows: od.map(function(o){ var x = o.r; return [String(x[1] || "").slice(0, 10), x[10], x[5], x[6], x[7], x[2], x[4]]; }) },
+    { t: "Invoices", h: ["Invoice", "Sent", "Amount", "Holdback", "Due", "Paid on", "Status"], rows: iv.map(function(o){ var x = o.r; return [x[0], x[1], money2(x[7]), num(x[9]) ? money2(x[9]) : "", x[10], x[12], invStatus(x)[0]]; }) }
+  ];
+  return repPage(r[1], [r[0], r[2], r[4] ? "PM " + r[4] : "", r[6] || "Active"].filter(Boolean).join(" · "), secs, "Job report " + r[1] + " " + today());
+}
+var repPer = "thism";
+function perRange(k){ var d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  if(k === "lastm"){ m--; if(m < 0){ m = 11; y--; } }
+  if(k === "thisy" || k === "lasty"){ if(k === "lasty") y--; return [y + "-01-01", y + "-12-31", "Year " + y]; }
+  var last = new Date(y, m + 1, 0).getDate(), mm = ("0" + (m + 1)).slice(-2);
+  return [y + "-" + mm + "-01", y + "-" + mm + "-" + last, MON[m] + " " + y]; }
+function moneyReport(per){
+  if(per) repPer = per; var R = perRange(repPer), from = R[0], to = R[1];
+  var inP = function(v){ var x = isoOf(v); return x && x >= from && x <= to; };
+  var sentIn = M.inv.filter(function(o){ return inP(o.r[1]); }), paidIn = M.inv.filter(function(o){ return isPaid(o.r) && inP(o.r[12]); });
+  var exIn = M.extras.filter(function(o){ return /approv/i.test(o.r[13]) && inP(o.r[17] || o.r[0]); });
+  var open = M.inv.filter(function(o){ return !isPaid(o.r); }), late = open.filter(function(o){ var d = days(o.r[10]); return d !== null && d < 0; });
+  var tot = function(list, f){ return list.reduce(function(a, o){ return a + f(o.r); }, 0); };
+  var byJob = {}; function add(job, k, v){ job = job || "No job"; var b = byJob[job] = byJob[job] || { inv: 0, paid: 0, ex: 0 }; b[k] += v; }
+  sentIn.forEach(function(o){ var j = jobByName(o.r[2]); add(j ? j.r[1] : o.r[2], "inv", num(o.r[7])); });
+  paidIn.forEach(function(o){ var j = jobByName(o.r[2]); add(j ? j.r[1] : o.r[2], "paid", num(o.r[7]) - (hbHeld(o.r) ? num(o.r[9]) : 0)); });
+  exIn.forEach(function(o){ var j = jobByName(o.r[2]); add(j ? j.r[1] : o.r[2], "ex", extraAmt(o.r)); });
+  var secs = [
+    { t: "Summary for " + R[2], k: [["Invoiced", money(tot(sentIn, function(x){ return num(x[7]); }))], ["Paid to you", money(tot(paidIn, function(x){ return num(x[7]) - (hbHeld(x) ? num(x[9]) : 0); }))], ["Extras approved", money(tot(exIn, extraAmt))], ["Owed today", money(tot(open, owing))], ["Late today", late.length + " · " + money(tot(late, owing))], ["Holdbacks held today", money(tot(M.inv.filter(function(o){ return hbHeld(o.r); }), function(x){ return num(x[9]); }))]] },
+    { t: "By job", h: ["Job", "Invoiced", "Paid", "Extras approved"], rows: Object.keys(byJob).sort().map(function(k){ var b = byJob[k]; return [k, money2(b.inv), money2(b.paid), money2(b.ex)]; }) },
+    { t: "Invoices sent", h: ["Invoice", "Customer", "Job", "Sent", "Amount", "Status"], rows: sentIn.map(function(o){ var x = o.r; return [x[0], x[3], x[2], x[1], money2(x[7]), invStatus(x)[0]]; }) },
+    { t: "Payments received", h: ["Invoice", "Customer", "Paid on", "Amount"], rows: paidIn.map(function(o){ var x = o.r; return [x[0], x[3], x[12], money2(num(x[7]) - (hbHeld(x) ? num(x[9]) : 0))]; }) },
+    { t: "Still owed today", h: ["Invoice", "Customer", "Due", "Owed", "Status"], rows: open.map(function(o){ var x = o.r; return [x[0], x[3], x[10], money2(owing(x)), invStatus(x)[0]]; }) }
+  ];
+  var pg = repPage("Money report", R[2], secs, "Money report " + R[2]);
+  pg.html = pg.html.replace('<div class="rep">', '<div class="seg noprint" style="margin:0 16px 12px">' + [["thism", "This month"], ["lastm", "Last month"], ["thisy", "This year"], ["lasty", "Last year"]].map(function(p){ return '<button data-go="mrep" data-a="' + p[0] + '" class="' + (p[0] === repPer ? "on" : "") + '">' + p[1] + '</button>'; }).join("") + '</div><div class="rep">');
+  return pg;
+}
 /* ---------- Money ---------- */
 var monSeg = "Invoices";
 TABS.money = function(){
@@ -363,7 +429,7 @@ TABS.money = function(){
   if(wait.length) h += lbl("Waiting for payment") + L(wait);
   if(held.length) h += lbl("Paid, holdback still held") + L(held);
   if(!M.inv.length) h += '<div style="height:12px"></div>' + card([], 'No invoices yet. Tap the green <b>+</b> › Track an invoice you sent.');
-  h += lbl("More") + card([item({ go: "custs", icon: "clock", c: "n", t: "How fast each customer pays", s: "Check before you bid for a slow payer" })].concat(closed.length ? [item({ go: "closed", icon: "check", c: "g", t: "Paid and closed", s: plural(closed.length, "invoice") })] : []), "");
+  h += lbl("More") + card([item({ go: "mrep", a: "thism", icon: "doc", c: "g", t: "Money report", s: "Month or year: invoiced, paid, extras, owed. PDF or Excel" }), item({ go: "custs", icon: "clock", c: "n", t: "How fast each customer pays", s: "Check before you bid for a slow payer" })].concat(closed.length ? [item({ go: "closed", icon: "check", c: "g", t: "Paid and closed", s: plural(closed.length, "invoice") })] : []), "");
   return { html: h };
 };
 function clockHtml(r){ var a = pd(r[1]), b = pd(r[10]); if(!a || !b || isPaid(r)) return "";
@@ -869,7 +935,7 @@ TABS.sent = function(){
 var ACT = {
   tab: function(t){ goTab(t); }, more: moreSheet, page: function(n){ push(page, n); },
   job: function(r){ push(jobHub, r); }, extra: function(r){ push(extraView, r); }, order: function(r){ push(orderView, r); }, delay: function(r){ push(delayView, r); },
-  call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, store: function(r){ push(storeView, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
+  call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, store: function(r){ push(storeView, r); }, jrep: function(r){ push(jobReport, r); }, mrep: function(r){ if(S.stack.length && S.stack[S.stack.length - 1].fn === moneyReport){ replaceTop(moneyReport, r); } else push(moneyReport, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
   dnotice: function(row){ var o = M.delays.filter(function(x){ return x.row === +row; })[0], r = o.r, j = jobByName(r[1]);
     var txt = "Hello,\n\nThis is a delay notice from " + M.company + " for " + r[1] + ".\n\nDate: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\nWhat happened: " + r[6] + "\nImpact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" + (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") + "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + M.company;
     openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">This sends from Nexora\u2019s email with you copied, only when you tap Send.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("send") + 'Send to the GC</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
