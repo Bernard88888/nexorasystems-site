@@ -834,15 +834,19 @@ function photoWire(root, list, max){
   var box = root.querySelector("#f-photos"), file = root.querySelector("#f-file");
   var redraw = function(){ box.innerHTML = photoBlock(list); box.querySelectorAll("textarea").forEach(function(t){ t.oninput = function(){ list[+t.getAttribute("data-i")].note = t.value; }; });
     box.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); list.splice(+b.getAttribute("data-rm"), 1); redraw(); }; });
-    root.querySelector("#f-add").innerHTML = ic("cam") + (list.length ? "Add another photo (" + list.length + " of " + max + ")" : "Take or add a photo"); };
-  root.querySelector("#f-add").onclick = function(e){ e.preventDefault(); if(list.length >= max) return toast("That’s the most for one send."); file.click(); };
+    root.querySelector("#f-cam").innerHTML = ic("cam") + (list.length ? "Take another (" + list.length + " of " + max + ")" : "Take a photo");
+    root.querySelector("#f-add").innerHTML = ic("file") + "From my photos"; };
+  var cam = root.querySelector("#f-camf"), full = function(){ if(list.length >= max){ toast("That’s the most for one send."); return true; } };
+  root.querySelector("#f-cam").onclick = function(e){ e.preventDefault(); if(!full()) cam.click(); };
+  root.querySelector("#f-add").onclick = function(e){ e.preventDefault(); if(!full()) file.click(); };
+  cam.onchange = function(){ readPhotos(Array.prototype.slice.call(cam.files || []), list, max, redraw); cam.value = ""; };
   file.onchange = function(){ readPhotos(Array.prototype.slice.call(file.files || []), list, max, redraw); file.value = ""; };
   redraw();
 }
 var PH = [];
 function photosForm(fj){
   PH = [];
-  var h = head("Job photos") + '<div class="f">' + jobPickHtml(fj) + '<label>Photos</label><div class="photos" id="f-photos"></div><button class="addph" id="f-add" style="width:100%;margin-top:12px"></button><input type="file" id="f-file" accept="image/*" multiple hidden>' +
+  var h = head("Job photos") + '<div class="f">' + jobPickHtml(fj) + '<label>Photos</label><div class="photos" id="f-photos"></div><div class="row2" style="margin-top:12px"><button class="addph" id="f-cam"></button><button class="addph" id="f-add"></button></div><input type="file" id="f-camf" accept="image/*" capture="environment" hidden><input type="file" id="f-file" accept="image/*" multiple hidden>' +
     '<div class="hint">Say what each photo shows. They go to the office by email with the job name: proof for extras, delays and close-out.</div>' + nameField() + '</div><div class="msg"></div>' +
     '<div class="foot"><button class="btn p" id="f-go">' + ic("send") + 'Send to the office</button></div>';
   return { html: h, wire: function(root){ photoWire(root, PH, 20);
@@ -858,7 +862,7 @@ function walkForm(){
   PH = [];
   var h = head("Start a quote") + '<div class="f"><label for="q-cust">Customer</label><input id="q-cust" placeholder="Name or company"><label for="q-addr">Site address</label><input id="q-addr" placeholder="Street, town"><label for="q-email">Customer email (for the quote)</label><input id="q-email" type="email" placeholder="optional">' +
     '<label for="q-kind">What kind of job?</label><input id="q-kind" placeholder="Example: panel upgrade, hot tub, basement reno">' +
-    '<label>Photos</label><div class="photos" id="f-photos"></div><button class="addph" id="f-add" style="width:100%;margin-top:12px"></button><input type="file" id="f-file" accept="image/*" multiple hidden>' +
+    '<label>Photos</label><div class="photos" id="f-photos"></div><div class="row2" style="margin-top:12px"><button class="addph" id="f-cam"></button><button class="addph" id="f-add"></button></div><input type="file" id="f-camf" accept="image/*" capture="environment" hidden><input type="file" id="f-file" accept="image/*" multiple hidden>' +
     '<div class="hint">Under each photo, say what it shows: parts, hours, how to do it, tricky spots, tools.</div>' +
     '<label for="q-need">Anything else? (optional)</label><textarea id="q-need" style="min-height:80px" placeholder="Example: customer wants it done before Christmas"></textarea>' + nameField() + '</div><div class="msg"></div>' +
     '<div class="foot"><button class="btn p" id="f-go">' + ic("send") + (ROLE === "owner" ? "Make my quote draft" : "Send for a quote") + '</button></div>';
