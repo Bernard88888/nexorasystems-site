@@ -19,7 +19,8 @@ var H = {
   text: "https://hook.us2.make.com/mxfpjiwcu2fvupk5hrb1gr509b0rjs2a",
   photos: "https://hook.us2.make.com/zob78bdrmw37l1hh5ktxkrh8ji4ol7nl",
   read: "https://hook.us2.make.com/6siyghqb9sgsy72daxrmdibbn5d1vybv",
-  calls: "https://hook.us2.make.com/tkyhi3yyx4j05bl635qh20hcjru63dso"
+  calls: "https://hook.us2.make.com/tkyhi3yyx4j05bl635qh20hcjru63dso",
+  ocell: "https://hook.us2.make.com/dywo72114bchspi468plvu6ld4335fyw"
 };
 var GST = 5;
 
@@ -805,16 +806,19 @@ function partsForm(fj){
     '<label>Store</label><div class="opts" data-one id="f-store">' + (stores.length ? stores.map(function(r, i){ var on = last ? r[0] === last : i === 0; return '<button class="' + (on ? "on" : "") + '" data-v="' + esc(r[0]) + '">' + esc(r[0]) + '</button>'; }).join("") : '<button class="on" data-v="">Usual store</button>') + '</div>' +
     '<label>Where should it go?</label><div class="opts" data-one id="f-del"><button class="on" data-v="Pick up">Pick up at the store</button><button data-v="Deliver to site">Deliver to the site</button><button data-v="Deliver to shop">Deliver to the shop</button></div>' +
     '<label>When?</label><div class="opts" data-one id="f-when"><button class="on" data-v="Today">Today</button><button data-v="Tomorrow">Tomorrow</button><button data-v="date">Pick a date</button></div><input id="f-date" type="date" style="display:none;margin-top:10px" min="' + today() + '">' +
-    '<div class="hint" id="f-whint">For a later date, you get a text the afternoon before: what to pick up and where.</div>' + nameField() + '</div><div class="msg"></div>' +
+    '<div class="hint" id="f-whint">For a later date, you get a text the afternoon before: what to pick up and where.</div>' + nameField() +
+    '<label for="f-cell">Your cell, for that reminder text</label><input id="f-cell" type="tel" inputmode="tel" placeholder="780 555 0123" value="' + esc(store("nxf_cell")) + '"><div class="hint">Saved on this phone, so you type it once.</div></div><div class="msg"></div>' +
     '<div class="foot"><button class="btn p" id="f-go">' + ic("send") + (SOLO ? "Send to the store" : "Send for approval") + '</button></div>';
   return { html: h, wire: function(root){ optWire(root); var w = root.querySelector("#f-when"); w.onpick = function(b){ root.querySelector("#f-date").style.display = b.getAttribute("data-v") === "date" ? "block" : "none"; };
     root.querySelector("#f-go").onclick = function(){
       var btn = this, job = jobOf(root, fj), name = root.querySelector("#f-name").value.trim(), need = root.querySelector("#f-need").value.trim(), when = pick(root, "f-when"), st = pick(root, "f-store");
       if(when === "date"){ when = root.querySelector("#f-date").value; if(!when) return msg(root, "Pick the date.", false); }
       if(!need) return msg(root, "Say what parts you need.", false); if(!job) return msg(root, "Pick the job.", false); if(!name) return msg(root, "Add your name.", false);
+      var cell = root.querySelector("#f-cell").value.trim(), id = oid(); store("nxf_cell", cell);
       store("nxf_name", name); store("nxf_job", job); store("nxo_store", st); busy(btn, true, "Matching your parts…");
-      (DEMO ? Promise.resolve({ ok: true }) : post(H.parts, { action: "submit", oid: oid(), job: job, foreman: name, store: st, needed: when, delivery: pick(root, "f-del"), request: need, wo: "", pm: pmOf(job) })).then(function(d){ busy(btn, false); if(!d || d.ok === false) throw 0;
+      (DEMO ? Promise.resolve({ ok: true }) : post(H.parts, { action: "submit", oid: id, job: job, foreman: name, store: st, needed: when, delivery: pick(root, "f-del"), request: need, wo: "", pm: pmOf(job) })).then(function(d){ busy(btn, false); if(!d || d.ok === false) throw 0;
         if(when === "Today" && !SOLO) textOwner("parts", name, job);
+        if(!DEMO && cell.replace(/\D/g, "").length >= 10) post(H.ocell, { oid: id, cell: cell }).catch(function(){});
         done(SOLO ? "Your order is ready to check. Open it in Today and send it to the store." : (d.approver || "The office") + " has it. You’ll get the PO number when it’s approved."); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and try again. Your list is still here.", false); });
     }; } };
