@@ -299,14 +299,49 @@ function jobGlance(j, ex, dl, od, iv, h){
 function bigAct(a, icon, c, t, s){ return '<button class="bigact" data-go="form" data-a="' + a + '"><span class="av ' + c + '">' + ic(icon) + '</span><span style="flex:1"><b>' + t + '</b><span>' + s + '</span></span>' + ic("chev", "chev") + '</button>'; }
 
 /* ---------- approvals ---------- */
+var XF = "";
+function xGroup(r){ var s = String(r[13] || ""); return /sent back/i.test(s) ? "back" : isPending(s) ? "wait" : /billed/i.test(s) ? "billed" : /approved/i.test(s) ? "bill" : /declin/i.test(s) ? "no" : "wait"; }
+function xRow(o){ var r = o.r, st = stOf("extra", r[13]), j = jobByName(r[2]), amt = extraAmt(r);
+  return '<button class="item tall" data-go="extra" data-a="' + o.row + '"><span class="av b">' + ic("extra") + '</span><span class="it"><b>' + esc(r[4] || "Extra work") + '</b><span class="sl"><span class="chip ' + st[0] + '">' + esc(st[1]) + '</span>' + esc([j ? j.r[1] : r[2], r[3], nice(r[0])].filter(Boolean).join(" · ")) + '</span>' +
+    (st[2] ? '<span class="why">' + esc(st[2]) + '</span>' : '') + '</span><span class="xamt">' + (amt ? money(amt) : '<em>No price</em>') + '<small>' + esc(r[1] || "") + '</small></span></button>'; }
+function extrasBoard(){
+  var all = M.extras.slice().sort(function(a, b){ return String(b.r[0]).localeCompare(String(a.r[0])); }), g = {};
+  all.forEach(function(o){ var k = xGroup(o.r); (g[k] = g[k] || []).push(o); });
+  var tot = function(k){ return (g[k] || []).reduce(function(a, o){ return a + extraAmt(o.r); }, 0); }, cnt = function(k){ return (g[k] || []).length; };
+  var tiles = [["wait", "To approve", "a", money(tot("wait")), cnt("wait") + " waiting"], ["bill", "To bill", "g", money(tot("bill")), cnt("bill") + " approved"], ["back", "With the crew", "r", String(cnt("back")), "sent back"]];
+  var h = '<div class="wrap" style="padding-top:14px"><div class="tiles">' + tiles.map(function(t){ return '<button class="tile xt' + (XF === t[0] ? " on" : "") + '" data-go="xfilter" data-a="' + t[0] + '" aria-pressed="' + (XF === t[0]) + '"><span>' + t[1] + '</span><b>' + t[3] + '</b><small class="' + t[2] + '">' + esc(t[4]) + '</small></button>'; }).join("") + '</div></div>';
+  var secs = [["wait", "To approve: check the price, then approve"], ["back", "Sent back: waiting for the crew to fix"], ["bill", "Approved: put these on your next invoice"], ["billed", "Billed"], ["no", "Declined"]];
+  if(XF) secs = secs.filter(function(x){ return x[0] === XF; });
+  var any = false;
+  secs.forEach(function(x){ var l = g[x[0]] || []; if(!l.length) return; any = true;
+    h += lbl(x[1] + " (" + l.length + ")", XF ? '<button data-go="xfilter" data-a="">Show all</button>' : '') + '<div class="wrap"><div class="card">' + l.map(xRow).join("") + '</div></div>'; });
+  if(!any) h += '<div class="wrap" style="padding-top:12px"><div class="empty">' + (XF ? 'Nothing here right now. <button class="linkb" data-go="xfilter" data-a="">Show all extras</button>' : "No extras yet. When the crew sends one, it shows here.") + '</div></div>';
+  return h; }
 function extraView(row){
   var o = M.extras.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Extra") + '<div class="loading">Not found.</div>' };
-  var r = o.r, j = jobByName(r[2]), pend = isPending(r[13]), miss = String(r[13]).split("missing: ")[1];
-  var h = head("Extra work") + '<div class="wrap" style="padding-top:6px"><div class="block"><span class="chip ' + (pend ? "a" : /approved|billed/i.test(r[13]) ? "g" : "n") + '">' + esc(pend ? "Waiting for your OK" : r[13]) + '</span><div style="font-size:21px;font-weight:800;margin-top:8px;line-height:1.3">' + esc(r[4] || "Extra work") + '</div>' +
-    (extraAmt(r) ? '<div class="amount">' + money2(extraAmt(r)) + '</div><div class="hint" style="margin-top:0">Labour at ' + money(M.rate) + '/hr' + (num(r[10]) ? ' + material with ' + (r[11] || M.markup) + '% markup' : '') + '</div>' : '') +
-    '<div style="margin-top:12px">' + kvs([["Job", j ? j.r[1] : r[2]], ["From", r[3]], ["Crew", r[5] ? r[5] + (r[6] ? " · " + r[6] + " person-hours" : "") : ""], ["Material", r[7]], ["Asked by", r[8]], ["Sent", nice(r[0])], ["Extra #", r[1]]]) + '</div>' +
-    (r[15] ? '<div class="flag b">"' + esc(r[15]) + '"</div>' : '') + (miss ? '<div class="flag a">Missing: ' + esc(miss) + '</div>' : '') + '</div></div>';
-  if(pend && ROLE === "owner") h += '<div class="foot"><button class="btn p" data-go="xapprove" data-a="' + o.row + '">' + ic("check") + 'Approve</button><div class="row2"><button class="btn s" data-go="xback" data-a="' + o.row + '">Send back</button><button class="btn d" data-go="xdecline" data-a="' + o.row + '">Decline</button></div></div>';
+  var r = o.r, j = jobByName(r[2]), grp = xGroup(r), st = stOf("extra", r[13]), own = ROLE === "owner", miss = String(r[13]).split("missing: ")[1];
+  var hrs = num(r[6]), rate = hrs && num(r[9]) ? num(r[9]) / hrs : num(M.rate), lab = num(r[9]), mat = num(r[10]), mk = num(r[11] || M.markup), matT = mat * (1 + mk / 100), total = extraAmt(r);
+  var banner = { wait: ["a", own ? "Waiting for your OK" : "Waiting for the owner's OK", own ? "Check the price below, then approve, send back or decline." : "You'll see here when it's approved or sent back."],
+    back: ["r", own ? "Sent back to " + (r[3] || "the crew") : "Sent back to you", st[2] || "No note was added."],
+    bill: ["g", "Approved" + (r[16] ? " by " + r[16] : ""), own ? "Ready to bill. Put it on the next invoice for this job." : "Approved. Good work."],
+    billed: ["g", "Billed", "It's on an invoice."], no: ["n", "Declined" + (r[16] ? " by " + r[16] : ""), r[18] || "Not paid as an extra."] }[grp];
+  var h = head(r[1] || "Extra work") + '<div class="xban ' + banner[0] + '"><b>' + esc(banner[1]) + '</b><span>' + esc(banner[2]) + '</span></div>';
+  h += '<div class="wrap"><div class="block co"><div class="cohead"><span>' + esc(r[1] || "Extra") + '</span><span>' + esc(nice(r[0])) + '</span></div><h2 class="cot">' + esc(r[4] || "Extra work") + '</h2><div class="coj">' + esc(j ? j.r[1] : r[2]) + (j && j.r[2] ? ' · ' + esc(j.r[2]) : '') + '</div>' +
+    (r[15] ? '<div class="said"><small>What ' + esc(r[3] || "the crew") + ' said</small>' + esc(r[15]) + '</div>' : '') + '</div></div>';
+  if(own){
+    h += lbl("Price") + '<div class="wrap"><div class="block pbox">' +
+      '<div class="pr"><span>Labour<small>' + (hrs ? hrs + " h × " + money2(rate) + "/h" : '<em>Hours not given</em>') + '</small></span><b>' + money2(lab) + '</b></div>' +
+      '<div class="pr"><span>Material<small>' + (mat ? money2(mat) + " cost + " + mk + "% markup" : "None added yet") + '</small></span><b>' + money2(matT) + '</b></div>' +
+      '<div class="pr tot"><span>Total for the customer</span><b>' + money2(total) + '</b></div>' +
+      (!hrs && grp === "wait" ? '<div class="flag a" style="margin-top:10px">No hours were given, so labour is $0. Send it back and ask for the hours.</div>' : '') + '</div></div>';
+  }
+  h += lbl("Details") + '<div class="wrap"><div class="block" style="padding-top:4px;padding-bottom:4px">' + kvs([["Asked for by", r[8]], ["Done by", (r[3] || "") + (r[5] ? " (crew of " + r[5] + ")" : "")], ["Material used", r[7]]]) + (miss ? '<div class="flag a">Missing: ' + esc(miss) + '</div>' : '') + '</div></div>';
+  var hist = [["Sent", (r[3] || "The crew") + " sent it", r[0], "b"]];
+  if((r[17] || grp === "back") && grp !== "wait") hist.push([grp === "back" ? "Sent back" : grp === "no" ? "Declined" : "Approved", (r[16] || "The owner") + (grp === "back" ? " sent it back" : grp === "no" ? " declined it" : " approved it") + ((r[18] || st[2]) && grp !== "bill" ? ': "' + (r[18] || st[2]) + '"' : ""), String(r[17] || "").slice(0, 10), grp === "back" ? "r" : grp === "no" ? "n" : "g"]);
+  if(grp === "billed") hist.push(["Billed", "Put on an invoice", "", "g"]);
+  h += lbl("History") + '<div class="wrap"><div class="block hist">' + hist.map(function(x){ return '<div class="hs"><i class="' + x[3] + '"></i><div><b>' + esc(x[0]) + (x[2] ? ' <small>' + esc(nice(x[2])) + '</small>' : '') + '</b><span>' + esc(x[1]) + '</span></div></div>'; }).join("") + '</div></div><div style="height:' + ((grp === "wait" && own) || (grp === "back" && !own) ? 190 : 24) + 'px"></div>';
+  if(grp === "wait" && own) h += '<div class="foot"><button class="btn p" data-go="xapprove" data-a="' + o.row + '">' + ic("check") + 'Approve ' + (total ? money2(total) : "") + '</button><div class="row2"><button class="btn s" data-go="xback" data-a="' + o.row + '">Send back</button><button class="btn d" data-go="xdecline" data-a="' + o.row + '">Decline</button></div></div>';
+  if(grp === "back" && !own) h += '<div class="foot"><button class="btn p" data-go="refix" data-a="' + (j ? j.row : "") + '|' + o.row + '">' + ic("send") + 'Fix it and send again</button></div>';
   return { html: h };
 }
 function xDecide(row, action){
@@ -461,8 +496,9 @@ function moneyReport(per){
 /* ---------- Money ---------- */
 var monSeg = "Invoices";
 TABS.money = function(){
-  var h = bigTitle("Money") + '<div class="seg">' + ["Invoices", "Quotes"].map(function(s){ return '<button data-go="mseg" data-a="' + s + '" class="' + (s === monSeg ? "on" : "") + '">' + s + '</button>'; }).join("") + '</div>';
+  var h = bigTitle("Money") + '<div class="seg">' + ["Invoices", "Extras", "Quotes"].map(function(s){ return '<button data-go="mseg" data-a="' + s + '" class="' + (s === monSeg ? "on" : "") + '">' + s + '</button>'; }).join("") + '</div>';
   if(monSeg === "Quotes") return { html: h + '<div style="height:4px"></div>' + quoteList() };
+  if(monSeg === "Extras") return { html: h + extrasBoard() };
   var open = M.inv.filter(function(o){ return !isPaid(o.r); }), held = M.inv.filter(function(o){ return isPaid(o.r) && hbHeld(o.r); }), closed = M.inv.filter(function(o){ return isPaid(o.r) && !hbHeld(o.r); });
   var owed = open.reduce(function(a, o){ return a + owing(o.r); }, 0), hb = M.inv.filter(function(o){ return hbHeld(o.r); }).reduce(function(a, o){ return a + num(o.r[9]); }, 0);
   open.sort(function(a, b){ var x = days(a.r[10]), y = days(b.r[10]); return (x == null ? 9e3 : x) - (y == null ? 9e3 : y); });
@@ -999,7 +1035,7 @@ var ACT = {
           .catch(function(){ sh.querySelector("#n-go").disabled = false; msg(sh, "Didn\u2019t go through. Try again.", false); }); }; }); },
   custs: function(){ push(custsView); }, qstore: function(r){ storeSheet(r); }, closed: function(){ push(closedView); },
   jseg: function(s){ jobSeg = s; draw(); },
-  jfilter: function(a){ var p = a.split("|"); JF[p[0]] = JF[p[0]] === p[1] ? "" : p[1]; JMORE[p[0]] = false; draw(); }, jmore: function(id){ JMORE[id] = true; draw(); },
+  jfilter: function(a){ var p = a.split("|"); JF[p[0]] = JF[p[0]] === p[1] ? "" : p[1]; JMORE[p[0]] = false; draw(); }, jmore: function(id){ JMORE[id] = true; draw(); }, xfilter: function(k){ XF = XF === k ? "" : k; draw(); },
   refix: function(a){ var p = a.split("|"), o = M.extras.filter(function(x){ return x.row === +p[1]; })[0]; PREFILL = o ? (o.r[4] || "") : null; extraKind = "Extra work"; push(form, "extra|" + p[0]); }, mseg: function(s){ monSeg = s; draw(); }, bseg: function(s){ bidSeg = s; draw(); },
   cday: function(d){ calD = +d; draw(); }, cmon: function(n){ calM += +n; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } var now = new Date(); calD = (calY === now.getFullYear() && calM === now.getMonth()) ? now.getDate() : 1; draw(); },
   form: function(a){ extraKind = "Extra work"; push(form, a); },
