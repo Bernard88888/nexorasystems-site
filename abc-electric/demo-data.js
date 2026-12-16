@@ -6,6 +6,7 @@ window.NX_DEMO_DATA = function(role){
   var co = [
     [d(-2),"CO-2611","Westbrook Mall lighting","Mike R.","Added a dedicated circuit for the coffee machine","1","3","20 ft 12/2, 1 receptacle","Dave, Ledcor super","285","38","15","328.70","Approved","","","Dan (owner)",d(-2),"",""],
     [d(0),"CO-2614","Westbrook Mall lighting","Mike R.","Moved 6 pot lights at the food court","2","10","40 ft 14/2, 6 boxes","Dave, Ledcor super","950","120","15","1088","Pending PM approval","","Dave asked us to move 6 pot lights at the food court, not on the drawings. 2 of us 5 hours, 40 ft of 14/2 and 6 new boxes.","","","",""],
+    [d(-1),"CO-2612","Westbrook Mall lighting","Kyle T.","Moved two receptacles in room 104 for the GC super","2","","","","0","0","15","0","Sent back - needs: How many hours, and who asked for it? Add the super's name.","","","Dan (owner)",d(-1),"How many hours, and who asked for it? Add the super's name.",""],
     [d(-1),"CO-2613","Leduc Fire Hall","Kyle T.","Extra receptacles in the apparatus bay","2","6","4 weatherproof receptacles","PCL super","570","96","15","680.40","Pending PM approval","","PCL wants 4 more weatherproof plugs in the bay.","","","",""]];
   var delays = [[d(-1),"Leduc Fire Hall","Kyle T.","Delay","Inspection","City inspector","Inspector did not show for rough-in. Crew waited, then moved to the mezzanine.","Apparatus bay","3","6","Pulled wire on the mezzanine","Inspector no show, 3 of us waited 2 hours","",""]];
   var orders = [
