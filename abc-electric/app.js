@@ -638,17 +638,24 @@ function storeSheet(row){
     '<p class="hint" style="margin:16px 4px 10px">2. When the store replies, bring their prices in. Paste the email text, or attach their PDF or a photo.</p>' +
     '<div class="f" style="padding:0"><textarea id="sq-text" placeholder="Paste the store’s reply here" style="min-height:90px"></textarea></div>' +
     '<div class="row2" style="margin-top:10px"><button class="btn s" id="sq-file">' + ic("file") + 'Attach PDF or photo</button><button class="btn p" id="sq-go">Read prices</button></div><input type="file" id="sq-f" accept="application/pdf,image/*" hidden><div class="msg" style="margin:12px 0 0"></div>', function(sh){
-      var read = function(text){ if(String(text).trim().length < 20) return msg(sh, "Paste the store’s reply first.", false); msg(sh, "Reading the prices… about 15 seconds.", true);
-        (DEMO ? Promise.resolve({ ok: true, read: { store: "EECOL Sherwood Park", date: today(), lines: [{ code: "", desc: "LED pot light 4 inch", price: 57 }, { code: "", desc: "12 circuit sub-panel", price: 268 }] } }) : post(H.read, { kind: "storequote", text: String(text).slice(0, 20000) }))
+      var read = function(text, img){ if(!img && String(text).trim().length < 20) return msg(sh, "Paste the store’s reply first.", false); msg(sh, "Reading the prices… about 15 seconds.", true);
+        (DEMO ? Promise.resolve({ ok: true, read: { store: "EECOL Sherwood Park", date: today(), lines: [{ code: "", desc: "LED pot light 4 inch", price: 57 }, { code: "", desc: "12 circuit sub-panel", price: 268 }] } }) : post(H.read, img ? { kind: "storequote", text: "", image: img } : { kind: "storequote", text: String(text).slice(0, 20000) }))
           .then(function(d){ if(!d || !d.ok || !d.read) throw 0; var n = 0;
             QW.items.forEach(function(x){ if(x.type !== "material") return; var m = bestMatch(x.desc, "", d.read.lines || [], function(l){ return l.desc + " " + l.code; }, function(l){ return l.code; }); if(m && num(m.price)){ x.price = num(m.price); x.src = { k: "store", d: d.read.date || today(), s: d.read.store || "" }; n++; } });
             closeSheet(); QW.redraw(); if(d.read.valid_until){ var v = document.getElementById("q-valid"); if(v) v.value = d.read.valid_until; }
             toast(n ? plural(n, "price") + " filled in from the store." : "No lines matched. Type the prices you see."); }).catch(function(){ msg(sh, "Couldn’t read that. Try pasting the whole email.", false); }); };
       sh.querySelector("#sq-go").onclick = function(){ read(sh.querySelector("#sq-text").value); };
       sh.querySelector("#sq-file").onclick = function(){ sh.querySelector("#sq-f").click(); };
-      sh.querySelector("#sq-f").onchange = function(){ var f = this.files[0]; if(!f) return; msg(sh, "Reading the file…", true); docText(f).then(read).catch(function(){ msg(sh, "Couldn’t read that file. Paste the text instead.", false); }); };
+      sh.querySelector("#sq-f").onchange = function(){ var f = this.files[0]; if(!f) return; msg(sh, "Reading the file…", true); docPayload(f).then(function(pl){ read(pl.text, pl.image); }).catch(function(){ msg(sh, "Couldn’t read that file. Paste the text instead.", false); }); };
     });
 }
+/* a photo goes to Make as a picture (Make's AI reads it, far better than reading on the phone); a PDF is read here as text */
+function isPdf(f){ return /pdf/i.test(f.type) || /\.pdf$/i.test(f.name); }
+function photoB64(file){ return new Promise(function(ok, no){ var img = new Image(), url = URL.createObjectURL(file);
+  img.onload = function(){ var s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.8).split(",")[1]); };
+  img.onerror = function(){ URL.revokeObjectURL(url); no(); }; img.src = url; }); }
+function docPayload(file){ return isPdf(file) ? docText(file).then(function(t){ return { text: String(t).slice(0, 20000) }; }) : photoB64(file).then(function(b){ return { text: "", image: b }; }); }
 /* text from a PDF (pdf.js) or a photo (Tesseract), loaded only when needed */
 function loadScript(src){ return new Promise(function(ok, no){ if(document.querySelector('script[src="' + src + '"]')) return ok(); var s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
 function docText(file){
@@ -982,8 +989,8 @@ function invoiceForm(fj){
     var jp = root.querySelector("#f-job"); if(jp) jp.onpick = function(b){ $("i-cu").value = ""; $("i-ce").value = ""; fillJob(b.getAttribute("data-v")); };
     fillJob(jobOf(root, fj)); $("i-ds").onchange = due; root.oninput = calc; due(); calc();
     $("i-scan").onclick = function(e){ e.preventDefault(); $("i-f").click(); };
-    $("i-f").onchange = function(){ var f = this.files[0], btn = $("i-scan"); if(!f) return; btn.textContent = /pdf/i.test(f.type) ? "Reading the PDF…" : "Reading the photo… (about 20 seconds)";
-      (DEMO ? Promise.resolve({ ok: true, read: { invoice: "INV-2026-048", po: "PO-55102", date: today(), amount: "6450.00", holdback_pct: "10", customer: "" } }) : docText(f).then(function(t){ return post(H.read, { kind: "invoice", text: String(t).slice(0, 20000) }); }))
+    $("i-f").onchange = function(){ var f = this.files[0], btn = $("i-scan"); if(!f) return; btn.textContent = /pdf/i.test(f.type) ? "Reading the PDF…" : "Reading the photo… (about 10 seconds)";
+      (DEMO ? Promise.resolve({ ok: true, read: { invoice: "INV-2026-048", po: "PO-55102", date: today(), amount: "6450.00", holdback_pct: "10", customer: "" } }) : docPayload(f).then(function(pl){ pl.kind = "invoice"; return post(H.read, pl); }))
         .then(function(d){ if(!d || !d.ok || !d.read) throw 0; var x = d.read;
           if(x.invoice) $("i-in").value = x.invoice; if(/^\d{4}-\d{2}-\d{2}$/.test(x.date || "")){ $("i-ds").value = x.date; due(); }
           if(x.customer) $("i-cu").value = x.customer; if(/@/.test(x.email || "")) $("i-ce").value = x.email;
