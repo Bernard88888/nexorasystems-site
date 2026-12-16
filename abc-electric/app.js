@@ -854,7 +854,7 @@ function photosForm(fj){
     root.querySelector("#f-go").onclick = function(){ var btn = this, job = jobOf(root, fj), name = root.querySelector("#f-name").value.trim();
       if(!PH.length) return msg(root, "Add at least one photo.", false); if(!name) return msg(root, "Add your name.", false);
       store("nxf_name", name); busy(btn, true, "Sending…");
-      (DEMO ? Promise.resolve({ ok: true }) : post(H.photos, { job: job, by: name, pm: pmOf(job), n: String(PH.length), photos: PH.map(function(p){ return p.data.split(",")[1]; }).join(","), captions: PH.map(function(p){ return (p.note || "").replace(/\|/g, "/"); }).join("|") }))
+      (DEMO ? Promise.resolve({ ok: true }) : post(H.photos, { job: job, by: name, pm: pmOf(job), n: String(PH.length), photos: PH.map(function(p, i){ return (i + 1) + "~" + p.data.split(",")[1]; }).join(","), captions: PH.map(function(p){ return (p.note || "").replace(/\|/g, "/"); }).join("|") }))
         .then(function(d){ busy(btn, false); if(!d || d.ok === false) throw 0; done("Sent. The office has the photos for " + job + "."); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and try again.", false); });
     }; } };
@@ -874,7 +874,7 @@ function walkForm(){
       if(!cust) return msg(root, "Add the customer.", false); if(!need) return msg(root, "Add a photo with a note, or say what the job is.", false); if(!name) return msg(root, "Add your name.", false);
       store("nxf_name", name); busy(btn, true, "Sending…");
       (DEMO ? Promise.resolve({ ok: true }) : post(H.quote, { action: "submit", customer: cust, address: root.querySelector("#q-addr").value.trim(), kind: root.querySelector("#q-kind").value.trim(), need: need, measure: "", email: root.querySelector("#q-email").value.trim(), by: name, n: String(PH.length),
-        photos: PH.map(function(p){ return p.data.split(",")[1]; }).join(","), captions: PH.map(function(p){ return (p.note || "").replace(/\|/g, "/"); }).join("|") }))
+        photos: PH.map(function(p, i){ return (i + 1) + "~" + p.data.split(",")[1]; }).join(","), captions: PH.map(function(p){ return (p.note || "").replace(/\|/g, "/"); }).join("|") }))
         .then(function(d){ busy(btn, false); if(!d || d.ok === false) throw 0; if(ROLE === "field") textOwner("quote", name, cust);
           done(ROLE === "owner" ? "Your quote draft is being written. It shows under Money › Quotes in about a minute." : "Sent to the office. They’ll price it and send the quote."); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and try again. Your photos are still here.", false); });
