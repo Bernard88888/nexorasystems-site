@@ -213,7 +213,10 @@ TABS.today = function(){
   h += '<div class="wrap" style="margin-top:18px"><button class="banner" data-go="tab" data-a="work"><span class="av">' + ic("search") + '</span><span style="flex:1"><b>' + plural(openBids.length, "job") + ' to bid on</b><span>' + esc(areaNames() || "Set your areas in Find work") + '</span></span>' + ic("chev") + '</button></div>';
   return { html: h };
 };
+window.NX_AREA_SAVED = function(w){ if(!M.search) M.search = []; if(!M.search[0]) M.search[0] = ["Service area", ""]; M.search[0][1] = w; try{ draw(); }catch(e){} };
 function areaNames(){ var a = (M.search[0] || [])[1] || "";
+  var km = a.match(/Within\s+(\d+)\s*km\s+of\s+([^;]+)/i);
+  if(km) return km[2].trim() + " + " + km[1] + " km" + (/;\s*also:/i.test(a) ? " + more" : "");
   var n = a.replace(/\s*\([^)]*\)/g, "").split(/\s*;\s*|\s*\n\s*/).filter(Boolean).map(function(x){ return x.replace(/ area$/i, "").replace(/ \/ Wood Buffalo$/i, ""); });
   if(n.some(function(x){ return /^all of alberta$/i.test(x); })) return "All of Alberta";
   return n.length > 4 ? n.slice(0, 3).join(", ") + " + " + (n.length - 3) + " more" : n.join(", "); }
@@ -765,7 +768,7 @@ function ownPaperView(row){
 }
 function hirePage(){
   return { html: head("Hire") + '<div class="f"><label>Who do you need?</label><div class="opts" data-one id="h-who"><button class="on">Journeyman electrician</button><button>Apprentice</button></div>' +
-    '<label for="h-pay">Pay</label><input id="h-pay" placeholder="Example: $42 - $46 / hr"><label for="h-area">Area</label><input id="h-area" value="' + esc(areaNames().split(",")[0] || "") + '"><label>Type of work</label><div class="opts" data-one id="h-kind"><button class="on">Commercial</button><button>Residential</button><button>Industrial</button><button>Service</button></div>' +
+    '<label for="h-pay">Pay</label><input id="h-pay" placeholder="Example: $42 - $46 / hr"><label for="h-area">Area</label><input id="h-area" value="' + esc(areaNames().split(/,| \+ /)[0] || "") + '"><label>Type of work</label><div class="opts" data-one id="h-kind"><button class="on">Commercial</button><button>Residential</button><button>Industrial</button><button>Service</button></div>' +
     '<label for="h-extra">Anything else? (optional)</label><input id="h-extra" placeholder="Example: 4 x 10s, truck provided">' +
     '<div class="flag b">Apprentice grant: Ottawa announced up to $10,000 for hiring a first-year apprentice. It isn’t open yet. We’ll tell you the day it opens.</div></div>' +
     '<div class="foot"><button class="btn p" id="h-go">' + ic("doc") + 'Write my ad</button></div>', wire: function(root){ optWire(root); root.querySelector("#h-go").onclick = function(){
