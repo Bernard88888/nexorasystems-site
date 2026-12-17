@@ -34,6 +34,8 @@
 #ss .area input{width:20px;height:20px;margin:0;accent-color:#16754A;flex:none}
 #ss .area small{display:block;font-weight:600;font-size:12px;color:#56655C;margin-top:2px}
 #ss .area.on{border-color:#16754A;background:#E1F0E7}
+#ss #ss-types{grid-template-columns:1fr}
+#ss .go{text-align:center}
 #ss .km{display:flex;flex-wrap:wrap;gap:8px}
 #ss .km button{height:46px;min-width:76px;padding:0 14px;border-radius:12px;border:1px solid #D3DDD6;background:#F6F9F7;font:inherit;font-size:15px;font-weight:800;color:#14231B;cursor:pointer}
 #ss .km button.on{border-color:#16754A;background:#E1F0E7;color:#16754A}
@@ -48,6 +50,7 @@
   /* Where the contractor works = a home base + how far they will drive, or all of Alberta.
      Saved in 'Bid Search'!B2 as "Within 200 km of Edmonton" or "All of Alberta", plus "; also: ..." for extra places.
      The morning AI (6b) keeps every job inside that distance, small towns included. */
+  var TYPES = [["Residential", "Houses, condos, apartments, basements"], ["Commercial", "Stores, offices, restaurants, schools, clinics"], ["Industrial", "Plants, shops, warehouses, oil and gas"]];
   var KMS = [50, 100, 150, 200, 300, 500];
   var EXAMPLES = { "edmonton": { 50: "St. Albert, Sherwood Park, Leduc, Spruce Grove, Fort Saskatchewan", 100: "adds Westlock, Wetaskiwin, Camrose, Tofield, Vegreville", 150: "adds Barrhead, Red Deer, Drayton Valley, Athabasca, Mayerthorpe", 200: "adds Whitecourt, Edson, Vermilion, St. Paul, Olds", 300: "adds Calgary, Lloydminster, Slave Lake, Cold Lake, Hinton", 500: "adds Fort McMurray, Grande Prairie, Lethbridge" },
     "calgary": { 50: "Airdrie, Cochrane, Okotoks, Chestermere, Strathmore", 100: "adds High River, Olds, Didsbury, Nanton, Canmore", 150: "adds Red Deer, Drumheller, Banff, Claresholm", 200: "adds Lethbridge, Brooks, Rocky Mountain House, Lacombe", 300: "adds Medicine Hat, Edmonton, Pincher Creek", 500: "adds most of Alberta" } };
@@ -84,19 +87,22 @@
 
   function form(p){
     var v = function(i){ return (p[i] && p[i][0]) || ""; }, A = parseArea(v(0));
+    var want = v(1).toLowerCase(), skip = v(2).toLowerCase();
+    var A_TYPES = TYPES.map(function(t){ return t[0]; }).filter(function(n){ var w = n.toLowerCase(); return want.indexOf(w) >= 0 && skip.indexOf(w) < 0; });
+    if(!A_TYPES.length) A_TYPES = ["Commercial", "Industrial"];
     var h = '<div class="box"><h3>Where do you want work?</h3><div class="msg" style="margin-bottom:6px">Your home base and how far you will drive. The morning search shows every job inside that distance, small towns included.</div>' +
       '<label class="l" for="ss-base">Home base</label><input class="t" id="ss-base" value="' + esc(A.base) + '" placeholder="e.g. Edmonton, Sherwood Park, Red Deer">' +
       '<label class="l">How far will you travel?</label><div class="km" id="ss-km">' +
       KMS.map(function(k){ return '<button type="button" data-km="' + k + '"' + (!A.all && A.km === k ? ' class="on"' : '') + '>' + k + ' km</button>'; }).join("") +
       '<button type="button" data-km="all" class="all' + (A.all ? ' on' : '') + '">All of Alberta</button></div><div class="hint" id="ss-ex"></div>' +
       '<label class="l" for="ss-other">Also these places (optional)</label><input class="t" id="ss-other" value="' + esc(A.other) + '" placeholder="e.g. Fort McMurray site work, Saskatoon"></div>' +
-      '<div class="box"><h3>What work do you want?</h3>' +
-      '<label class="l" for="ss-want">Work you want</label><textarea id="ss-want" placeholder="e.g. Commercial electrical, schools, service upgrades, lighting retrofits">' + esc(v(1)) + '</textarea>' +
-      '<label class="l" for="ss-skip">Work you skip</label><textarea id="ss-skip" placeholder="e.g. Houses, high-voltage lines, engineering-only">' + esc(v(2)) + '</textarea>' +
+      '<div class="box"><h3>What work do you want?</h3><div class="msg" style="margin-bottom:10px">Tick every type you do. Tick all 3 to see everything.</div><div class="areas" id="ss-types">' +
+      TYPES.map(function(t){ var on = A_TYPES.indexOf(t[0]) >= 0; return '<label class="area' + (on ? ' on' : '') + '"><input type="checkbox" value="' + t[0] + '"' + (on ? ' checked' : '') + '><span>' + t[0] + '<small>' + t[1] + '</small></span></label>'; }).join("") + '</div>' +
       '<label class="l" for="ss-size">Job size</label><input class="t" id="ss-size" value="' + esc(v(3)) + '" placeholder="e.g. $50,000 to $2,000,000">' +
       '<label class="l" for="ss-notes">What you have (helps the search)</label><textarea id="ss-notes" placeholder="e.g. COR, bonding up to $1M, 8 electricians, union or open shop">' + esc(v(4)) + '</textarea></div>' +
       '<button type="button" class="go" id="ss-save">Save my search settings</button><div class="box msg" id="ss-out" style="display:none;margin-top:12px"></div>';
     $("ss-body").innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll("#ss-types input"), function(c){ c.onchange = function(){ c.parentNode.classList.toggle("on", c.checked); }; });
     var kmBox = $("ss-km");
     function pickedKm(){ var b = kmBox.querySelector("button.on"); return b ? b.getAttribute("data-km") : ""; }
     function example(){ var k = pickedKm(), base = $("ss-base").value.trim(), ex = $("ss-ex"), key = base.toLowerCase().replace(/[^a-z]/g, "");
@@ -114,9 +120,11 @@
     if(!k){ say("Pick how far you will travel.", false); return; }
     if(k !== "all" && base.length < 3){ say("Write your home base (a city or town).", false); return; }
     var where = (k === "all" ? "All of Alberta" : "Within " + k + " km of " + base) + (other ? "; also: " + other : "");
-    var want = $("ss-want").value.trim();
-    if(want.length < 4){ say("Write the work you want (a few words is fine).", false); return; }
-    var vals = [[where], [want], [$("ss-skip").value.trim()], [$("ss-size").value.trim()], [$("ss-notes").value.trim()]];
+    var types = [], skipped = [];
+    Array.prototype.forEach.call(box.querySelectorAll("#ss-types input"), function(c){ (c.checked ? types : skipped).push(c.value); });
+    if(!types.length){ say("Tick at least one type of work.", false); return; }
+    var want = types.join(", ") + " work", skip = skipped.length ? skipped.join(", ") + " work" : "";
+    var vals = [[where], [want], [skip], [$("ss-size").value.trim()], [$("ss-notes").value.trim()]];
     btn.disabled = true; btn.textContent = "Saving…";
     (B().demo ? Promise.resolve({ ok: true }) : post({ action: "saveprofile", vals: JSON.stringify(vals) })).then(function(d){
       btn.disabled = false; btn.textContent = "Save my search settings";
