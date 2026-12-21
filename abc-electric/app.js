@@ -72,7 +72,7 @@ function rowsOf(list, n){ var out = []; list.forEach(function(r, i){ if(r && r.s
 function buildOwner(R){
   var S = kv(V(R, 0)), P = kv(V(R, 1)), G = V(R, 8).map(function(r){ return r && r[1]; });
   var m = {
-    company: P["Company name"] || S.company_name || C.company, rate: num(S.labour_rate) || 95, markup: num(S.markup_pct) || 15,
+    company: P["Company name"] || S.company_name || C.company, rates: ratesOf(S), markup: num(S.markup_pct), markupSet: String(S.markup_pct || "").trim() !== "", setRows: V(R, 0),
     approver: P["Approver name"] || "Owner", settings: S, parts: P, gp: G,
     extras: rowsOf(V(R, 2), 20), delays: rowsOf(V(R, 3), 14), orders: rowsOf(V(R, 4), 17), quotes: rowsOf(V(R, 5), 15),
     jobs: rowsOf(V(R, 6), 16).filter(function(o){ return o.r[1]; }), inv: rowsOf(V(R, 7), 20).filter(function(o){ return o.r[0]; }),
@@ -92,6 +92,12 @@ function buildField(R){
     delays: rowsOf(V(R, 5), 5), orders: rowsOf(V(R, 6), 9).map(function(o){ o.r[10] = (ordPO[o.row - 2] || [])[0] || ""; return o; }),
     foremen: V(R, 8).map(function(r){ return r[0]; }), stores: V(R, 9).filter(function(r){ return r && r[0]; }).map(function(r){ return [r[0]]; }) };
 }
+/* Labour rates: the owner sets them in Settings. No defaults. Stored in the Settings tab: labour_rates = "Name|95" lines. */
+function ratesOf(S){ var out = [];
+  String(S.labour_rates || "").split(/\n/).forEach(function(l){ var p = l.split("|"); if(p[0] && p[0].trim() && num(p[1])) out.push([p[0].trim(), num(p[1])]); });
+  if(!out.length && String(S.labour_rates || "").trim() === ""){ if(num(S.labour_rate)) out.push(["Labour", num(S.labour_rate)]); if(num(S.overtime_rate)) out.push(["Overtime", num(S.overtime_rate)]); }
+  return out; }
+function firstRate(){ return M.rates && M.rates.length ? M.rates[0][1] : ""; }
 function activeJobs(){ return M.jobs.filter(function(o){ return !/done|closed|complete|lost/i.test(o.r[6]); }); }
 function jobByName(name){ name = String(name || "").toLowerCase().replace(/^test\s*-\s*/, "");
   return M.jobs.filter(function(o){ var n = String(o.r[1]).toLowerCase(); return n && (n === name || name.indexOf(n) >= 0 || n.indexOf(name) >= 0 || String(o.r[0]).toLowerCase() === name); })[0]; }
@@ -324,7 +330,7 @@ function extrasBoard(){
 function extraView(row){
   var o = M.extras.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Extra") + '<div class="loading">Not found.</div>' };
   var r = o.r, j = jobByName(r[2]), grp = xGroup(r), st = stOf("extra", r[13]), own = ROLE === "owner", miss = String(r[13]).split("missing: ")[1];
-  var hrs = num(r[6]), rate = hrs && num(r[9]) ? num(r[9]) / hrs : num(M.rate), lab = num(r[9]), mat = num(r[10]), mk = num(r[11] || M.markup), matT = mat * (1 + mk / 100), total = extraAmt(r);
+  var hrs = num(r[6]), rate = hrs && num(r[9]) ? num(r[9]) / hrs : num(firstRate()), lab = num(r[9]), mat = num(r[10]), mk = num(r[11] || M.markup), matT = mat * (1 + mk / 100), total = extraAmt(r);
   var banner = { wait: ["a", own ? "Waiting for your OK" : "Waiting for the owner's OK", own ? "Check the price below, then approve, send back or decline." : "You'll see here when it's approved or sent back."],
     back: ["r", own ? "Sent back to " + (r[3] || "the crew") : "Sent back to you", st[2] || "No note was added."],
     bill: ["g", "Approved" + (r[16] ? " by " + r[16] : ""), own ? "Ready to bill. Put it on the next invoice for this job." : "Approved. Good work."],
@@ -565,7 +571,7 @@ function quoteView(row){
   var walk = lbl("From the site walk" + (num(r[11]) ? " · " + plural(num(r[11]), "photo") + " in your email" : "")) + '<div class="wrap"><div class="block" style="font-size:15px;line-height:1.55;font-weight:600">' + notes.map(function(n){ return '<p style="margin:0 0 8px">' + esc(n) + '</p>'; }).join("") + '</div></div>' +
     ((d.questions || []).length ? lbl("Check before you price") + '<div class="wrap"><div class="block" style="padding:6px 16px">' + d.questions.map(function(x){ return '<div class="cond q">' + ic("shield") + '<span>' + esc(x) + '</span></div>'; }).join("") + '</div></div>' : '');
   if(!draftQ) return { html: head1 + walk + '<div class="wrap" style="margin-top:12px"><div class="block" style="padding:6px 16px">' + kvs([["Total", money2(r[9])], ["Sent", nice(r[10])], ["Customer email", r[4]]]) + '</div></div>' };
-  if(!QI[o.row]) QI[o.row] = (d.items || []).map(function(it){ var lab = /labou?r/i.test(it.type), x = { type: lab ? "labour" : "material", desc: it.desc || "", qty: it.qty || (/^lots?$/i.test(it.unit || "") ? 1 : ""), unit: lab ? "hr" : (/^lots?$/i.test(it.unit || "") || !it.unit ? "ea" : it.unit), price: lab ? M.rate : "", src: lab ? null : { k: "hand" } };
+  if(!QI[o.row]) QI[o.row] = (d.items || []).map(function(it){ var lab = /labou?r/i.test(it.type), x = { type: lab ? "labour" : "material", desc: it.desc || "", qty: it.qty || (/^lots?$/i.test(it.unit || "") ? 1 : ""), unit: lab ? "hr" : (/^lots?$/i.test(it.unit || "") || !it.unit ? "ea" : it.unit), price: lab ? (M.rates.length === 1 ? M.rates[0][1] : "") : "", src: lab ? null : { k: "hand" } };
     if(!lab){ var p = lastPaid(x.desc); if(p){ x.price = num(p[3]); x.src = { k: "paid", d: p[4], s: p[2] }; } else x.price = ""; } return x; });
   var items = QI[o.row], valid = addDays(today(), 14);
   var h = head1 + walk + lbl("Scope the customer sees") + '<div class="f" style="padding-top:0"><textarea id="q-scope">' + esc((d.scope || []).join("\n")) + '</textarea></div>' +
@@ -586,21 +592,22 @@ var SRC = { store: ["g", "Store quote"], paid: ["a", "Last paid"], hand: ["r", "
 function qiHtml(x, i){ var lab = x.type === "labour", tr = x.type === "trade", s = x.src && SRC[x.src.k];
   return '<div class="pl" data-i="' + i + '"><div class="pl1"><input class="desc" value="' + esc(x.desc) + '" placeholder="' + (lab ? "Labour task" : tr ? "Trade and company (example: plumbing, Prairie Plumbing)" : "Material") + '" aria-label="Description"><button class="del" aria-label="Remove">' + ic("x") + '</button></div>' +
     (tr ? '<div class="pl1"><input class="price" inputmode="decimal" value="' + esc(x.price) + '" placeholder="Their price $" aria-label="Their price" style="flex:1"></div>' :
-      (lab ? '<div class="pl1 cap"><label>Hours<input class="qty" inputmode="decimal" value="' + esc(x.qty) + '" placeholder="flat"></label><label style="flex:1">$ per hour, or flat price<input class="price" inputmode="decimal" value="' + esc(x.price) + '"></label></div>'
+      (lab ? (M.rates.length ? '<div class="rpick">' + (x.rname ? '<button class="rp on" data-r="x">' + esc(x.rname) + ' $' + esc(x.price) + '</button><button class="rp" data-r="c">Change rate</button>' : M.rates.map(function(rt, j){ return '<button class="rp" data-r="' + j + '">' + esc(rt[0]) + ' $' + rt[1] + '</button>'; }).join("")) + '</div>' : '<div class="hint" style="margin:4px 0 8px">No labour rates set yet. Type the price, or add your rates in More › Settings.</div>') + '<div class="pl1 cap"><label>Hours<input class="qty" inputmode="decimal" value="' + esc(x.qty) + '" placeholder="flat"></label><label style="flex:1">$ per hour, or flat price<input class="price" inputmode="decimal" value="' + esc(x.price) + '"></label></div>'
       : '<div class="pl1 cap"><label>How many<input class="qty" inputmode="decimal" value="' + esc(x.qty) + '" placeholder="1"></label><label>Unit<input class="unit" value="' + esc(x.unit) + '" placeholder="ea"></label><label style="flex:1">$ each<input class="price" inputmode="decimal" value="' + esc(x.price) + '"></label></div>')) +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>' + (lab ? '<span class="chip b">Labour</span>' : tr ? '<span class="chip p">Other trade, + your ' + M.markup + '% markup</span>' : s ? '<span class="src chip ' + s[0] + '"><i style="background:currentColor;width:7px;height:7px;border-radius:7px;display:inline-block;margin-right:5px"></i>' + s[1] + (x.src.d ? " · " + esc(nice(x.src.d)) : "") + (x.src.s ? " · " + esc(x.src.s) : "") + '</span>' : '') + '</span><b class="amt"></b></div></div>'; }
 function qAmt(x){ var q = String(x.qty == null ? "" : x.qty).trim(), a = x.type === "trade" ? num(x.price) : (q === "" ? 1 : num(q)) * num(x.price); return x.type === "labour" ? a : a * (1 + M.markup / 100); }
 function quoteWire(root, o, items){
   var box = root.querySelector("#qi"), r = o.r;
   var tot = function(){ var m = 0, l = 0, t2 = 0; items.forEach(function(x, i){ var a = qAmt(x); if(x.type === "labour") l += a; else if(x.type === "trade") t2 += a; else m += a; var el = box.querySelector('[data-i="' + i + '"] .amt'); if(el) el.textContent = a ? money2(a) : ""; });
-    var g = (m + l + t2) * GST / 100; root.querySelector("#q-tot").innerHTML = kvs([["Material (with " + M.markup + "% markup)", money2(m)], ["Labour", money2(l)], ["Other trades", t2 ? money2(t2) : ""], ["GST " + GST + "%", money2(g)]]) + '<div class="kv"><span style="color:var(--ink);font-weight:800">Total</span><b style="font-size:19px">' + money2(m + l + t2 + g) + '</b></div>';
+    var g = (m + l + t2) * GST / 100; root.querySelector("#q-tot").innerHTML = (M.markupSet ? "" : '<div class="hint" style="padding:8px 0">No markup set, so material has no markup. Set it in More › Settings.</div>') + kvs([["Material (with " + M.markup + "% markup)", money2(m)], ["Labour", money2(l)], ["Other trades", t2 ? money2(t2) : ""], ["GST " + GST + "%", money2(g)]]) + '<div class="kv"><span style="color:var(--ink);font-weight:800">Total</span><b style="font-size:19px">' + money2(m + l + t2 + g) + '</b></div>';
     return { m: m, l: l, t2: t2, g: g, t: m + l + t2 + g }; };
   var draw2 = function(){ box.innerHTML = items.map(qiHtml).join("");
     box.querySelectorAll(".pl").forEach(function(L){ var i = +L.getAttribute("data-i"), x = items[i];
-      L.querySelectorAll("input").forEach(function(inp){ inp.oninput = function(){ x[inp.className] = inp.value; if(inp.className === "price" && x.type === "material"){ x.src = { k: "hand" }; var c = L.querySelector(".src"); if(c){ c.className = "src chip r"; c.textContent = "Typed by hand"; } } tot(); }; });
-      L.querySelector(".del").onclick = function(e){ e.preventDefault(); items.splice(i, 1); draw2(); }; });
+      L.querySelectorAll("input").forEach(function(inp){ inp.oninput = function(){ x[inp.className] = inp.value; if(inp.className === "price" && x.type === "labour" && x.rname){ x.rname = ""; } if(inp.className === "price" && x.type === "material"){ x.src = { k: "hand" }; var c = L.querySelector(".src"); if(c){ c.className = "src chip r"; c.textContent = "Typed by hand"; } } tot(); }; });
+      L.querySelector(".del").onclick = function(e){ e.preventDefault(); items.splice(i, 1); draw2(); };
+      L.querySelectorAll(".rp").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); var k = b.getAttribute("data-r"); if(k === "x") return; if(k === "c"){ x.rname = ""; draw2(); return; } var rt = M.rates[+k], old = x.rname; x.price = rt[1]; x.rname = rt[0]; if(!x.desc || x.desc === old) x.desc = rt[0]; draw2(); }; }); });
     tot(); };
-  root.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); var t = b.getAttribute("data-add"); items.push({ type: t, desc: "", qty: t === "trade" ? 1 : "", unit: t === "labour" ? "hr" : "ea", price: t === "labour" ? M.rate : "", src: t === "material" ? { k: "hand" } : null }); draw2(); var all = box.querySelectorAll(".desc"); all[all.length - 1].focus(); }; });
+  root.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); var t = b.getAttribute("data-add"); items.push({ type: t, desc: "", qty: t === "trade" ? 1 : "", unit: t === "labour" ? "hr" : "ea", price: t === "labour" && M.rates.length === 1 ? M.rates[0][1] : "", rname: t === "labour" && M.rates.length === 1 ? M.rates[0][0] : "", desc: t === "labour" && M.rates.length === 1 ? M.rates[0][0] : "", src: t === "material" ? { k: "hand" } : null }); draw2(); var all = box.querySelectorAll(".desc"); all[all.length - 1].focus(); }; });
   draw2();
   QW = { o: o, items: items, redraw: draw2 };
   root.querySelector("#q-send").onclick = function(){ var btn = this, to = root.querySelector("#q-to").value.trim(), T = tot();
@@ -783,10 +790,42 @@ function hirePage(){
 }
 function settingsPage(){
   var s = M.settings, p = M.parts;
-  return { html: head("Settings") + '<div class="wrap" style="padding-top:6px"><div class="block" style="padding:6px 16px">' + kvs([["Company", M.company], ["Labour rate", s.labour_rate ? "$" + s.labour_rate + "/hr" : ""], ["Overtime rate", s.overtime_rate ? "$" + s.overtime_rate + "/hr" : ""], ["Markup", (s.markup_pct || M.markup) + "%"], ["Parts approver", p["Approver name"]], ["Approver cell", p["Approver cell"]], ["PO format", p["PO number format"]], ["Size", (C.size || "shop").replace(/^./, function(c){ return c.toUpperCase(); })]]) + '</div>' +
-    '</div>' + lbl("Stores your crew orders from") + card(M.stores.map(function(r){ return item({ go: "store", a: r.row, av: initials(r[0]), c: r[1] ? "g" : "a", t: r[0], s: [r[1] || "No order email: orders can't be emailed", r[2] ? "Account " + r[2] : ""].filter(Boolean).join(" · ") }); }), "No stores yet.") +
+  return { html: head("Settings") + '<div class="wrap" style="padding-top:6px"><div class="block" style="padding:6px 16px">' + kvs([["Company", M.company], ["Parts approver", p["Approver name"]], ["Approver cell", p["Approver cell"]], ["PO format", p["PO number format"]], ["Size", (C.size || "shop").replace(/^./, function(c){ return c.toUpperCase(); })]]) + '</div>' +
+    '</div>' + lbl("Your labour rates and markup") + '<div class="wrap"><div class="block" style="padding:6px 16px">' + (M.rates.length ? kvs(M.rates.map(function(rt){ return [rt[0], "$" + rt[1] + "/hr"]; })) : '<div class="kv"><span>Labour rates</span><b style="color:var(--r,#B42318)">Not set</b></div>') + kvs([["Markup on material", M.markupSet ? M.markup + "%" : "Not set"]]) + '</div><button class="btn s" data-go="rates" style="margin-top:10px">' + ic("gear") + 'Change rates and markup</button></div>' + lbl("Stores your crew orders from") + card(M.stores.map(function(r){ return item({ go: "store", a: r.row, av: initials(r[0]), c: r[1] ? "g" : "a", t: r[0], s: [r[1] || "No order email: orders can't be emailed", r[2] ? "Account " + r[2] : ""].filter(Boolean).join(" · ") }); }), "No stores yet.") +
     '<div class="wrap" style="padding-top:10px"><button class="btn s" data-go="store" data-a="new">' + ic("plus") + 'Add a store</button></div>' +
-    '<div class="wrap"><div class="note" style="padding:12px 4px">Rates, markup and approver: ask Nexora to change them, or edit the Settings and Parts Setup tabs in your Nexora sheet.</div></div>' };
+    '<div class="wrap"><div class="note" style="padding:12px 4px">Parts approver and PO format: ask Nexora to change them, or edit the Parts Setup tab in your Nexora sheet.</div></div>' };
+}
+/* Owner sets his own labour rates (as many as he needs) and markup. Saved to the Settings tab. */
+function setRow(key){ var rows = M.setRows || [], free = 0; for(var i = 0; i < rows.length; i++){ var k = String((rows[i] || [])[0] || "").trim(); if(k === key) return i + 2; if(!k && !free) free = i + 2; } return free || rows.length + 2; }
+function setSave(key, val){ var row = setRow(key); if(!M.setRows[row - 2]) M.setRows[row - 2] = []; M.setRows[row - 2] = [key, val]; M.settings[key] = val; return invSave("Settings!A" + row + ":B" + row, [[key, val]]); }
+function ratesView(){
+  var list = M.rates.length ? M.rates.map(function(r){ return r.slice(); }) : [["", ""]];
+  var h = head("Rates and markup") + '<div class="f"><label>Your labour rates</label><div class="hint" style="margin-top:0">Add one line for each rate you charge. Example: Journeyman $95, Apprentice 2nd year $60, Service call $150.</div><div id="rl"></div>' +
+    '<button class="addph" id="r-add" style="width:100%;margin-top:10px">+ Add a rate</button>' +
+    '<label for="r-mk">Markup on material (%)</label><input id="r-mk" inputmode="decimal" placeholder="Example: 15" value="' + (M.markupSet ? esc(M.markup) : "") + '"><div class="hint">Added to material and other trades’ prices on quotes and extras. Labour has no markup.</div><div class="msg"></div></div>' +
+    '<div class="foot"><button class="btn p" id="r-save">' + ic("check") + 'Save rates and markup</button></div>';
+  return { html: h, wire: function(root){
+    var box = root.querySelector("#rl");
+    var drawL = function(){ box.innerHTML = list.map(function(r, i){ return '<div class="pl1" style="gap:8px;margin-top:8px" data-i="' + i + '"><input class="rn" placeholder="Name (example: Journeyman)" value="' + esc(r[0]) + '" aria-label="Rate name" style="flex:2"><input class="rv" inputmode="decimal" placeholder="$ per hour" value="' + esc(r[1]) + '" aria-label="Dollars per hour" style="flex:1"><button class="del" aria-label="Remove">' + ic("x") + '</button></div>'; }).join("");
+      box.querySelectorAll("[data-i]").forEach(function(L){ var i = +L.getAttribute("data-i");
+        L.querySelector(".rn").oninput = function(){ list[i][0] = this.value; }; L.querySelector(".rv").oninput = function(){ list[i][1] = this.value; };
+        L.querySelector(".del").onclick = function(e){ e.preventDefault(); list.splice(i, 1); if(!list.length) list.push(["", ""]); drawL(); }; }); };
+    drawL();
+    root.querySelector("#r-add").onclick = function(e){ e.preventDefault(); list.push(["", ""]); drawL(); var n = box.querySelectorAll(".rn"); n[n.length - 1].focus(); };
+    root.querySelector("#r-save").onclick = function(){ var b = this, good = [], bad = 0;
+      list.forEach(function(r){ var n = String(r[0] || "").trim(), v = num(r[1]); if(!n && !String(r[1] || "").trim()) return; if(!n || !(v > 0)) bad++; else good.push([n.replace(/[|\n]/g, " "), Math.round(v * 100) / 100]); });
+      if(bad) return msg(root, "Each rate needs a name and a $ per hour.", false);
+      if(!good.length) return msg(root, "Add at least one rate.", false);
+      var mkT = root.querySelector("#r-mk").value.trim(), mk = num(mkT);
+      if(mkT === "" ) return msg(root, "Type your markup. Type 0 if you don’t mark up material.", false);
+      if(!(mk >= 0) || mk > 300) return msg(root, "Markup doesn’t look right.", false);
+      busy(b, true, "Saving...");
+      setSave("labour_rates", good.map(function(r){ return r[0] + "|" + r[1]; }).join("\n"))
+        .then(function(d){ if(!d || d.ok === false) throw 0; return setSave("labour_rate", String(good[0][1])); })
+        .then(function(d){ if(!d || d.ok === false) throw 0; return setSave("markup_pct", String(mk)); })
+        .then(function(d){ if(!d || d.ok === false) throw 0; M.rates = good; M.markup = mk; M.markupSet = true; done("Saved. New quotes use these rates and a " + mk + "% markup."); })
+        .catch(function(){ busy(b, false); msg(root, "Didn’t save. Check your signal and try again.", false); }); };
+  } };
 }
 /* Add, change or remove a store (Stores tab A-D: name, order email, account #, phone) */
 function storeView(a){
@@ -1038,7 +1077,7 @@ TABS.sent = function(){
 var ACT = {
   tab: function(t){ goTab(t); }, more: moreSheet, page: function(n){ push(page, n); },
   job: function(r){ push(jobHub, r); }, extra: function(r){ push(extraView, r); }, order: function(r){ push(orderView, r); }, delay: function(r){ push(delayView, r); },
-  call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, store: function(r){ push(storeView, r); }, jrep: function(r){ push(jobReport, r); }, mrep: function(r){ if(S.stack.length && S.stack[S.stack.length - 1].fn === moneyReport){ replaceTop(moneyReport, r); } else push(moneyReport, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
+  call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, store: function(r){ push(storeView, r); }, rates: function(){ push(ratesView); }, jrep: function(r){ push(jobReport, r); }, mrep: function(r){ if(S.stack.length && S.stack[S.stack.length - 1].fn === moneyReport){ replaceTop(moneyReport, r); } else push(moneyReport, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
   dnotice: function(row){ var o = M.delays.filter(function(x){ return x.row === +row; })[0], r = o.r, j = jobByName(r[1]);
     var txt = "Hello,\n\nThis is a delay notice from " + M.company + " for " + r[1] + ".\n\nDate: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\nWhat happened: " + r[6] + "\nImpact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" + (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") + "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + M.company;
     openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">This sends from Nexora\u2019s email with you copied, only when you tap Send.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("send") + 'Send to the GC</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
