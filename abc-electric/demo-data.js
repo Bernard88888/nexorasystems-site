@@ -1,7 +1,7 @@
 /* Demo data for ?demo=1 (sales demos). Same shape as "20. App load". Nothing is sent. */
 window.NX_DEMO_DATA = function(role){
   function d(n){ var x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + ("0" + (x.getMonth()+1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); }
-  var settings = [["company_name","ABC Electric (demo)"],["owner_email","owner@abcelectric.example"],["pm_email",""],["office_email",""],["labour_rate","95"],["overtime_rate","140"],["markup_pct","15"]];
+  var settings = [["company_name","ABC Electric (demo)"],["owner_email","owner@abcelectric.example"],["pm_email",""],["office_email",""],["labour_rate","95"],["overtime_rate","140"],["markup_pct","15"],["labour_rates","Journeyman|95\nLead hand|105\nApprentice 1st year|45\nApprentice 2nd year|55\nApprentice 3rd year|65\nApprentice 4th year|75\nOvertime journeyman|140"]];
   var parts = [["Company name","ABC Electric (demo)"],["Who approves parts orders","owner"],["Approver name","Dan (owner)"],["Approver email",""],["Approver cell","780-555-0100"],["Review key (secret)","demo"],["PO number format","[YYYY]-[SEQ]"]];
   var co = [
     [d(-2),"CO-2611","Westbrook Mall lighting","Mike R.","Added a dedicated circuit for the coffee machine","1","3","20 ft 12/2, 1 receptacle","Dave, Ledcor super","285","38","15","328.70","Approved","","","Dan (owner)",d(-2),"",""],
