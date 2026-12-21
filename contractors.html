@@ -82,6 +82,15 @@
 #nxc .feat p{color:var(--muted);font-size:16px}
 #nxc .also{margin-top:28px;font-size:16px;color:var(--muted)}
 #nxc .also b{color:var(--ink)}
+#nxc .apps{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:44px}
+#nxc .app{display:grid;grid-template-columns:200px 1fr;gap:28px;align-items:start}
+#nxc .phone{border:7px solid var(--ink);border-radius:30px;overflow:hidden;background:#F4F6F5;box-shadow:0 18px 40px rgba(10,42,143,.18)}
+#nxc .phone img{display:block;width:100%;height:auto}
+#nxc .app h3{font-size:23px;margin:10px 0 14px;letter-spacing:-.01em}
+#nxc .ticks{list-style:none}
+#nxc .ticks li{padding:9px 0 9px 28px;position:relative;font-size:16px;color:var(--muted);border-top:1px solid var(--line)}
+#nxc .ticks li b{color:var(--ink);font-weight:600}
+#nxc .ticks li::before{content:"";position:absolute;left:0;top:16px;width:14px;height:8px;border-left:2.5px solid var(--blue);border-bottom:2.5px solid var(--blue);transform:rotate(-45deg)}
 /* how */
 #nxc .how{background:var(--grey)}
 #nxc .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:44px}
@@ -151,10 +160,14 @@
   #nxc section{padding:64px 0}
   #nxc .hero,#nxc .mathbox,#nxc .book{grid-template-columns:1fr;gap:36px}
   #nxc .hero{padding:32px 0 64px}
-  #nxc .cards,#nxc .steps,#nxc .off ul,#nxc .feats{grid-template-columns:1fr}
+  #nxc .cards,#nxc .steps,#nxc .off ul,#nxc .feats,#nxc .apps{grid-template-columns:1fr}
   #nxc .founder{grid-template-columns:1fr;gap:28px}
   #nxc .photo{width:160px}
   #nxc nav .r a.h{display:none}
+}
+@media (max-width:600px){
+  #nxc .app{grid-template-columns:1fr;gap:20px}
+  #nxc .phone{max-width:240px}
 }
 @media (max-width:480px){
   #nxc .tiles{grid-template-columns:1fr 1fr}
@@ -239,43 +252,62 @@
         <p>Late invoices, holdbacks and lien deadlines in one list, with the reminder ready to send from your own email. Your licence, WCB and insurance on every quote, with a QR code the customer can check.</p>
       </div>
     </div>
-    <p class="also"><b>Also in the box:</b> quotes from your site-walk notes, a price watch that flags supplier price jumps, safety ticket alerts before anyone gets turned away at the gate, and a Friday billing summary.</p>
+    <p class="also"><b>Also in the box:</b> quotes from your site-walk photos and notes, your supply house&rsquo;s prices pulled into the quote with a text if a price goes up when you order, safety ticket alerts before anyone gets turned away at the gate, and a Friday billing summary.</p>
   </div>
 </section>
 
-<!-- PLANS -->
+<!-- APPS -->
 <section style="padding-top:24px">
   <div class="wrap">
-    <span class="mono eyebrow">Built for your size of shop</span>
-    <h2>Pick what your shop needs.</h2>
+    <span class="mono eyebrow">Two apps, one icon each</span>
+    <h2>One app for your foreman. One for you.</h2>
+    <div class="apps">
+      <div class="app">
+        <div class="phone"><img src="img/foreman-app.jpg" alt="Foreman app: the green + opens Extra work or delay, Order parts and Start a quote" width="600" height="1200"></div>
+        <div>
+          <span class="mono eyebrow">Foreman app</span>
+          <h3>On site, in his pocket.</h3>
+          <ul class="ticks">
+            <li><b>Extra work or delay:</b> work not in the contract, or time lost. Typed or spoken.</li>
+            <li><b>Order parts:</b> you approve, then it goes to your store with your PO number.</li>
+            <li><b>Start a quote:</b> a site walk with photos, each with its own note.</li>
+            <li><b>Calendar:</b> pick-ups, inspections and job starts, with a text the day before a pick-up.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="app">
+        <div class="phone"><img src="img/owner-app.jpg" alt="Owner app Today screen: money owed, late payments, extras waiting for approval and missed calls" width="600" height="1200"></div>
+        <div>
+          <span class="mono eyebrow">Owner app</span>
+          <h3>Everything that needs you, in one look.</h3>
+          <ul class="ticks">
+            <li><b>To approve:</b> extras, delays and parts orders. Accept, send back or decline.</li>
+            <li><b>Find work:</b> tenders, service contracts and permits in your areas, every morning.</li>
+            <li><b>Money:</b> quotes with your supply house prices, invoices, holdbacks, lien dates and the payment clock.</li>
+            <li><b>Missed calls:</b> your greeting answers, and the voicemail comes to you to call back.</li>
+            <li><b>Paperwork and hiring:</b> WCB, insurance and tickets before they expire, and a job ad when you need hands.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <span class="mono eyebrow" style="display:block;margin-top:72px">Built for your size of shop</span>
+    <h2>Pick what fits your shop.</h2>
     <div class="cards plans">
-      <div class="card"><span class="mono eyebrow">Shop</span><h3>You're the owner and you're on the tools</h3><p class="who">Small crew, no office person.</p>
+      <div class="card"><span class="mono eyebrow">Shop</span><h3>You and your crew, up to about 15</h3><p class="who">The owner app for you, the foreman app for your foreman or lead hand.</p>
         <ul>
-          <li>Extras, parts orders and delays from the foreman's phone</li>
-          <li>Quotes from your site-walk notes, with your licence and insurance on them</li>
-          <li>Get Paid: late invoices, holdbacks and lien deadlines</li>
-          <li>Price watch on your supplier quotes</li>
+          <li>Extras, delays and parts orders from site</li>
+          <li>Quotes with your licence, WCB and insurance on them</li>
+          <li>Get paid: late invoices, holdbacks and lien dates</li>
+          <li>Find work every morning</li>
         </ul></div>
-      <div class="card"><span class="mono eyebrow">Crew</span><h3>You run foremen on several jobs</h3><p class="who">Everything in Shop, plus:</p>
+      <div class="card"><span class="mono eyebrow">Crew</span><h3>You run several foremen and PMs</h3><p class="who">Everything in Shop, plus:</p>
         <ul>
-          <li>Each foreman's extras, parts and delays land on the right project and PM</li>
-          <li>Price bids by cost code and see how past jobs really went</li>
-          <li>Send work to your subs and track their WCB and insurance</li>
-          <li>Fill-in work for crews on slow days</li>
-        </ul></div>
-      <div class="card"><span class="mono eyebrow">Lead Generation</span><h3>You want more work to bid on</h3><p class="who">On its own or with any bundle.</p>
-        <ul>
-          <li>A morning list of tenders, service contracts and permits in your areas</li>
-          <li>Who can bid, where to bid and what is required, before you open it</li>
-          <li>Every detail of the job in one tap: schedule, crew, tools, bonds, site rules</li>
-          <li>You decide: bid or pass</li>
-        </ul></div>
-      <div class="card"><span class="mono eyebrow">Office</span><h3>You run the shop from your phone</h3><p class="who">An add-on for the owner.</p>
-        <ul>
-          <li>One icon on your phone for approvals, quotes, bids and money</li>
-          <li>Everything waiting for you in one place</li>
+          <li>Every extra, parts order and delay lands on the right project</li>
+          <li>It goes straight to that project's PM, or to you if there's no PM</li>
+          <li>The owner app for you and your PMs, the foreman app for every foreman</li>
         </ul>
-        <p class="who" style="margin-top:16px"><b>Coming soon:</b> drawing and spec review, and missed-call text back.</p></div>
+        <p class="who" style="margin-top:16px"><b>Coming soon:</b> drawing and spec review.</p></div>
     </div>
   </div>
 </section>
@@ -305,7 +337,7 @@
   <div class="wrap">
     <div class="qs" style="margin-top:0">
       <details><summary>Do I or my guys need to learn a new app?</summary><p>No download and no passwords. Your crew taps one icon on the phone they already carry, and types or talks.</p></details>
-      <details><summary>What does it cost?</summary><p>A one-time setup plus a monthly price, based on what you pick (Shop, Crew, Lead Generation, Office) and your crew size.</p></details>
+      <details><summary>What does it cost?</summary><p>A one-time setup plus a monthly price, based on your size of shop (Shop or Crew).</p></details>
       <details><summary>What if it doesn't fit how we work?</summary><p>That's what the 15-minute look is for. If it's not a fit for your shop, I'll tell you straight.</p></details>
     </div>
   </div>
@@ -321,7 +353,7 @@
         <p class="lead">15 minutes on the phone. No slides, no pressure. Rather call now? <a href="tel:+18449901554" style="color:#fff;font-weight:600">1-844-990-1554</a></p>
         <ul>
           <li>Where extras, parts and bids are costing you</li>
-          <li>Which features fit your shop: Shop, Crew, Lead Generation or Office</li>
+          <li>Whether Shop or Crew fits your shop</li>
         </ul>
       </div>
       <div class="panel">
