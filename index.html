@@ -15,8 +15,13 @@ a{color:#FFFFFF}a:hover{color:#D0E2FF}
 .nx-grid{background-color:#0F62FE;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:96px 96px,96px 96px,24px 24px,24px 24px}
 .nx-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
 .nx-menu a:hover{background:#EDF5FF}
+.nx-prods{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.nx-card{background:#FFFFFF;color:#161616;text-decoration:none;display:flex;flex-direction:column;gap:14px;padding:32px;border-top:4px solid #FFFFFF;transition:transform .12s, box-shadow .12s}
+.nx-card:hover{color:#161616;transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,29,108,0.35)}
+.nx-card .go{margin-top:auto;font-weight:700;color:#0F62FE}
 @media (max-width:900px){
 .nx-hero{grid-template-columns:minmax(0,1fr)}
+.nx-prods{grid-template-columns:minmax(0,1fr)}
 .nx-wrap{padding:0 16px}
 .nx-h1{font-size:44px !important}
 }
@@ -42,17 +47,13 @@ a{color:#FFFFFF}a:hover{color:#D0E2FF}
 <div style="position: relative">
 <button type="button" id="nx-products-btn" aria-expanded="false" aria-controls="nx-products-menu" style="font-family: inherit; background: transparent; border: none; color: #FFFFFF; font-size: 16px; font-weight: 600; min-height: 44px; padding: 0 8px; cursor: pointer; display: flex; align-items: center; gap: 8px">Products<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
 <div id="nx-products-menu" hidden class="nx-menu" style="position: absolute; right: 0; top: 52px; width: 340px; background: #FFFFFF; box-shadow: 0 16px 40px rgba(0,29,108,0.35); display: flex; flex-direction: column">
-<a href="opsclear.html" style="text-decoration: none; color: #161616; padding: 20px 22px; border-bottom: 1px solid #E0E0E0; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 18px; font-weight: 800; font-stretch: 112%">OpsClear AI</span>
-<span style="font-size: 14px; color: #525252">Industrial maintenance &amp; field service</span>
-</a>
 <a href="contractors.html" style="text-decoration: none; color: #161616; padding: 20px 22px; border-bottom: 1px solid #E0E0E0; display: flex; flex-direction: column; gap: 4px">
 <span style="font-size: 18px; font-weight: 800; font-stretch: 112%">Nexora for Contractors</span>
-<span style="font-size: 14px; color: #525252">Electrical contractors · Coming soon</span>
+<span style="font-size: 14px; color: #525252">Electrical contractors · Taking our first 10 shops</span>
 </a>
-<a href="fixittribe.html" style="text-decoration: none; color: #161616; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
-<span style="font-size: 18px; font-weight: 800; font-stretch: 112%">FixItTribe</span>
-<span style="font-size: 14px; color: #525252">Residential renovation &amp; repair · Coming soon</span>
+<a href="opsclear.html" style="text-decoration: none; color: #161616; padding: 20px 22px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 18px; font-weight: 800; font-stretch: 112%">OpsClear AI</span>
+<span style="font-size: 14px; color: #525252">Industrial maintenance &amp; field service</span>
 </a>
 </div>
 </div>
@@ -134,6 +135,29 @@ a{color:#FFFFFF}a:hover{color:#D0E2FF}
 <img src="hand.png" alt="A worker's hand reaching out from the technology circle" style="position: absolute; left: 57.5%; top: 44.4%; width: 42.5%; height: auto; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(0,29,108,0.35)) drop-shadow(0 22px 26px rgba(0,29,108,0.45))">
 </figure>
 </main>
+
+<section id="products" class="nx-wrap" style="width: 100%; padding-bottom: 96px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #D0E2FF; margin-bottom: 20px">Our products</div>
+<div class="nx-prods">
+<a class="nx-card" href="contractors.html">
+<span style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #0043CE">Electrical contractors · Alberta</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; background: #0F62FE; color: #FFFFFF; padding: 3px 8px">Taking our first 10 shops</span>
+</span>
+<span style="font-size: 30px; line-height: 1.1; font-weight: 800; font-stretch: 112%">Nexora for Contractors</span>
+<span style="font-size: 19px; font-weight: 700">Get paid for every extra.</span>
+<span style="font-size: 16px; line-height: 1.6; color: #525252">A foreman app and an owner app. Extras, parts orders, quotes, find work and getting paid, from the phone you already carry.</span>
+<span class="go">See how it works →</span>
+</a>
+<a class="nx-card" href="opsclear.html">
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #0043CE">Industrial maintenance &amp; field service</span>
+<span style="font-size: 30px; line-height: 1.1; font-weight: 800; font-stretch: 112%">OpsClear AI</span>
+<span style="font-size: 19px; font-weight: 700">Faster fault-finding. Less downtime.</span>
+<span style="font-size: 16px; line-height: 1.6; color: #525252">Troubleshooting help for your technicians, built on your own equipment records and drawings.</span>
+<span class="go">See how it works →</span>
+</a>
+</div>
+</section>
 
 <footer style="border-top: 1px solid rgba(255,255,255,0.25)">
 <div class="nx-wrap" style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #D0E2FF; padding-top: 24px; padding-bottom: 24px">
