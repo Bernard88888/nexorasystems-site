@@ -584,7 +584,7 @@ function quoteView(row){
     '<label for="q-permit">Permit # (optional)</label><input id="q-permit" placeholder="Example: EL-2026-01234">' +
     '<div class="flag ' + (creds().length ? "g" : "a") + '">' + (creds().length ? 'Printed on the quote: ' + esc(creds().map(function(x){ return x[0]; }).join(" · ")) + ', and a QR code the customer can scan.' : 'No licence or insurance on file yet. Add them in More › Paperwork so they show on your quotes.') + '</div>' +
     '<label for="q-to">Customer email</label><input id="q-to" type="email" value="' + esc(r[4]) + '"><label for="q-terms">Terms</label><textarea id="q-terms" style="min-height:70px">Any extra work found on site will be quoted before it is done.</textarea></div><div class="msg"></div>' +
-    '<div class="foot"><button class="btn p" id="q-send">' + ic("send") + 'Send the quote</button></div>';
+    '<div class="foot"><button class="btn p" id="q-send">' + ic("send") + 'Review and send</button></div>';
   return { html: h, wire: function(root){ quoteWire(root, o, items); } };
 }
 var QI = {};
@@ -614,7 +614,6 @@ function quoteWire(root, o, items){
     if(!/@/.test(to)) return msg(root, "Add the customer’s email.", false);
     if(!T.t) return msg(root, "Add prices so the quote has a total.", false);
     var noP = items.filter(function(x){ return x.desc && !qAmt(x); }).length;
-    if(noP && !btn.getAttribute("data-ok")){ btn.setAttribute("data-ok", "1"); return msg(root, noP + " line(s) have no price. Tap Send again to send anyway.", false); }
     var showP = root.querySelector("#q-show").checked, pinc = root.querySelector("#q-pinc").checked, permit = root.querySelector("#q-permit").value.trim(), valid = root.querySelector("#q-valid").value;
     var scope = root.querySelector("#q-scope").value.trim().split(/\n+/).filter(Boolean), td = 'style="padding:9px 8px;border-bottom:1px solid #E3EAE5;font-size:14px"';
     var terms = (valid ? "Prices are good until " + nice(valid) + ". Material prices (copper, wire and other products) change often; if the work is approved after that date, material is re-priced at the supplier’s current price. " : "") + root.querySelector("#q-terms").value.trim();
@@ -631,6 +630,28 @@ function quoteWire(root, o, items){
       (showP ? '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border-collapse:collapse">' + items.filter(function(x){ return x.desc; }).map(function(x){ var a = qAmt(x); return '<tr><td ' + td + '>' + esc(x.desc) + (x.type !== "trade" && x.qty ? ' <span style="color:#56655C">(' + esc(x.qty) + ' ' + esc(x.unit) + ')</span>' : '') + '</td><td ' + td + ' align="right">' + (a ? money2(a) : '') + '</td></tr>'; }).join("") + '</table>' : '') +
       '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;font-size:15px"><tr><td style="padding:4px 0;color:#56655C">Subtotal</td><td align="right">' + money2(T.m + T.l + T.t2) + '</td></tr><tr><td style="padding:4px 0;color:#56655C">GST ' + GST + '%</td><td align="right">' + money2(T.g) + '</td></tr><tr><td style="padding:8px 0;font-size:20px;font-weight:800;color:#14231B">Total</td><td align="right" style="font-size:20px;font-weight:800;color:#16754A">' + money2(T.t) + '</td></tr></table>' +
       proof + '<p style="font-size:13px;color:#56655C;line-height:1.5;margin-top:16px">' + esc(terms) + '</p><p style="font-size:15px;color:#14231B">Reply to this email to accept or ask a question.</p></td></tr></table></div>';
+    if(btn.getAttribute("data-go1") !== "1"){
+      /* Review before sending: the owner sees exactly what the customer gets, plus a short check list. Nothing is sent from here. */
+      var chk = [], nLab = items.filter(function(x){ return x.type === "labour" && x.desc; }).length, nMat = items.filter(function(x){ return x.type === "material" && x.desc; }).length;
+      if(noP) chk.push(["r", plural(noP, "line") + " with no price. " + (noP > 1 ? "They show" : "It shows") + " as $0 on the quote."]);
+      if(!scope.length) chk.push(["r", "No scope of work written."]);
+      if(!nLab) chk.push(["a", "No labour on this quote."]);
+      if(!M.markupSet) chk.push(["a", "No markup set, so material has no markup."]);
+      var handP = items.filter(function(x){ return x.type === "material" && x.desc && x.src && x.src.k === "hand"; }).length;
+      if(handP) chk.push(["a", plural(handP, "material price") + " typed by hand (not from a store quote)."]);
+      if(!cr.length) chk.push(["a", "No licence or insurance on the quote."]);
+      if(!valid) chk.push(["a", "No ‘prices good until’ date."]);
+      var sum = kvs([["Material (with " + M.markup + "% markup)", money2(T.m)], ["Labour", money2(T.l)], ["Other trades", T.t2 ? money2(T.t2) : ""], ["GST " + GST + "%", money2(T.g)], ["Total", money2(T.t)]]);
+      openSheet('<h3 style="margin:6px 0 4px">Review before you send</h3><p class="note" style="margin:0 0 10px">Only you see this. Nothing is sent until you tap Send.</p>' +
+        '<div class="block" style="padding:6px 16px">' + kvs([["To", to], ["Copy to", "you"], ["Lines", nMat + " material, " + nLab + " labour"]]) + sum + '</div>' +
+        (chk.length ? '<div style="margin:12px 0">' + chk.map(function(c){ return '<div class="flag ' + c[0] + '" style="margin:6px 0">' + esc(c[1]) + '</div>'; }).join("") + '</div>' : '<div class="flag g" style="margin:12px 0">Everything is filled in.</div>') +
+        '<div class="lbl" style="padding:6px 0"><span>What the customer gets</span></div><div style="border-radius:14px;overflow:hidden;margin:0 -8px">' + html + '</div>' +
+        '<div style="display:grid;gap:10px;margin-top:14px"><button class="btn p" id="rv-send">' + ic("send") + 'Send to ' + esc(to) + '</button><button class="btn s" id="rv-fix">Fix something</button></div>',
+        function(sh){ sh.querySelector("#rv-fix").onclick = function(e){ e.preventDefault(); closeSheet(); };
+          sh.querySelector("#rv-send").onclick = function(e){ e.preventDefault(); closeSheet(); btn.setAttribute("data-go1", "1"); btn.onclick(); }; });
+      return;
+    }
+    btn.removeAttribute("data-go1");
     busy(btn, true, "Sending…");
     (DEMO ? Promise.resolve({ ok: true }) : post(H.quote, { action: "send", row: o.row, to: to, subject: "Your quote from " + M.company + " (" + r[1] + ")", html: html, total: T.t.toFixed(2) })).then(function(d){ busy(btn, false); if(!d || !d.ok) throw 0;
       if(!DEMO){ var info = { q: r[1], kind: String(r[7] || "").split(/\.\s*Needs:/)[0].trim(), sent: today(), pinc: pinc ? "Y" : "N", permit: permit, insp: "" }; try { fetch(VERIFY, { method: "POST", body: new URLSearchParams({ c: C.slug, action: "save", k: KEY, q: r[1], row: o.row, pinc: info.pinc, permit: permit, insp: "", info: JSON.stringify(info) }) }); } catch(e){} }
