@@ -64,8 +64,8 @@ var BUNDLES = [
  { name: "Shop", who: "Small contractors (owner + a few crews). The basic package.", price: "Setup $500 · $249-349/month (to confirm with pilots)",
    apps: [
    { n: "Foreman phone app", s: "live", what: "One home-screen icon for the foreman. Tiles: Extra work, Order parts, Delay / redo, Site walk.", pages: [["crew.html","Foreman home",0]], runs: "Nothing runs by itself. Each tile opens its form.", tabs: "-" },
-   { n: "Extra work (change orders)", s: "live", what: "Foreman says what extra work he did. Owner gets an email and taps Accept, Send back or Decline. Friday: one billing summary of all approved extras.", pages: [["index.html","Foreman: send extra",0]], runs: "2. Change order capture · 2b. Approval · 1b. Friday billing summary (Fridays, noon)", tabs: "Change order log" },
-   { n: "Parts orders", s: "live", what: "Foreman lists parts by voice or text. Approver checks them. A PO number is made in the client's own format and the order is emailed to the store.", pages: [["order.html","Foreman: order parts",0],["review.html","Approver: review orders",1]], runs: "5. Parts orders · 5b. Evening summary to approver (7 pm)", tabs: "Parts Setup, Stores, Orders, Order Lines, Parts List" },
+   { n: "Extra work (change orders)", s: "live", what: "Foreman says what extra work he did. Owner gets an email and taps Accept, Send back or Decline. Approved extras are listed in the app under Money, Extras.", pages: [["index.html","Foreman: send extra",0]], runs: "2. Change order capture · 2b. Approval · 1b. Friday billing summary (Fridays, noon)", tabs: "Change order log" },
+   { n: "Parts orders", s: "live", what: "Foreman lists parts by voice or text. Approver checks them. A PO number is made in the client's own format and the owner emails the order to the store from his own email.", pages: [["order.html","Foreman: order parts",0],["review.html","Approver: review orders",1]], runs: "5. Parts orders · 5b. Evening summary to approver (7 pm)", tabs: "Parts Setup, Stores, Orders, Order Lines, Parts List" },
    { n: "Delays and rework", s: "live", what: "Foreman logs a delay or redo and what the crew did instead. Owner sees totals per project, sends a delay notice to the GC, and gets a close-out report for extra billing.", pages: [["delay.html","Foreman: log a delay",0],["delays.html","Owner: delays",1]], runs: "7. Delay app", tabs: "Delays" },
    { n: "Site-walk quotes", s: "live", what: "Foreman walks the site, adds notes and photos. AI drafts the quote (no prices). Owner adds prices and sends it to the customer.", pages: [["quote.html","Foreman: site walk",0],["quotes.html","Owner: price and send",1]], runs: "8. Site-walk quotes", tabs: "Quotes" },
    { n: "Daily report to timesheet", s: "live", what: "Foreman's daily report becomes timesheet lines.", pages: [], runs: "1a. Daily report to timesheet", tabs: "Timesheet" },
@@ -101,7 +101,7 @@ var BUNDLES = [
 /* [id, name, what it does / sends, when, on, errors, group] */
 var ENGINE = [
  [7163597,"1a. Daily report to timesheet","Foreman report -> timesheet lines","When a report comes in",1,0,"Client apps"],
- [7163622,"1b. Friday billing summary","Email to the owner: approved extras to bill","Fridays, noon",1,0,"Client apps"],
+ [7163622,"1b. Friday billing summary","OFF (Dec 21): approved extras are in the app, Money > Extras","Off",0,0,"Client apps"],
  [7163574,"2. Change order capture","Foreman extra -> CO log -> email to owner/PM","When sent",1,0,"Client apps"],
  [7179680,"2b. Change order approval","Owner Accept / Send back / Decline","When tapped",1,0,"Client apps"],
  [7163646,"3. Crew ticket expiry alert","Monday email to each owner: crew tickets expiring (all clients)","Mondays 5 am",1,0,"Client apps"],
