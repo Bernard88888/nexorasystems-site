@@ -59,8 +59,7 @@ def main():
                 open(p, "w", encoding="utf-8").write(t)
                 changed += 1
     print(f"Made {slug}/ for {company} ({changed} files updated).")
-    print(f"Owner (Office): https://nexorasystems.one/{slug}/office.html?k=<owner key>")
-    print(f"Foremen (Crew): https://nexorasystems.one/{slug}/crew.html")
+    print(f"Owner app: https://nexorasystems.one/{slug}/app.html?k=<owner key>")
     print(f"Foreman app: https://nexorasystems.one/foreman/{slug}/")
 
 
