@@ -928,13 +928,26 @@ function form(arg){
 }
 /* GC's OK on an extra: signed on the foreman's phone, or by a link he texts or emails (page: /ok/). r[20] = the answer, r[21] = the link code. */
 function gcCode(){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789", b = new Uint8Array(20), o = ""; crypto.getRandomValues(b); for(var i = 0; i < 20; i++) o += a[b[i] % a.length]; return o; }
-function gcBtns(a){ return '<div class="gcb"><button class="btn s" data-go="gcask" data-a="text|' + a + '">' + ic("phone") + 'Text the GC</button><button class="btn s" data-go="gcask" data-a="email|' + a + '">' + ic("mail") + 'Email the GC</button></div><div class="hint">Opens your own app with the message ready. He taps the link, prints his name, then Approve or Decline.</div>'; }
+function gcFrom(a){ var p = String(a).split("|"), o = p[0] === "row" ? M.extras.filter(function(x){ return x.row === +p[1]; })[0] : null; return o ? { t: o.r[21], job: o.r[2] } : GCLAST; }
+function gcTo(job){ var j = jobByName(job); return store("nx_gcto_" + job) || (ROLE === "owner" ? store("nx_gc_" + job) || (j && j.r[3]) || "" : ""); }
+var GCPICK = !!(navigator.contacts && navigator.contacts.select && window.ContactsManager);   /* Android only: iPhone doesn't let web apps open the contact list */
+function gcBtns(a){ return '<div class="gcb"><label for="gc-to">GC\u2019s cell number or email</label><input id="gc-to" autocomplete="off" autocapitalize="off" placeholder="780 555 0123 or dave@gc.com" value="' + esc(gcTo(gcFrom(a).job)) + '">' +
+  (GCPICK ? '<button class="btn s" data-keep data-go="gcpick">' + ic("hire") + 'Pick from contacts</button>' : '') +
+  '<div class="gcb2"><button class="btn s" data-keep data-go="gcask" data-a="text|' + a + '">' + ic("phone") + 'Text</button><button class="btn s" data-keep data-go="gcask" data-a="email|' + a + '">' + ic("mail") + 'Email</button></div><div class="hint">' + GCHINT + '</div></div>'; }
+var GCHINT = "Your text or email opens with the message ready. Box empty? Pick the GC there from your contacts, then tap Send.";
+function gcPick(btn){ var box = btn.closest(".gcb"), h = box.querySelector(".hint");
+  navigator.contacts.select(["name", "tel", "email"], { multiple: false }).then(function(l){ var c = l && l[0]; if(!c) return;
+    var v = (c.tel && c.tel[0]) || (c.email && c.email[0]) || ""; h.classList.toggle("bad", !v);
+    if(v) box.querySelector("input").value = v; h.textContent = v ? ((c.name && c.name[0]) || "Contact") + " picked. Now tap Text or Email." : "That contact has no number or email.";
+  }).catch(function(){ h.textContent = "Couldn\u2019t open your contacts. Type the number, or tap Text and pick him there."; h.classList.add("bad"); }); }
 var GCLAST = null;
-function gcAsk(how, x){
+function gcAsk(how, x, btn){
+  var box = btn.closest(".gcb"), to = box.querySelector("input").value.trim(), hint = box.querySelector(".hint"), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to), tel = to.replace(/(?!^\+)\D/g, ""), isTel = !/[a-z@]/i.test(to) && tel.replace(/\D/g, "").length >= 10;
+  if(to && !mail && !isTel){ hint.textContent = "Check the number (10 digits) or the email, or clear the box."; hint.classList.add("bad"); return; }
+  hint.textContent = GCHINT; hint.classList.remove("bad"); if(to) store("nx_gcto_" + x.job, to);
   var url = location.origin + "/ok/?c=" + encodeURIComponent(C.slug) + "&t=" + x.t + (DEMO ? "&demo=1" : ""), me = store("nxf_name");
   var txt = "Hi, " + (me ? "it\u2019s " + me + " from " + M.company : "it\u2019s " + M.company) + ". Please check this extra at " + x.job + " and tap Approve or Decline: " + url;
-  var j = jobByName(x.job), to = ROLE === "owner" ? store("nx_gc_" + x.job) || (j && j.r[3]) || "" : "";
-  location.href = how === "text" ? "sms:?&body=" + encodeURIComponent(txt) : "mailto:" + encodeURIComponent(to).replace("%40", "@") + "?subject=" + encodeURIComponent("Extra work to OK - " + x.job) + "&body=" + encodeURIComponent(txt);
+  location.href = how === "email" ? "mailto:" + (mail ? encodeURIComponent(to).replace("%40", "@") : "") + "?subject=" + encodeURIComponent("Extra work to OK - " + x.job) + "&body=" + encodeURIComponent(txt) : "sms:" + (isTel ? tel : "") + "?&body=" + encodeURIComponent(txt);
 }
 function extraForm(fj, arg){
   var delay = extraKind === "Delay";
@@ -944,7 +957,7 @@ function extraForm(fj, arg){
         '<label for="f-note">What happened?</label><textarea id="f-note" placeholder="Example: Inspector didn’t show. 3 of us waited 2 hours, then moved to level 2."></textarea>' +
         '<label for="f-instead">What did the crew do instead?</label><input id="f-instead" placeholder="Example: pulled wire in corridor 2">'
       : '<label for="f-note">What extra work did you do?</label><textarea id="f-note" placeholder="Example: Moved 6 pot lights at the food court. The super asked, not on the drawings. 2 of us, 5 hours. Used 40 ft of 14/2."></textarea><div class="hint">' + ic("mic").replace("<svg", '<svg style="width:15px;height:15px;vertical-align:-3px"') + ' Tap the microphone on your keyboard and just talk: what, where, how many guys and hours, material, who asked.</div>' +
-        '<label for="f-gcn">Is the GC there? He can OK it now (optional)</label><input id="f-gcn" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Print name"><div class="gcc" id="f-gca"><button type="button" data-v="approve" aria-pressed="false"><i></i>Approve</button><button type="button" data-v="decline" aria-pressed="false"><i></i>Decline</button></div><div class="hint">Not there? Tap Send, then text or email it to him.</div>') +
+        '<label for="f-gcn">Is the GC there? He can OK it now (optional)</label><input id="f-gcn" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Print name"><div class="gcc" id="f-gca"><button type="button" data-v="approve" aria-pressed="false"><i></i>Approve</button><button type="button" data-v="decline" aria-pressed="false"><i></i>Decline</button></div><div class="hint">Not there? Tap Send, then text or email it to him on the next screen.</div>') +
     nameField() + '</div><div class="msg"></div><div class="foot"><button class="btn p" id="f-go">' + ic("send") + 'Send</button></div>';
   return { html: h, wire: function(root){ optWire(root); var fixing = !delay && REFIX ? REFIX : null; REFIX = null; var gca = root.querySelector("#f-gca"); if(gca) gca.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ var was = b.classList.contains("on"); gca.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); if(!was){ b.classList.add("on"); b.setAttribute("aria-pressed", "true"); } }; }); if(PREFILL && !delay){ root.querySelector("#f-note").value = PREFILL + "\n"; } PREFILL = null; var tp = root.querySelector("#f-type"); if(tp) tp.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ tp.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); }; });
     root.querySelector("#f-go").onclick = function(){
@@ -1124,7 +1137,7 @@ var ACT = {
   custs: function(){ push(custsView); }, qstore: function(r){ storeSheet(r); }, closed: function(){ push(closedView); },
   jseg: function(s){ jobSeg = s; draw(); },
   jfilter: function(a){ var p = a.split("|"); JF[p[0]] = JF[p[0]] === p[1] ? "" : p[1]; JMORE[p[0]] = false; draw(); }, jmore: function(id){ JMORE[id] = true; draw(); }, xfilter: function(k){ XF = XF === k ? "" : k; draw(); },
-  gcask: function(a){ var p = a.split("|"), o = p[1] === "row" ? M.extras.filter(function(x){ return x.row === +p[2]; })[0] : null; gcAsk(p[0], o ? { t: o.r[21], job: o.r[2] } : GCLAST); },
+  gcask: function(a, btn){ var i = a.indexOf("|"); gcAsk(a.slice(0, i), gcFrom(a.slice(i + 1)), btn); }, gcpick: function(a, btn){ gcPick(btn); },
   gcsheet: function(row){ var o = M.extras.filter(function(x){ return x.row === +row; })[0]; openSheet('<h3>Get the GC\u2019s OK</h3><div class="hint" style="margin:0 0 12px">' + esc(o.r[4] || "Extra work") + '</div>' + gcBtns("row|" + row)); },
   refix: function(a){ var p = a.split("|"), o = M.extras.filter(function(x){ return x.row === +p[1]; })[0]; PREFILL = o ? (o.r[4] || "") : null; REFIX = o || null; extraKind = "Extra work"; push(form, "extra|" + p[0]); }, mseg: function(s){ monSeg = s; draw(); }, bseg: function(s){ bidSeg = s; draw(); },
   cday: function(d){ calD = +d; draw(); }, cmon: function(n){ calM += +n; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } var now = new Date(); calD = (calY === now.getFullYear() && calM === now.getMonth()) ? now.getDate() : 1; draw(); },
