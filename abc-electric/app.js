@@ -74,7 +74,7 @@ function buildOwner(R){
   var m = {
     company: P["Company name"] || S.company_name || C.company, rates: ratesOf(S), markup: num(S.markup_pct), markupSet: String(S.markup_pct || "").trim() !== "", setRows: V(R, 0),
     approver: P["Approver name"] || "Owner", settings: S, parts: P, gp: G,
-    extras: rowsOf(V(R, 2), 20), delays: rowsOf(V(R, 3), 14), orders: rowsOf(V(R, 4), 17), quotes: rowsOf(V(R, 5), 15),
+    extras: rowsOf(V(R, 2), 22), delays: rowsOf(V(R, 3), 14), orders: rowsOf(V(R, 4), 17), quotes: rowsOf(V(R, 5), 15),
     jobs: rowsOf(V(R, 6), 16).filter(function(o){ return o.r[1]; }), inv: rowsOf(V(R, 7), 20).filter(function(o){ return o.r[0]; }),
     bids: rowsOf(V(R, 9), 12).filter(function(o){ return (o.r[3] || o.r[4]) && !/supplier quote/i.test(o.r[1]); }),
     subs: rowsOf(V(R, 10), 13).filter(function(o){ return o.r[0]; }), tickets: rowsOf(V(R, 11), 6).filter(function(o){ return o.r[0]; }),
@@ -85,10 +85,10 @@ function buildOwner(R){
 }
 function buildField(R){
   var jobs = V(R, 1).map(function(r, i){ return { row: i + 2, r: [r[0] || "", r[1] || "", r[2] || "", "", "", "", (V(R, 2)[i] || [])[0] || ""] }; }).filter(function(o){ return o.r[1]; });
-  var coS = V(R, 4), ordPO = V(R, 7);
+  var coS = V(R, 4), ordPO = V(R, 7), gcS = V(R, 10);
   return { company: (V(R, 0)[0] || [])[0] || C.company,
     jobs: jobs,
-    extras: rowsOf(V(R, 3), 5).map(function(o){ o.r[13] = (coS[o.row - 2] || [])[0] || ""; return o; }),
+    extras: rowsOf(V(R, 3), 5).map(function(o){ o.r[13] = (coS[o.row - 2] || [])[0] || ""; o.r[20] = (gcS[o.row - 2] || [])[0] || ""; o.r[21] = (gcS[o.row - 2] || [])[1] || ""; return o; }),
     delays: rowsOf(V(R, 5), 5), orders: rowsOf(V(R, 6), 9).map(function(o){ o.r[10] = (ordPO[o.row - 2] || [])[0] || ""; return o; }),
     foremen: V(R, 8).map(function(r){ return r[0]; }), stores: V(R, 9).filter(function(r){ return r && r[0]; }).map(function(r){ return [r[0]]; }) };
 }
@@ -145,7 +145,7 @@ function item(o){ return '<button class="item" data-go="' + o.go + '" data-a="' 
   (o.r || o.chip ? '<span class="ir">' + (o.r ? '<b>' + esc(o.r) + '</b>' : '') + (o.chip ? '<span class="chip ' + (o.cc || "n") + '">' + esc(o.chip) + '</span>' : '') + '</span>' : '') + ic("chev", "chev") + '</button>'; }
 function card(items, empty){ return items.length ? '<div class="wrap"><div class="card">' + items.join("") + '</div></div>' : '<div class="wrap"><div class="empty">' + empty + '</div></div>'; }
 function kvs(list){ return list.filter(function(x){ return x[1] !== "" && x[1] != null; }).map(function(x){ return '<div class="kv"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join(""); }
-function done(msg, then){ push(function(){ return { html: '<div class="done"><span class="ok">' + ic("check") + '</span><h2>Done</h2><p>' + esc(msg) + '</p></div><div class="wrap"><button class="btn s" data-go="afterDone">Back</button></div>' }; }); ACT.afterDone = function(){ S.stack = []; if(then) then(); draw(); reload(); }; }
+function done(msg, then, extra){ push(function(){ return { html: '<div class="done"><span class="ok">' + ic("check") + '</span><h2>Done</h2><p>' + esc(msg) + '</p></div><div class="wrap">' + (extra || "") + '<button class="btn ' + (extra ? "p" : "s") + '" data-go="afterDone">Back</button></div>' }; }); ACT.afterDone = function(){ S.stack = []; if(then) then(); draw(); reload(); }; }
 function busy(btn, on, txt){ if(!btn) return; btn.disabled = on; if(txt) btn.setAttribute("data-t", btn.innerHTML), btn.textContent = txt; else if(!on && btn.getAttribute("data-t")) btn.innerHTML = btn.getAttribute("data-t"); }
 function msg(root, t, good){ var e = root.querySelector(".msg"); if(!e) return; e.textContent = t; e.className = "msg on " + (good ? "good" : "bad"); }
 
@@ -337,7 +337,7 @@ function extraView(row){
     billed: ["g", "Billed", "It's on an invoice."], no: /resent/i.test(r[13]) ? ["n", "Fixed and resent", "A corrected extra was sent. This one is closed."] : ["n", "Declined" + (r[16] ? " by " + r[16] : ""), r[18] || "Not paid as an extra."] }[grp];
   var h = head(r[1] || "Extra work") + '<div class="xban ' + banner[0] + '"><b>' + esc(banner[1]) + '</b><span>' + esc(banner[2]) + '</span></div>';
   h += '<div class="wrap"><div class="block co"><div class="cohead"><span>' + esc(r[1] || "Extra") + '</span><span>' + esc(nice(r[0])) + '</span></div><h2 class="cot">' + esc(r[4] || "Extra work") + '</h2><div class="coj">' + esc(j ? j.r[1] : r[2]) + (j && j.r[2] ? ' · ' + esc(j.r[2]) : '') + '</div>' +
-    (r[15] ? '<div class="said"><small>What ' + esc(r[3] || "the crew") + ' said</small>' + esc(r[15]) + '</div>' : '') + '</div></div>';
+    (r[20] ? '<div class="flag ' + (/^declin/i.test(r[20]) ? "r" : "g") + '">GC: ' + esc(r[20]) + '</div>' : r[21] && grp === "wait" ? '<div class="flag a">No GC OK yet</div>' : '') + (r[15] ? '<div class="said"><small>What ' + esc(r[3] || "the crew") + ' said</small>' + esc(r[15]) + '</div>' : '') + '</div></div>';
   if(own){
     h += lbl("Price") + '<div class="wrap"><div class="block pbox">' +
       '<div class="pr"><span>Labour<small>' + (hrs ? hrs + " h × " + money2(rate) + "/h" : '<em>Hours not given</em>') + '</small></span><b>' + money2(lab) + '</b></div>' +
@@ -345,7 +345,8 @@ function extraView(row){
       '<div class="pr tot"><span>Total for the customer</span><b>' + money2(total) + '</b></div>' +
       (!hrs && grp === "wait" ? '<div class="flag a" style="margin-top:10px">No hours were given, so labour is $0. Send it back and ask for the hours.</div>' : '') + '</div></div>';
   }
-  h += lbl("Details") + '<div class="wrap"><div class="block" style="padding-top:4px;padding-bottom:4px">' + kvs([["Asked for by", r[8]], ["Done by", (r[3] || "") + (r[5] ? " (crew of " + r[5] + ")" : "")], ["Material used", r[7]]]) + (miss ? '<div class="flag a">Missing: ' + esc(miss) + '</div>' : '') + '</div></div>';
+  h += lbl("Details") + '<div class="wrap"><div class="block" style="padding-top:4px;padding-bottom:4px">' + kvs([["Asked for by", r[8]], ["Done by", (r[3] || "") + (r[5] ? " (crew of " + r[5] + ")" : "")], ["Material used", r[7]], ["GC\u2019s OK", r[20] || (r[21] ? "Not yet" : "")]]) + (miss ? '<div class="flag a">Missing: ' + esc(miss) + '</div>' : '') + '</div></div>';
+  if(r[21] && !r[20] && grp !== "no") h += '<div class="wrap">' + gcBtns("row|" + o.row) + '</div>';
   var hist = [["Sent", (r[3] || "The crew") + " sent it", r[0], "b"]];
   if((r[17] || grp === "back") && grp !== "wait") hist.push([grp === "back" ? "Sent back" : grp === "no" ? "Declined" : "Approved", (r[16] || "The owner") + (grp === "back" ? " sent it back" : grp === "no" ? " declined it" : " approved it") + ((r[18] || st[2]) && grp !== "bill" ? ': "' + (r[18] || st[2]) + '"' : ""), String(r[17] || "").slice(0, 10), grp === "back" ? "r" : grp === "no" ? "n" : "g"]);
   if(grp === "billed") hist.push(["Billed", "Put on an invoice", "", "g"]);
@@ -925,6 +926,16 @@ function form(arg){
   if(k === "walk") return walkForm();
   if(k === "invoice") return invoiceForm(fj);
 }
+/* GC's OK on an extra: signed on the foreman's phone, or by a link he texts or emails (page: /ok/). r[20] = the answer, r[21] = the link code. */
+function gcCode(){ var a = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789", b = new Uint8Array(20), o = ""; crypto.getRandomValues(b); for(var i = 0; i < 20; i++) o += a[b[i] % a.length]; return o; }
+function gcBtns(a){ return '<div class="gcb"><button class="btn s" data-go="gcask" data-a="text|' + a + '">' + ic("phone") + 'Text the GC</button><button class="btn s" data-go="gcask" data-a="email|' + a + '">' + ic("mail") + 'Email the GC</button></div><div class="hint">Opens your own app with the message ready. He taps the link, prints his name, then Approve or Decline.</div>'; }
+var GCLAST = null;
+function gcAsk(how, x){
+  var url = location.origin + "/ok/?c=" + encodeURIComponent(C.slug) + "&t=" + x.t + (DEMO ? "&demo=1" : ""), me = store("nxf_name");
+  var txt = "Hi, " + (me ? "it\u2019s " + me + " from " + M.company : "it\u2019s " + M.company) + ". Please check this extra at " + x.job + " and tap Approve or Decline: " + url;
+  var j = jobByName(x.job), to = ROLE === "owner" ? store("nx_gc_" + x.job) || (j && j.r[3]) || "" : "";
+  location.href = how === "text" ? "sms:?&body=" + encodeURIComponent(txt) : "mailto:" + encodeURIComponent(to).replace("%40", "@") + "?subject=" + encodeURIComponent("Extra work to OK - " + x.job) + "&body=" + encodeURIComponent(txt);
+}
 function extraForm(fj, arg){
   var delay = extraKind === "Delay";
   var h = head("Extra work or delay") + '<div class="f"><div class="seg" style="margin:6px 0 0">' + ["Extra work", "Delay"].map(function(s){ return '<button data-go="ekind" data-a="' + s + '|' + esc(arg) + '" class="' + (s === extraKind ? "on" : "") + '">' + s + '</button>'; }).join("") + '</div>' + jobPickHtml(fj) +
@@ -932,22 +943,26 @@ function extraForm(fj, arg){
         '<div class="seg" style="margin:14px 0 0" id="f-type"><button class="on" data-v="Delay">Time lost</button><button data-v="Rework">Had to redo work</button></div>' +
         '<label for="f-note">What happened?</label><textarea id="f-note" placeholder="Example: Inspector didn’t show. 3 of us waited 2 hours, then moved to level 2."></textarea>' +
         '<label for="f-instead">What did the crew do instead?</label><input id="f-instead" placeholder="Example: pulled wire in corridor 2">'
-      : '<label for="f-note">What extra work did you do?</label><textarea id="f-note" placeholder="Example: Moved 6 pot lights at the food court. The super asked, not on the drawings. 2 of us, 5 hours. Used 40 ft of 14/2."></textarea><div class="hint">' + ic("mic").replace("<svg", '<svg style="width:15px;height:15px;vertical-align:-3px"') + ' Tap the microphone on your keyboard and just talk: what, where, how many guys and hours, material, who asked.</div>') +
+      : '<label for="f-note">What extra work did you do?</label><textarea id="f-note" placeholder="Example: Moved 6 pot lights at the food court. The super asked, not on the drawings. 2 of us, 5 hours. Used 40 ft of 14/2."></textarea><div class="hint">' + ic("mic").replace("<svg", '<svg style="width:15px;height:15px;vertical-align:-3px"') + ' Tap the microphone on your keyboard and just talk: what, where, how many guys and hours, material, who asked.</div>' +
+        '<label for="f-gcn">Is the GC there? He can OK it now (optional)</label><input id="f-gcn" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Print name"><div class="gcc" id="f-gca"><button type="button" data-v="approve" aria-pressed="false"><i></i>Approve</button><button type="button" data-v="decline" aria-pressed="false"><i></i>Decline</button></div><div class="hint">Not there? Tap Send, then text or email it to him.</div>') +
     nameField() + '</div><div class="msg"></div><div class="foot"><button class="btn p" id="f-go">' + ic("send") + 'Send</button></div>';
-  return { html: h, wire: function(root){ optWire(root); var fixing = !delay && REFIX ? REFIX : null; REFIX = null; if(PREFILL && !delay){ root.querySelector("#f-note").value = PREFILL + "\n"; } PREFILL = null; var tp = root.querySelector("#f-type"); if(tp) tp.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ tp.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); }; });
+  return { html: h, wire: function(root){ optWire(root); var fixing = !delay && REFIX ? REFIX : null; REFIX = null; var gca = root.querySelector("#f-gca"); if(gca) gca.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ var was = b.classList.contains("on"); gca.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); if(!was){ b.classList.add("on"); b.setAttribute("aria-pressed", "true"); } }; }); if(PREFILL && !delay){ root.querySelector("#f-note").value = PREFILL + "\n"; } PREFILL = null; var tp = root.querySelector("#f-type"); if(tp) tp.querySelectorAll("button").forEach(function(b){ b.onclick = function(){ tp.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); }); b.classList.add("on"); }; });
     root.querySelector("#f-go").onclick = function(){
       var btn = this, job = jobOf(root, fj), name = root.querySelector("#f-name").value.trim(), note = root.querySelector("#f-note").value.trim();
       if(!note) return msg(root, delay ? "Say what happened." : "Say what extra work you did.", false);
       if(!job) return msg(root, "Pick the job.", false);
       if(!name) return msg(root, "Add your name.", false);
+      var gcn = delay ? "" : root.querySelector("#f-gcn").value.trim(), gon = delay ? null : root.querySelector("#f-gca .on"), gans = gon ? gon.getAttribute("data-v") : "", gct = delay ? "" : gcCode();
+      if(gans && gcn.length < 2) return msg(root, "The GC needs to print his name.", false);
+      if(gcn && !gans) return msg(root, "Tap Approve or Decline under the GC\u2019s name, or clear his name.", false);
       store("nxf_name", name); store("nxf_job", job); busy(btn, true, "Sending…");
       var req = delay ? post(H.delay, { action: "submit", type: tp.querySelector(".on").getAttribute("data-v"), cause: pick(root, "f-cause"), trade: "", note: note, instead: (root.querySelector("#f-instead").value || "").trim(), job: job, foreman: name })
-                      : post(H.co, { job: job, foreman: name, note: note, photo_url: "", pm: pmOf(job) });
+                      : post(H.co, { job: job, foreman: name, note: note, photo_url: "", pm: pmOf(job), gct: gct, gc_name: gcn, gc_ans: gans });
       (DEMO ? Promise.resolve({ ok: true }) : req).then(function(d){ busy(btn, false); if(d && d.ok === false) throw 0;
         if(fixing && !DEMO) post(H.approve, { action: "resent", co: fixing.r[1], row: fixing.row }).catch(function(){});
         if(fixing){ fixing.r[13] = "Resent as a new extra"; }
         if(!SOLO) textOwner(delay ? "delay" : "extra", name, job);
-        done(delay ? "The delay is on the job record with the date and the reason." + (SOLO ? "" : " The owner has it.") : SOLO ? "Your extra is logged. Approve it in Today to put it on the billing list." : "Sent. The owner or PM gets it now to approve. You’ll see it under Sent."); })
+        done(delay ? "The delay is on the job record with the date and the reason." + (SOLO ? "" : " The owner has it.") : SOLO ? "Your extra is logged. Approve it in Today to put it on the billing list." : "Sent. The owner or PM gets it now to approve. You’ll see it under Sent.", null, delay ? "" : gans ? '<div class="flag ' + (gans === "approve" ? "g" : "r") + '" style="margin:0 0 12px">' + (gans === "approve" ? "Approved" : "Declined") + ' by ' + esc(gcn) + '</div>' : (GCLAST = { t: gct, job: job }, gcBtns("last") + '<div style="height:12px"></div>')); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and tap Send again. Your note is still here.", false); });
     }; } };
 }
@@ -1081,14 +1096,14 @@ TABS.fjobs = function(){
 };
 TABS.sent = function(){
   var me = store("nxf_name").toLowerCase(), mine = function(n){ return !me || String(n || "").toLowerCase().indexOf(me) >= 0; }, out = [];
-  M.extras.forEach(function(o){ if(mine(o.r[3])) out.push([o.r[0], "extra", o.r[4] || "Extra work", o.r[2], o.r[13]]); });
+  M.extras.forEach(function(o){ if(mine(o.r[3])) out.push([o.r[0], "extra", o.r[4] || "Extra work", o.r[2], o.r[13], o.r[20], o.r[21] && !o.r[20] && !/declin|resent|sent back/i.test(o.r[13]) ? o.row : 0]); });
   M.delays.forEach(function(o){ if(mine(o.r[2])) out.push([o.r[0], "delay", (o.r[3] || "Delay") + (o.r[4] ? " · " + o.r[4] : ""), o.r[1], "Logged"]); });
   M.orders.forEach(function(o){ if(mine(o.r[4])) out.push([String(o.r[1]).slice(0, 10), "parts", "Parts · " + (o.r[6] || ""), o.r[3], o.r[2] + (o.r[10] ? " · PO " + o.r[10] : "")]); });
   out.sort(function(a, b){ return String(b[0]).localeCompare(String(a[0])); });
   var st = function(s){ return /approved|sent to|ordered|^po|billed/i.test(s) ? ["g", "Approved"] : /declin/i.test(s) ? ["r", "Declined"] : /resent/i.test(s) ? ["n", "Fixed and resent"] : /sent back/i.test(s) ? ["a", "Sent back: fix it"] : /pending/i.test(s) ? ["a", "Waiting for OK"] : ["n", s || "Logged"]; };
   var h = bigTitle("Sent", { p: me ? "What you sent and where it’s at" : "Everything the crew sent" }) + '<div style="height:12px"></div>' + (out.length ? '<div class="wrap"><div class="card">' + out.slice(0, 60).map(function(x){ var k = KIND[x[1]] || KIND.extra, s = st(x[4]);
     var w = /sent back/i.test(x[4]) && !/resent/i.test(x[4]) ? whyOf(x[4]) : "";
-    return '<div class="item tall"><span class="av ' + k[1] + '">' + ic(k[0]) + '</span><span class="it"><b>' + esc(x[2]) + '</b><span class="sl"><span class="chip ' + s[0] + '">' + esc(s[1]) + '</span>' + esc(x[3] + " · " + nice(x[0])) + '</span>' + (w ? '<span class="why">' + esc(w) + '</span>' : '') + '</span></div>'; }).join("") + '</div></div>' : '<div class="wrap"><div class="empty">Nothing sent yet.</div></div>');
+    return '<div class="item tall"><span class="av ' + k[1] + '">' + ic(k[0]) + '</span><span class="it"><b>' + esc(x[2]) + '</b><span class="sl"><span class="chip ' + s[0] + '">' + esc(s[1]) + '</span>' + esc(x[3] + " · " + nice(x[0])) + '</span>' + (w ? '<span class="why">' + esc(w) + '</span>' : '') + (x[5] ? '<span class="gcl ' + (/^declin/i.test(x[5]) ? "r" : "g") + '">GC: ' + esc(x[5]) + '</span>' : x[6] ? '<button class="linkb gcl" data-go="gcsheet" data-a="' + x[6] + '">Get the GC\u2019s OK</button>' : '') + '</span></div>'; }).join("") + '</div></div>' : '<div class="wrap"><div class="empty">Nothing sent yet.</div></div>');
   return { html: h };
 };
 
@@ -1109,6 +1124,8 @@ var ACT = {
   custs: function(){ push(custsView); }, qstore: function(r){ storeSheet(r); }, closed: function(){ push(closedView); },
   jseg: function(s){ jobSeg = s; draw(); },
   jfilter: function(a){ var p = a.split("|"); JF[p[0]] = JF[p[0]] === p[1] ? "" : p[1]; JMORE[p[0]] = false; draw(); }, jmore: function(id){ JMORE[id] = true; draw(); }, xfilter: function(k){ XF = XF === k ? "" : k; draw(); },
+  gcask: function(a){ var p = a.split("|"), o = p[1] === "row" ? M.extras.filter(function(x){ return x.row === +p[2]; })[0] : null; gcAsk(p[0], o ? { t: o.r[21], job: o.r[2] } : GCLAST); },
+  gcsheet: function(row){ var o = M.extras.filter(function(x){ return x.row === +row; })[0]; openSheet('<h3>Get the GC\u2019s OK</h3><div class="hint" style="margin:0 0 12px">' + esc(o.r[4] || "Extra work") + '</div>' + gcBtns("row|" + row)); },
   refix: function(a){ var p = a.split("|"), o = M.extras.filter(function(x){ return x.row === +p[1]; })[0]; PREFILL = o ? (o.r[4] || "") : null; REFIX = o || null; extraKind = "Extra work"; push(form, "extra|" + p[0]); }, mseg: function(s){ monSeg = s; draw(); }, bseg: function(s){ bidSeg = s; draw(); },
   cday: function(d){ calD = +d; draw(); }, cmon: function(n){ calM += +n; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } var now = new Date(); calD = (calY === now.getFullYear() && calM === now.getMonth()) ? now.getDate() : 1; draw(); },
   form: function(a){ extraKind = "Extra work"; push(form, a); },

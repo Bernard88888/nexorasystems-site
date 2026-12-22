@@ -257,3 +257,13 @@ body.off{padding-top:52px}
 .rpick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .rp{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #C9D2CC;background:#fff;font-weight:700;font-size:14px;color:var(--ink)}
 .rp.on{border-color:var(--accent);background:var(--accent-soft,#E1F0E7);color:var(--accent)}
+
+/* GC's OK on extras */
+.gcc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.gcc button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;border-radius:14px;background:#fff;font-weight:800;font-size:16px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.gcc i{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px var(--soft);display:grid;place-items:center;font-style:normal;font-size:17px;line-height:1;color:#fff}
+.gcc .on[data-v=approve]{background:var(--accent-2);color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}.gcc .on[data-v=approve] i{background:var(--accent);box-shadow:none}
+.gcc .on[data-v=decline]{background:var(--red-2);color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}.gcc .on[data-v=decline] i{background:var(--red);box-shadow:none}
+.gcc .on i::after{content:"\2713"}
+.gcb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.gcb .btn{font-size:15px}
+.gcl{display:block;margin-top:6px;font-size:13px;font-weight:800;text-align:left;white-space:normal!important;overflow:visible!important}.gcl.g{color:var(--accent)}.gcl.r{color:var(--red)}button.gcl{min-height:36px}
