@@ -42,7 +42,7 @@ function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
 function initials(s){ return String(s || "").split(/\s+/).filter(function(w){ return /[A-Za-z]/.test(w); }).slice(0,2).map(function(w){ return w[0]; }).join("").toUpperCase() || "··"; }
 function store(k, v){ try { if(v === undefined) return localStorage.getItem(k) || ""; localStorage.setItem(k, v); } catch(e){ return ""; } }
 function post(hook, data){ var b = new URLSearchParams(data); if(!b.has("client")) b.set("client", C.slug); if(KEY && !b.has("k")) b.set("k", KEY);
-  return fetch(hook, { method: "POST", body: b }).then(function(r){ return r.json().catch(function(){ return { ok: r.ok }; }); }); }
+  return fetch(hook, { method: "POST", body: b, keepalive: String(b).length < 50000 }).then(function(r){ return r.json().catch(function(){ return { ok: r.ok }; }); }); }
 function toast(t){ var e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
 function textOwner(kind, who, job){ if(DEMO) return; try { post(H.text, { kind: kind, who: who || "", job: job || "" }); } catch(e){} }
 
@@ -131,7 +131,7 @@ function draw(anim){
   var top = S.stack[S.stack.length - 1], v = top ? top.fn(top.arg) : TABS[S.tab]();
   app.innerHTML = '<div class="' + (anim ? "slide" : "") + '">' + v.html + '</div>';
   window.scrollTo(0, 0);
-  var full = v.html.indexOf('class="foot"') >= 0; document.body.classList.toggle("full", full); app.classList.toggle("full", full);
+  var full = /class="foot[ "]/.test(v.html); document.body.classList.toggle("full", full); app.classList.toggle("full", full);
   wire(app);
   var b = app.querySelector(".back"); if(b) b.onclick = pop;
   if(v.wire) v.wire(app);
@@ -368,6 +368,8 @@ function lineEdit(l){ var t = LTAG[l.match] || LTAG["new"];
   return '<div class="pl"><div class="pl1"><input class="qty" inputmode="decimal" value="' + esc(l.qty) + '" aria-label="Quantity"><input class="unit" value="' + esc(l.unit) + '" aria-label="Unit"><button class="del" aria-label="Remove">' + ic("x") + '</button></div>' +
     '<input class="desc" value="' + esc(l.desc) + '" placeholder="Description" aria-label="Description"><div class="pl1"><input class="sup" value="' + esc(l.sup) + '" placeholder="Store part #" aria-label="Store part number"><input class="mfr" value="' + esc(l.mfr) + '" placeholder="Mfr part #" aria-label="Manufacturer part number"></div>' +
     '<span class="chip ' + t[0] + '">' + t[1] + '</span>' + (l.said ? '<span class="pls">said "' + esc(l.said) + '"' + (l.note ? " · " + esc(l.note) : "") + '</span>' : '') + '</div>'; }
+/* Everything that goes to a store, a customer or a GC opens in the contractor's OWN email app. Nexora never emails them. */
+function mailHref(to, sub, body){ return "mailto:" + encodeURIComponent(to || "").replace("%40", "@") + "?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(String(body).replace(/\r?\n/g, "\r\n")); }
 /* The order goes to the store from the contractor's OWN email app: he checks it and taps Send there. Nexora never emails a store. */
 function orderMail(x){
   var st = M.stores.filter(function(s){ return s[0] === x.store; })[0] || [], to = String(st[1] || x.to || "").trim(), P = M.parts || {}, ship = P[Object.keys(P).filter(function(k){ return /^ship/i.test(k); })[0]] || "";
@@ -376,7 +378,7 @@ function orderMail(x){
     x.lines.map(function(l, i){ return (i + 1) + ") " + l.qty + " " + l.unit + " - " + (l.desc || l.said) + (l.sup ? ", store part # " + l.sup : "") + (l.mfr ? ", mfr # " + l.mfr : ""); }).join("\n") + "\n" + (x.note ? "\nNote: " + x.note + "\n" : "") +
     "\nPlease reply to confirm, or tell us about anything backordered or substituted.\n\nThank you,\n" + (x.by ? x.by + "\n" : "") + M.company;
   ORDERTXT = body;
-  return '<a class="btn p" href="' + esc("mailto:" + encodeURIComponent(to).replace("%40", "@") + "?subject=" + encodeURIComponent("PO " + x.po + " - " + M.company + " - " + x.job) + "&body=" + encodeURIComponent(body.replace(/\n/g, "\r\n"))) + '">' + ic("mail") + 'Email it to ' + esc(x.store || "the store") + '</a>' +
+  return '<a class="btn p" href="' + esc(mailHref(to, "PO " + x.po + " - " + M.company + " - " + x.job, body)) + '">' + ic("mail") + 'Email it to ' + esc(x.store || "the store") + '</a>' +
     '<div class="hint" style="margin:8px 2px 10px">Your own email opens with the order written' + (to ? "" : " (no email saved for this store: type it in)") + '. Check it, then tap Send there. <button class="linkb" data-go="ocopy">Copy the order instead</button></div>';
 }
 var ORDERTXT = "";
@@ -582,7 +584,7 @@ function quoteView(row){
   var notes = String(r[7] || "").split(/\s*\|\s*/).filter(Boolean);
   var walk = lbl("From the site walk" + (num(r[11]) ? " · " + plural(num(r[11]), "photo") + " in your email" : "")) + '<div class="wrap"><div class="block" style="font-size:15px;line-height:1.55;font-weight:600">' + notes.map(function(n){ return '<p style="margin:0 0 8px">' + esc(n) + '</p>'; }).join("") + '</div></div>' +
     ((d.questions || []).length ? lbl("Check before you price") + '<div class="wrap"><div class="block" style="padding:6px 16px">' + d.questions.map(function(x){ return '<div class="cond q">' + ic("shield") + '<span>' + esc(x) + '</span></div>'; }).join("") + '</div></div>' : '');
-  if(!draftQ) return { html: head1 + walk + '<div class="wrap" style="margin-top:12px"><div class="block" style="padding:6px 16px">' + kvs([["Total", money2(r[9])], ["Sent", nice(r[10])], ["Customer email", r[4]]]) + '</div></div>' };
+  if(!draftQ) return { html: head1 + walk + '<div class="wrap" style="margin-top:12px"><div class="block" style="padding:6px 16px">' + kvs([["Total", money2(r[9])], ["Sent", nice(r[10])], ["Customer email", r[4]]]) + '</div></div>' + (quoteSaved(r[1]) ? '<div class="wrap" style="margin-top:14px">' + quoteAgain(r[1]) + '</div>' : '') };
   if(!QI[o.row]) QI[o.row] = (d.items || []).map(function(it){ var lab = /labou?r/i.test(it.type), x = { type: lab ? "labour" : "material", desc: it.desc || "", qty: it.qty || (/^lots?$/i.test(it.unit || "") ? 1 : ""), unit: lab ? "hr" : (/^lots?$/i.test(it.unit || "") || !it.unit ? "ea" : it.unit), price: lab ? (M.rates.length === 1 ? M.rates[0][1] : "") : "", src: lab ? null : { k: "hand" } };
     if(!lab){ var p = lastPaid(x.desc); if(p){ x.price = num(p[3]); x.src = { k: "paid", d: p[4], s: p[2] }; } else x.price = ""; } return x; });
   var items = QI[o.row], valid = addDays(today(), 14);
@@ -594,7 +596,7 @@ function quoteView(row){
     '<div class="checks" style="margin-top:12px"><label class="cond" style="margin:0;font-weight:700"><input type="checkbox" id="q-show" style="width:22px;height:22px;accent-color:var(--accent)"><span>Show line prices to the customer</span></label>' +
     '<label class="cond" style="margin:0;font-weight:700"><input type="checkbox" id="q-pinc" style="width:22px;height:22px;accent-color:var(--accent)" checked><span>Permit and inspection included</span></label></div>' +
     '<label for="q-permit">Permit # (optional)</label><input id="q-permit" placeholder="Example: EL-2026-01234">' +
-    '<div class="flag ' + (creds().length ? "g" : "a") + '">' + (creds().length ? 'Printed on the quote: ' + esc(creds().map(function(x){ return x[0]; }).join(" · ")) + ', and a QR code the customer can scan.' : 'No licence or insurance on file yet. Add them in More › Paperwork so they show on your quotes.') + '</div>' +
+    '<div class="flag ' + (creds().length ? "g" : "a") + '">' + (creds().length ? 'Printed on the quote: ' + esc(creds().map(function(x){ return x[0]; }).join(" · ")) + ', and a link the customer can open to check them.' : 'No licence or insurance on file yet. Add them in More › Paperwork so they show on your quotes.') + '</div>' +
     '<label for="q-to">Customer email</label><input id="q-to" type="email" value="' + esc(r[4]) + '"><label for="q-terms">Terms</label><textarea id="q-terms" style="min-height:70px">Any extra work found on site will be quoted before it is done.</textarea></div><div class="msg"></div>' +
     '<div class="foot"><button class="btn p" id="q-send">' + ic("send") + 'Review and send</button></div>';
   return { html: h, wire: function(root){ quoteWire(root, o, items); } };
@@ -642,6 +644,12 @@ function quoteWire(root, o, items){
       (showP ? '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;border-collapse:collapse">' + items.filter(function(x){ return x.desc; }).map(function(x){ var a = qAmt(x); return '<tr><td ' + td + '>' + esc(x.desc) + (x.type !== "trade" && x.qty ? ' <span style="color:#56655C">(' + esc(x.qty) + ' ' + esc(x.unit) + ')</span>' : '') + '</td><td ' + td + ' align="right">' + (a ? money2(a) : '') + '</td></tr>'; }).join("") + '</table>' : '') +
       '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;font-size:15px"><tr><td style="padding:4px 0;color:#56655C">Subtotal</td><td align="right">' + money2(T.m + T.l + T.t2) + '</td></tr><tr><td style="padding:4px 0;color:#56655C">GST ' + GST + '%</td><td align="right">' + money2(T.g) + '</td></tr><tr><td style="padding:8px 0;font-size:20px;font-weight:800;color:#14231B">Total</td><td align="right" style="font-size:20px;font-weight:800;color:#16754A">' + money2(T.t) + '</td></tr></table>' +
       proof + '<p style="font-size:13px;color:#56655C;line-height:1.5;margin-top:16px">' + esc(terms) + '</p><p style="font-size:15px;color:#14231B">Reply to this email to accept or ask a question.</p></td></tr></table></div>';
+    var txt = "Hello " + (r[3] || "") + ",\n\nHere is your quote from " + M.company + ".\n\nQuote: " + r[1] + "\nDate: " + nice(today()) + (r[5] ? "\nSite: " + r[5] : "") +
+      "\n\nSCOPE OF WORK\n" + scope.map(function(x){ return "- " + x.replace(/^[-•]\s*/, ""); }).join("\n") +
+      (showP ? "\n\nPRICES\n" + items.filter(function(x){ return x.desc; }).map(function(x){ var a = qAmt(x); return "- " + x.desc + (x.type !== "trade" && x.qty ? " (" + x.qty + " " + x.unit + ")" : "") + (a ? ": " + money2(a) : ""); }).join("\n") : "") +
+      "\n\nSubtotal: " + money2(T.m + T.l + T.t2) + "\nGST " + GST + "%: " + money2(T.g) + "\nTOTAL: " + money2(T.t) +
+      (cr.length || pinc ? "\n\nLICENSED, INSURED AND SAFE\n" + cr.map(function(x){ return "- " + x[0] + (x[1] ? " #" + x[1] : ""); }).concat(pinc ? ["- Permit and inspection included" + (permit ? " (permit #" + permit + ")" : "")] : []).join("\n") + "\nCheck our papers and your permit here: " + u : "") +
+      "\n\n" + terms + "\n\nReply to this email to accept or ask a question.\n\nThank you,\n" + M.company;
     if(btn.getAttribute("data-go1") !== "1"){
       /* Review before sending: the owner sees exactly what the customer gets, plus a short check list. Nothing is sent from here. */
       var chk = [], nLab = items.filter(function(x){ return x.type === "labour" && x.desc; }).length, nMat = items.filter(function(x){ return x.type === "material" && x.desc; }).length;
@@ -654,23 +662,32 @@ function quoteWire(root, o, items){
       if(!cr.length) chk.push(["a", "No licence or insurance on the quote."]);
       if(!valid) chk.push(["a", "No ‘prices good until’ date."]);
       var sum = kvs([["Material (with " + M.markup + "% markup)", money2(T.m)], ["Labour", money2(T.l)], ["Other trades", T.t2 ? money2(T.t2) : ""], ["GST " + GST + "%", money2(T.g)], ["Total", money2(T.t)]]);
-      openSheet('<h3 style="margin:6px 0 4px">Review before you send</h3><p class="note" style="margin:0 0 10px">Only you see this. Nothing is sent until you tap Send.</p>' +
-        '<div class="block" style="padding:6px 16px">' + kvs([["To", to], ["Copy to", "you"], ["Lines", nMat + " material, " + nLab + " labour"]]) + sum + '</div>' +
+      openSheet('<h3 style="margin:6px 0 4px">Review before you send</h3><p class="note" style="margin:0 0 10px">Only you see this. Next, your own email opens with the quote ready.</p>' +
+        '<div class="block" style="padding:6px 16px">' + kvs([["To", to], ["Lines", nMat + " material, " + nLab + " labour"]]) + sum + '</div>' +
         (chk.length ? '<div style="margin:12px 0">' + chk.map(function(c){ return '<div class="flag ' + c[0] + '" style="margin:6px 0">' + esc(c[1]) + '</div>'; }).join("") + '</div>' : '<div class="flag g" style="margin:12px 0">Everything is filled in.</div>') +
-        '<div class="lbl" style="padding:6px 0"><span>What the customer gets</span></div><div style="border-radius:14px;overflow:hidden;margin:0 -8px">' + html + '</div>' +
-        '<div style="display:grid;gap:10px;margin-top:14px"><button class="btn p" id="rv-send">' + ic("send") + 'Send to ' + esc(to) + '</button><button class="btn s" id="rv-fix">Fix something</button></div>',
+        '<div class="lbl" style="padding:6px 0"><span>The email your customer gets</span></div><div class="block" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.5;box-shadow:inset 0 0 0 1.5px var(--line)">' + esc(txt) + '</div>' +
+        '<div style="display:grid;gap:10px;margin-top:14px"><button class="btn p" id="rv-send">' + ic("mail") + 'Open in my email</button><button class="btn s" id="rv-fix">Fix something</button></div>',
         function(sh){ sh.querySelector("#rv-fix").onclick = function(e){ e.preventDefault(); closeSheet(); };
           sh.querySelector("#rv-send").onclick = function(e){ e.preventDefault(); closeSheet(); btn.setAttribute("data-go1", "1"); btn.onclick(); }; });
       return;
     }
     btn.removeAttribute("data-go1");
-    busy(btn, true, "Sending…");
-    (DEMO ? Promise.resolve({ ok: true }) : post(H.quote, { action: "send", row: o.row, to: to, subject: "Your quote from " + M.company + " (" + r[1] + ")", html: html, total: T.t.toFixed(2) })).then(function(d){ busy(btn, false); if(!d || !d.ok) throw 0;
-      if(!DEMO){ var info = { q: r[1], kind: String(r[7] || "").split(/\.\s*Needs:/)[0].trim(), sent: today(), pinc: pinc ? "Y" : "N", permit: permit, insp: "" }; try { fetch(VERIFY, { method: "POST", body: new URLSearchParams({ c: C.slug, action: "save", k: KEY, q: r[1], row: o.row, pinc: info.pinc, permit: permit, insp: "", info: JSON.stringify(info) }) }); } catch(e){} }
-      delete QI[o.row]; done("Sent to " + to + ". You were copied."); }).catch(function(){ busy(btn, false); msg(root, "Didn’t go through. Check your signal and try again.", false); });
+    var sub = "Your quote from " + M.company + " (" + r[1] + ")", href = mailHref(to, sub, txt);
+    store("nx_q_" + r[1], JSON.stringify({ to: to, sub: sub, txt: txt, html: html }));
+    var go = DEMO ? Promise.resolve({ ok: true }) : post(H.quote, { action: "send", own: "1", row: o.row, to: to, total: T.t.toFixed(2) });
+    location.href = href; busy(btn, true, "Opening your email…");
+    go.then(function(d){ busy(btn, false); if(!d || !d.ok) throw 0;
+      if(!DEMO){ var info = { q: r[1], kind: String(r[7] || "").split(/\.\s*Needs:/)[0].trim(), sent: today(), pinc: pinc ? "Y" : "N", permit: permit, insp: "" }; try { fetch(VERIFY, { method: "POST", keepalive: true, body: new URLSearchParams({ c: C.slug, action: "save", k: KEY, q: r[1], row: o.row, pinc: info.pinc, permit: permit, insp: "", info: JSON.stringify(info) }) }); } catch(e){} }
+      delete QI[o.row]; done("Your email opened with the quote for " + to + ". Tap Send there if you haven\u2019t yet.", null, quoteAgain(r[1])); }).catch(function(){ busy(btn, false); msg(root, "Your email opened with the quote, but the app couldn\u2019t mark it as sent. Check your signal, then tap Review again.", false); });
   };
 }
 var QW = null;
+/* The quote as sent, kept on this phone: open the email again, or save the nice version as a PDF to attach */
+function quoteSaved(q){ try { return JSON.parse(store("nx_q_" + q) || "null"); } catch(e){ return null; } }
+function quoteAgain(q){ var x = quoteSaved(q); if(!x) return "";
+  return '<a class="btn s" href="' + esc(mailHref(x.to, x.sub, x.txt)) + '">' + ic("mail") + 'Open the email again</a><button class="btn s" style="margin:10px 0" data-go="qpaper" data-a="' + esc(q) + '">' + ic("doc") + 'Save the quote as a PDF</button>'; }
+function quotePaper(q){ var x = quoteSaved(q); return { html: head("Quote " + q) + '<div class="rep">' + (x ? x.html : "") + '</div><div class="foot noprint"><button class="btn p" id="r-pdf">' + ic("doc") + 'Print or save as PDF</button></div>', wire: function(root){
+  root.querySelector("#r-pdf").onclick = function(){ try { window.print(); } catch(e){ toast("Printing isn\u2019t available here. Open the app in Chrome and try again."); } }; } }; }
 function storeSheet(row){
   var it = QW && QW.items.filter(function(x){ return x.type === "material" && x.desc; }) || [], o = QW.o;
   var list = it.map(function(x){ return (x.qty || "") + " " + (x.unit || "") + "  " + x.desc; }).join("\n");
@@ -1140,15 +1157,17 @@ var ACT = {
   call: function(r){ push(callView, r); }, psub: function(r){ push(subPaperView, r); }, store: function(r){ push(storeView, r); }, rates: function(){ push(ratesView); }, jrep: function(r){ push(jobReport, r); }, mrep: function(r){ if(S.stack.length && S.stack[S.stack.length - 1].fn === moneyReport){ replaceTop(moneyReport, r); } else push(moneyReport, r); }, ptix: function(r){ push(ticketView, r); }, pown: function(r){ push(ownPaperView, r); }, bid: function(r){ push(bidView, r); }, inv: function(r){ push(invView, r); }, quote: function(r){ push(quoteView, r); },
   dnotice: function(row){ var o = M.delays.filter(function(x){ return x.row === +row; })[0], r = o.r, j = jobByName(r[1]);
     var txt = "Hello,\n\nThis is a delay notice from " + M.company + " for " + r[1] + ".\n\nDate: " + r[0] + "\n" + (r[7] ? "Area: " + r[7] + "\n" : "") + "Type: " + r[3] + " - " + r[4] + (r[5] && r[5] !== "Not stated" ? " (" + r[5] + ")" : "") + "\nWhat happened: " + r[6] + "\nImpact: " + r[8] + " worker(s), " + r[9] + " person-hours.\n" + (r[10] && r[10] !== "Not stated" ? "What our crew did instead: " + r[10] + "\n" : "") + "\nWe are logging this so the cause can be addressed at the next meeting and to keep our schedule and costs on record. Please let us know if you need anything else.\n\nThank you,\n" + M.company;
-    openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">This sends from Nexora\u2019s email with you copied, only when you tap Send.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("send") + 'Send to the GC</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
+    openSheet('<h3>Delay notice to the GC</h3><div class="f" style="padding:0"><label for="n-to" style="margin-top:4px">GC email</label><input id="n-to" type="email" value="' + esc(store("nx_gc_" + r[1]) || (j && j.r[3]) || "") + '"><label for="n-sub">Subject</label><input id="n-sub" value="' + esc("Delay notice - " + r[1] + " - " + r[0]) + '"><label for="n-msg">Message (change anything)</label><textarea id="n-msg" style="min-height:220px">' + esc(txt) + '</textarea></div><div class="hint" style="margin:8px 4px 0">Your own email opens with this message ready. Tap Send there.</div><div style="margin-top:14px"><button class="btn p" id="n-go">' + ic("mail") + 'Open in my email</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
       sh.querySelector("#n-go").onclick = function(){ var to = sh.querySelector("#n-to").value.trim(); if(!/@/.test(to)) return msg(sh, "Add the GC\u2019s email first.", false); store("nx_gc_" + r[1], to); this.disabled = true;
-        var html = '<div style="font-family:Segoe UI,Roboto,Arial,sans-serif;font-size:15px;line-height:1.55;color:#14231B">' + esc(sh.querySelector("#n-msg").value).replace(/\n/g, "<br>") + '</div>';
-        (DEMO ? Promise.resolve({ ok: true }) : post(H.delay, { action: "notice", row: o.row, to: to, subject: sh.querySelector("#n-sub").value.trim(), html: html })).then(function(d){ if(!d || !d.ok) throw 0; closeSheet(); done("Sent to " + to + ". You were copied."); })
-          .catch(function(){ sh.querySelector("#n-go").disabled = false; msg(sh, "Didn\u2019t go through. Try again.", false); }); }; }); },
+        var href = mailHref(to, sh.querySelector("#n-sub").value.trim(), sh.querySelector("#n-msg").value), again = '<a class="btn s" href="' + esc(href) + '">' + ic("mail") + 'Open the email again</a><div style="height:10px"></div>';
+        var go = DEMO ? Promise.resolve({ ok: true }) : post(H.delay, { action: "notice", own: "1", row: o.row, to: to });
+        location.href = href; closeSheet();
+        go.then(function(d){ if(!d || !d.ok) throw 0; done("Your email opened with the notice for " + to + ". Tap Send there if you haven\u2019t yet.", null, again); })
+          .catch(function(){ done("Your email opened with the notice, but the app couldn\u2019t mark this delay as sent. Check your signal.", null, again); }); }; }); },
   custs: function(){ push(custsView); }, qstore: function(r){ storeSheet(r); }, closed: function(){ push(closedView); },
   jseg: function(s){ jobSeg = s; draw(); },
   jfilter: function(a){ var p = a.split("|"); JF[p[0]] = JF[p[0]] === p[1] ? "" : p[1]; JMORE[p[0]] = false; draw(); }, jmore: function(id){ JMORE[id] = true; draw(); }, xfilter: function(k){ XF = XF === k ? "" : k; draw(); },
-  gcask: function(a, btn){ var i = a.indexOf("|"); gcAsk(a.slice(0, i), gcFrom(a.slice(i + 1)), btn); }, gcpick: function(a, btn){ gcPick(btn); }, ocopy: function(){ try { navigator.clipboard.writeText(ORDERTXT).then(function(){ toast("Copied. Paste it in your email."); }, function(){ toast("Couldn\u2019t copy on this phone."); }); } catch(e){ toast("Couldn\u2019t copy on this phone."); } },
+  gcask: function(a, btn){ var i = a.indexOf("|"); gcAsk(a.slice(0, i), gcFrom(a.slice(i + 1)), btn); }, gcpick: function(a, btn){ gcPick(btn); }, qpaper: function(q){ push(quotePaper, q); }, ocopy: function(){ try { navigator.clipboard.writeText(ORDERTXT).then(function(){ toast("Copied. Paste it in your email."); }, function(){ toast("Couldn\u2019t copy on this phone."); }); } catch(e){ toast("Couldn\u2019t copy on this phone."); } },
   gcsheet: function(row){ var o = M.extras.filter(function(x){ return x.row === +row; })[0]; openSheet('<h3>Get the GC\u2019s OK</h3><div class="hint" style="margin:0 0 12px">' + esc(o.r[4] || "Extra work") + '</div>' + gcBtns("row|" + row)); },
   refix: function(a){ var p = a.split("|"), o = M.extras.filter(function(x){ return x.row === +p[1]; })[0]; PREFILL = o ? (o.r[4] || "") : null; REFIX = o || null; extraKind = "Extra work"; push(form, "extra|" + p[0]); }, mseg: function(s){ monSeg = s; draw(); }, bseg: function(s){ bidSeg = s; draw(); },
   cday: function(d){ calD = +d; draw(); }, cmon: function(n){ calM += +n; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } var now = new Date(); calD = (calY === now.getFullYear() && calM === now.getMonth()) ? now.getDate() : 1; draw(); },
