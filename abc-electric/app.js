@@ -145,7 +145,7 @@ function item(o){ return '<button class="item" data-go="' + o.go + '" data-a="' 
   (o.r || o.chip ? '<span class="ir">' + (o.r ? '<b>' + esc(o.r) + '</b>' : '') + (o.chip ? '<span class="chip ' + (o.cc || "n") + '">' + esc(o.chip) + '</span>' : '') + '</span>' : '') + ic("chev", "chev") + '</button>'; }
 function card(items, empty){ return items.length ? '<div class="wrap"><div class="card">' + items.join("") + '</div></div>' : '<div class="wrap"><div class="empty">' + empty + '</div></div>'; }
 function kvs(list){ return list.filter(function(x){ return x[1] !== "" && x[1] != null; }).map(function(x){ return '<div class="kv"><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join(""); }
-function done(msg, then, extra){ push(function(){ return { html: '<div class="done"><span class="ok">' + ic("check") + '</span><h2>Done</h2><p>' + esc(msg) + '</p></div><div class="wrap">' + (extra || "") + '<button class="btn ' + (extra ? "p" : "s") + '" data-go="afterDone">Back</button></div>' }; }); ACT.afterDone = function(){ S.stack = []; if(then) then(); draw(); reload(); }; }
+function done(msg, then, extra){ push(function(){ return { html: '<div class="done"><span class="ok">' + ic("check") + '</span><h2>Done</h2><p>' + esc(msg) + '</p></div><div class="wrap">' + (extra || "") + '<button class="btn ' + (extra && !/class="btn p"/.test(extra) ? "p" : "s") + '" data-go="afterDone">Back</button></div>' }; }); ACT.afterDone = function(){ S.stack = []; if(then) then(); draw(); reload(); }; }
 function busy(btn, on, txt){ if(!btn) return; btn.disabled = on; if(txt) btn.setAttribute("data-t", btn.innerHTML), btn.textContent = txt; else if(!on && btn.getAttribute("data-t")) btn.innerHTML = btn.getAttribute("data-t"); }
 function msg(root, t, good){ var e = root.querySelector(".msg"); if(!e) return; e.textContent = t; e.className = "msg on " + (good ? "good" : "bad"); }
 
@@ -267,7 +267,7 @@ function stOf(kind, s){ s = String(s || "");
   if(/declin/i.test(s)) return ["n", "Declined", ""];
   if(/cancel/i.test(s)) return ["n", "Cancelled", ""];
   if(kind === "extra") return /approved|billed/i.test(s) ? ["g", /billed/i.test(s) ? "Billed" : "Approved", ""] : ["n", s || "Sent", ""];
-  if(kind === "order") return ["g", "Ordered", ""];
+  if(kind === "order") return ["g", /approved/i.test(s) ? "Approved" : "Ordered", ""];
   return ["n", s || "Logged", ""]; }
 function jobEntries(ex, dl, od, iv){ var e = [];
   ex.forEach(function(o){ var r = o.r, st = stOf("extra", r[13]), amt = ROLE === "owner" && extraAmt(r) ? money(extraAmt(r)) : "";
@@ -368,16 +368,30 @@ function lineEdit(l){ var t = LTAG[l.match] || LTAG["new"];
   return '<div class="pl"><div class="pl1"><input class="qty" inputmode="decimal" value="' + esc(l.qty) + '" aria-label="Quantity"><input class="unit" value="' + esc(l.unit) + '" aria-label="Unit"><button class="del" aria-label="Remove">' + ic("x") + '</button></div>' +
     '<input class="desc" value="' + esc(l.desc) + '" placeholder="Description" aria-label="Description"><div class="pl1"><input class="sup" value="' + esc(l.sup) + '" placeholder="Store part #" aria-label="Store part number"><input class="mfr" value="' + esc(l.mfr) + '" placeholder="Mfr part #" aria-label="Manufacturer part number"></div>' +
     '<span class="chip ' + t[0] + '">' + t[1] + '</span>' + (l.said ? '<span class="pls">said "' + esc(l.said) + '"' + (l.note ? " · " + esc(l.note) : "") + '</span>' : '') + '</div>'; }
+/* The order goes to the store from the contractor's OWN email app: he checks it and taps Send there. Nexora never emails a store. */
+function orderMail(x){
+  var st = M.stores.filter(function(s){ return s[0] === x.store; })[0] || [], to = String(st[1] || x.to || "").trim(), P = M.parts || {}, ship = P[Object.keys(P).filter(function(k){ return /^ship/i.test(k); })[0]] || "";
+  var line = function(k, v){ return v ? k + ": " + v + "\n" : ""; };
+  var body = "Hello,\n\nPlease process this order for " + M.company + ".\n\n" + line("PO #", x.po) + line("Our order #", x.id) + line("Account #", st[2]) + line("Job", x.job + (x.wo ? " (WO " + x.wo + ")" : "")) + line("Needed", [x.when, x.where].filter(Boolean).join(", ")) + (/deliver/i.test(x.where) ? line("Ship to", ship) : "") + line("Contact", x.who) + "\n" +
+    x.lines.map(function(l, i){ return (i + 1) + ") " + l.qty + " " + l.unit + " - " + (l.desc || l.said) + (l.sup ? ", store part # " + l.sup : "") + (l.mfr ? ", mfr # " + l.mfr : ""); }).join("\n") + "\n" + (x.note ? "\nNote: " + x.note + "\n" : "") +
+    "\nPlease reply to confirm, or tell us about anything backordered or substituted.\n\nThank you,\n" + (x.by ? x.by + "\n" : "") + M.company;
+  ORDERTXT = body;
+  return '<a class="btn p" href="' + esc("mailto:" + encodeURIComponent(to).replace("%40", "@") + "?subject=" + encodeURIComponent("PO " + x.po + " - " + M.company + " - " + x.job) + "&body=" + encodeURIComponent(body.replace(/\n/g, "\r\n"))) + '">' + ic("mail") + 'Email it to ' + esc(x.store || "the store") + '</a>' +
+    '<div class="hint" style="margin:8px 2px 10px">Your own email opens with the order written' + (to ? "" : " (no email saved for this store: type it in)") + '. Check it, then tap Send there. <button class="linkb" data-go="ocopy">Copy the order instead</button></div>';
+}
+var ORDERTXT = "";
 function orderView(row){
   var o = M.orders.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Parts") + '<div class="loading">Not found.</div>' };
   var r = o.r, lines = parseLines(r[9]), pend = isPending(r[2]) && ROLE === "owner";
   var h = head("Parts order") + '<div class="wrap" style="padding-top:6px"><div class="block"><span class="chip ' + (pend ? "a" : "g") + '">' + esc(pend ? "Waiting for your OK" : r[2]) + '</span><div style="font-size:21px;font-weight:800;margin-top:8px">' + esc(r[3]) + '</div><div style="margin-top:10px">' +
     kvs([["From", r[4]], ["Store", r[5]], ["When", /\d{4}-\d{2}-\d{2}/.test(r[6]) ? nice(r[6]) : r[6]], ["Where", r[7]], ["Order #", r[0]], ["PO #", r[10]], ["Sent", r[1]]]) + '</div>' + (r[8] ? '<div class="flag b">"' + esc(r[8]) + '"</div>' : '') + '</div></div>';
-  if(!pend){ h += lines.length ? lbl("Parts") + '<div class="wrap"><div class="block" style="padding:4px 16px">' + lines.map(function(l){ return '<div class="price"><div class="q">' + esc(l.desc || l.said) + '<span style="color:var(--mute)">' + esc([l.sup, l.mfr].filter(Boolean).join(" · ")) + '</span></div><b>' + esc(l.qty + " " + l.unit) + '</b></div>'; }).join("") + '</div></div>' : ''; return { html: h }; }
+  if(!pend){ h += lines.length ? lbl("Parts") + '<div class="wrap"><div class="block" style="padding:4px 16px">' + lines.map(function(l){ return '<div class="price"><div class="q">' + esc(l.desc || l.said) + '<span style="color:var(--mute)">' + esc([l.sup, l.mfr].filter(Boolean).join(" · ")) + '</span></div><b>' + esc(l.qty + " " + l.unit) + '</b></div>'; }).join("") + '</div></div>' : '';
+    if(ROLE === "owner" && r[10] && lines.length && !/cancel|declin|sent back/i.test(r[2])) h += '<div class="wrap" style="padding-top:14px">' + orderMail({ po: r[10], id: r[0], store: r[5], to: r[16], job: r[3], wo: r[11], when: r[6], where: r[7], who: r[4], by: r[12], note: r[14], lines: lines }) + '</div>';
+    return { html: h }; }
   h += lbl("Check the parts") + '<div class="wrap"><div class="plines" id="pl">' + lines.map(lineEdit).join("") + '</div><button class="addph" id="pl-add" style="width:100%;margin-top:10px">+ Add a line</button></div>' +
     '<div class="f"><div class="row2"><div><label for="p-wo">WO # (optional)</label><input id="p-wo" value="' + esc(r[11]) + '"></div><div><label for="p-by">Approved by</label><input id="p-by" value="' + esc(M.approver) + '"></div></div>' +
     '<label for="p-note">Note to the store (optional)</label><input id="p-note" placeholder="Example: call Mike when it’s ready"></div><div class="msg"></div>' +
-    '<div class="foot"><button class="btn p" id="p-ok">' + ic("send") + 'Approve and send to ' + esc(r[5] || "the store") + '</button><button class="btn s" id="p-back">Send back to ' + esc(r[4] || "the foreman") + '</button></div>';
+    '<div class="foot"><button class="btn p" id="p-ok">' + ic("check") + 'Approve and email ' + esc(r[5] || "the store") + '</button><button class="btn s" id="p-back">Send back to ' + esc(r[4] || "the foreman") + '</button></div>';
   return { html: h, wire: function(root){
     var box = root.querySelector("#pl"), bind = function(){ box.querySelectorAll(".del").forEach(function(b){ b.onclick = function(e){ e.preventDefault(); b.closest(".pl").remove(); }; }); };
     bind(); root.querySelector("#pl-add").onclick = function(e){ e.preventDefault(); var d = document.createElement("div"); d.innerHTML = lineEdit({ qty: "1", unit: "ea", desc: "", sup: "", mfr: "", match: "new", note: "" }); box.appendChild(d.firstChild); bind(); box.lastChild.querySelector(".desc").focus(); };
@@ -386,13 +400,10 @@ function orderView(row){
       if(!L.length) return msg(root, "Add at least one line with a quantity and description.", false);
       var lj = JSON.stringify({ lines: L.map(function(l){ return { qty: l.qty, unit: l.unit, said: l.said, supplier_part: l.sup, mfr_part: l.mfr, description: l.desc, match: "approved" }; }) });
       var st = M.stores.filter(function(s){ return s[0] === r[5]; })[0] || [];
-      var td = 'style="border:1px solid #D3DDD6"';
-      var tbl = '<p style="font-size:14px;margin:0 0 6px"><b>Our order #:</b> ' + esc(r[0]) + '</p><table cellpadding="8" cellspacing="0" style="border-collapse:collapse;font-size:14px;width:100%;margin:6px 0 14px"><tr style="background:#F1F5F2;text-align:left"><th ' + td + '>Qty</th><th ' + td + '>Store part #</th><th ' + td + '>Mfr part #</th><th ' + td + '>Description</th></tr>' +
-        L.map(function(l){ return '<tr><td ' + td + '><b>' + esc(l.qty) + '</b> ' + esc(l.unit) + '</td><td ' + td + '>' + esc(l.sup) + '</td><td ' + td + '>' + esc(l.mfr) + '</td><td ' + td + '>' + esc(l.desc) + '</td></tr>'; }).join("") + '</table>' + (note ? '<p><b>Note:</b> ' + esc(note) + '</p>' : '');
       var rowsOut = L.map(function(l){ return ["__DATE__", "__PO__", r[3], r[5], l.sup, l.mfr, l.desc, l.qty, l.unit, l.said]; });
-      busy(btn, true, "Sending to the store…");
-      (DEMO ? Promise.resolve({ ok: true, po: "2026-0149" }) : post(H.parts, { action: "approve", row: o.row, id: r[0], by: by, wo: wo, account: st[2] || "", vals: JSON.stringify([[lj, "__PO__", wo, by, "__NOW__", note]]), lines_rows: JSON.stringify(rowsOut), email_html: tbl }))
-        .then(function(d){ busy(btn, false); if(d && d.already) return done("Already handled: " + d.status); if(!d || !d.ok) throw 0; done("Sent. PO " + d.po + " went to " + r[5] + ", and " + (r[4] || "the foreman") + " gets the PO number."); })
+      busy(btn, true, "Making the PO…");
+      (DEMO ? Promise.resolve({ ok: true, po: "2026-0149" }) : post(H.parts, { action: "approve", row: o.row, id: r[0], by: by, wo: wo, account: st[2] || "", vals: JSON.stringify([[lj, "__PO__", wo, by, "__NOW__", note]]), lines_rows: JSON.stringify(rowsOut), own: "1" }))
+        .then(function(d){ busy(btn, false); if(d && d.already) return done("Already handled: " + d.status); if(!d || !d.ok) throw 0; done("Approved. PO " + d.po + ". Last step: email it to the store. " + (r[4] || "The foreman") + " sees the PO number under Sent.", null, orderMail({ po: d.po, id: r[0], store: r[5], to: r[16], job: r[3], wo: wo, when: r[6], where: r[7], who: r[4], by: by, note: note, lines: L })); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t go through. Check your signal and try again.", false); }); };
     root.querySelector("#p-back").onclick = function(){ openSheet('<h3>Send it back</h3><div class="f" style="padding:0"><label for="s-why" style="margin-top:4px">What does ' + esc(r[4] || "the foreman") + ' need to fix?</label><input id="s-why" placeholder="Example: which box depth, 1-1/2 or 2-1/8?"></div><div style="margin-top:16px"><button class="btn p" id="s-go">Send back</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
       sh.querySelector("#s-go").onclick = function(){ var why = sh.querySelector("#s-why").value.trim(), by = root.querySelector("#p-by").value.trim() || M.approver; if(!why) return msg(sh, "Say what needs fixing.", false); this.disabled = true;
@@ -855,7 +866,7 @@ function storeView(a){
   if(!r) return { html: head("Store") + '<div class="loading">Not found.</div>' };
   var f = [["Store name and branch", "Example: EECOL Electric – Grande Prairie", r[0], "text"], ["Order email", "The branch's order or counter email", r[1], "email"], ["Your account number", "Optional", r[2], "text"], ["Phone", "Optional", r[3], "tel"]];
   var h = head(isNew ? "Add a store" : "Store") + '<div class="f">' + f.map(function(x, i){ return '<label for="st' + i + '">' + esc(x[0]) + '</label><input id="st' + i + '" type="' + x[3] + '" placeholder="' + esc(x[1]) + '" value="' + esc(x[2] || "") + '">'; }).join("") +
-    '<div class="hint">Your crew picks this store when they order parts. The PO is emailed to the order email when you approve.</div><div class="msg"></div></div>' +
+    '<div class="hint">Your crew picks this store when they order parts. After you approve, your own email opens with the PO, addressed to this email.</div><div class="msg"></div></div>' +
     '<div class="foot"><button class="btn p" id="st-save">' + ic("check") + (isNew ? "Add the store" : "Save changes") + '</button>' + (isNew ? '' : '<button class="btn s" id="st-del">Remove this store</button>') + '</div>';
   return { html: h, wire: function(root){
     var val = function(i){ return root.querySelector("#st" + i).value.trim(); };
@@ -1137,7 +1148,7 @@ var ACT = {
   custs: function(){ push(custsView); }, qstore: function(r){ storeSheet(r); }, closed: function(){ push(closedView); },
   jseg: function(s){ jobSeg = s; draw(); },
   jfilter: function(a){ var p = a.split("|"); JF[p[0]] = JF[p[0]] === p[1] ? "" : p[1]; JMORE[p[0]] = false; draw(); }, jmore: function(id){ JMORE[id] = true; draw(); }, xfilter: function(k){ XF = XF === k ? "" : k; draw(); },
-  gcask: function(a, btn){ var i = a.indexOf("|"); gcAsk(a.slice(0, i), gcFrom(a.slice(i + 1)), btn); }, gcpick: function(a, btn){ gcPick(btn); },
+  gcask: function(a, btn){ var i = a.indexOf("|"); gcAsk(a.slice(0, i), gcFrom(a.slice(i + 1)), btn); }, gcpick: function(a, btn){ gcPick(btn); }, ocopy: function(){ try { navigator.clipboard.writeText(ORDERTXT).then(function(){ toast("Copied. Paste it in your email."); }, function(){ toast("Couldn\u2019t copy on this phone."); }); } catch(e){ toast("Couldn\u2019t copy on this phone."); } },
   gcsheet: function(row){ var o = M.extras.filter(function(x){ return x.row === +row; })[0]; openSheet('<h3>Get the GC\u2019s OK</h3><div class="hint" style="margin:0 0 12px">' + esc(o.r[4] || "Extra work") + '</div>' + gcBtns("row|" + row)); },
   refix: function(a){ var p = a.split("|"), o = M.extras.filter(function(x){ return x.row === +p[1]; })[0]; PREFILL = o ? (o.r[4] || "") : null; REFIX = o || null; extraKind = "Extra work"; push(form, "extra|" + p[0]); }, mseg: function(s){ monSeg = s; draw(); }, bseg: function(s){ bidSeg = s; draw(); },
   cday: function(d){ calD = +d; draw(); }, cmon: function(n){ calM += +n; if(calM < 0){ calM = 11; calY--; } if(calM > 11){ calM = 0; calY++; } var now = new Date(); calD = (calY === now.getFullYear() && calM === now.getMonth()) ? now.getDate() : 1; draw(); },

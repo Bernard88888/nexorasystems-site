@@ -215,7 +215,7 @@ html,body{margin:0;background:#EEF3EF}
     var job = D.job || "this job";
     if(kind==="approve"){
       $("d-title").textContent = "Approved";
-      $("d-text").textContent = money(total()) + " added to " + job + ". It will show on Friday's billing summary.";
+      $("d-text").textContent = money(total()) + " added to " + job + ". It is in the app under Money, Extras, ready to bill.";
     } else if(kind==="decline"){
       $("d-icon").className = "check red";
       $("d-icon").innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
