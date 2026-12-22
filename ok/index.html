@@ -39,10 +39,10 @@ button:disabled{opacity:.6}
   var q = new URLSearchParams(location.search), c = q.get("c") || "", t = q.get("t") || "", DEMO = q.get("demo") === "1", m = document.getElementById("m");
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(x){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]; }); }
   function ask(o){ o.c = c; o.t = t;
-    if(DEMO) return Promise.resolve(o.action === "answer" ? { ok: true, saved: true } : { ok: true, v: ["ABC Electric (demo)", "Westbrook Mall lighting", "Moved 6 pot lights at the food court", "2", "10", "40 ft 14/2, 6 boxes", " "] });
+    if(DEMO) return Promise.resolve(o.action === "answer" ? { ok: true, saved: true } : { ok: true, v: ["ABC Electric (demo)", "Westbrook Mall lighting", "Moved 6 pot lights at the food court", "2", "10", "40 ft 14/2, 6 boxes", " ", "CO-2614"] });
     return fetch(HOOK, { method: "POST", body: new URLSearchParams(o) }).then(function(r){ return r.json(); }); }
   function stop(h, p, retry){ m.innerHTML = '<p class="co">Extra work</p><h1>' + h + '</h1><p>' + p + '</p>' + (retry ? '<button type="button" id="again">Try again</button>' : ''); if(retry) document.getElementById("again").onclick = function(){ m.innerHTML = '<p class="co">Extra work</p><h1>Loading…</h1>'; n = 0; load(); }; }
-  /* v = company, job, description, workers, hours, material, answer */
+  /* v = company, job, description, workers, hours, material, answer, CO number */
   function cell(d, i){ return String(d.v[i] == null ? "" : d.v[i]).trim(); }
   var n = 0;
   function load(){
@@ -57,7 +57,7 @@ button:disabled{opacity:.6}
   function show(d){
     var co = cell(d, 0), crew = parseFloat(cell(d, 3)) || 0, hrs = parseFloat(cell(d, 4)) || 0, mat = cell(d, 5), done = cell(d, 6);
     var more = [hrs ? hrs + (hrs === 1 ? " hour" : " hours") + " of labour in total" + (crew > 1 ? " (" + crew + " workers)" : "") : "", mat ? "Material: " + mat : ""].filter(Boolean).map(esc).join("<br>");
-    var top = '<p class="co">' + esc(co) + '</p><h1>' + esc(cell(d, 1)) + '</h1><div class="card"><span class="k">Extra description</span><p class="d">' + esc(cell(d, 2) || "Extra work") + '</p>' + (more ? '<p class="m">' + more + '</p>' : '') + '</div>';
+    var top = '<p class="co">' + esc(co) + '</p><h1>' + esc(cell(d, 1)) + '</h1><div class="card"><span class="k">Extra description' + (cell(d, 7) ? ' · ' + esc(cell(d, 7)) : '') + '</span><p class="d">' + esc(cell(d, 2) || "Extra work") + '</p>' + (more ? '<p class="m">' + more + '</p>' : '') + '</div>';
     if(done){ m.innerHTML = top + result(done); return; }
     m.innerHTML = top + '<form novalidate><label class="k" for="nm">Print name</label><input id="nm" maxlength="60" autocomplete="name" autocapitalize="words">' +
       '<div class="two" role="radiogroup" aria-label="Your answer"><label class="a"><input type="radio" name="ans" value="approve">Approve</label><label class="n"><input type="radio" name="ans" value="decline">Decline</label></div>' +
