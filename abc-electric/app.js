@@ -89,7 +89,7 @@ function buildField(R){
   return { company: (V(R, 0)[0] || [])[0] || C.company,
     jobs: jobs,
     extras: rowsOf(V(R, 3), 5).map(function(o){ o.r[13] = (coS[o.row - 2] || [])[0] || ""; o.r[20] = (gcS[o.row - 2] || [])[0] || ""; o.r[21] = (gcS[o.row - 2] || [])[1] || ""; return o; }),
-    delays: rowsOf(V(R, 5), 5), orders: rowsOf(V(R, 6), 9).map(function(o){ o.r[10] = (ordPO[o.row - 2] || [])[0] || ""; return o; }),
+    delays: rowsOf(V(R, 5), 5), orders: rowsOf(V(R, 6), 9).map(function(o){ o.r[10] = (ordPO[o.row - 2] || [])[0] || ""; o.r[11] = (ordPO[o.row - 2] || [])[1] || ""; return o; }),
     foremen: V(R, 8).map(function(r){ return r[0]; }), stores: V(R, 9).filter(function(r){ return r && r[0]; }).map(function(r){ return [r[0]]; }) };
 }
 /* Labour rates: the owner sets them in Settings. No defaults. Stored in the Settings tab: labour_rates = "Name|95" lines. */
@@ -275,7 +275,7 @@ function jobEntries(ex, dl, od, iv){ var e = [];
   dl.forEach(function(o){ var r = o.r, hrs = num(r[9]);
     e.push({ k: "delay", go: "delay", a: o.row, d: r[0], icon: "clock", c: "a", t: r[6] || ((r[3] || "Delay") + ": " + (r[4] || "")), s: [(r[3] || "Delay") + (r[4] ? " for " + String(r[4]).toLowerCase() : ""), r[2], nice(r[0])].filter(Boolean).join(" · "), st: hrs ? ["a", hrs + " h lost", ""] : ["n", r[3] || "Delay", ""] }); });
   od.forEach(function(o){ var r = o.r, st = stOf("order", r[2]);
-    e.push({ k: "order", go: "order", a: o.row, d: String(r[1]).slice(0, 10), icon: "cart", c: "g", t: r[8] || ("Parts from " + (r[5] || "the store")), s: [r[5], r[4], nice(String(r[1]).slice(0, 10)), r[10] ? "PO " + r[10] : ""].filter(Boolean).join(" · "), st: st }); });
+    e.push({ k: "order", go: "order", a: o.row, d: String(r[1]).slice(0, 10), icon: "cart", c: "g", t: r[8] || ("Parts from " + (r[5] || "the store")), s: [r[5], r[4], nice(String(r[1]).slice(0, 10)), poWo(r)].filter(Boolean).join(" · "), st: st }); });
   if(ROLE === "owner") iv.forEach(function(o){ var r = o.r, pd = isPaid(r);
     e.push({ k: "inv", go: "inv", a: o.row, d: r[1], icon: "doc", c: "n", t: "Invoice " + r[0], s: [money(r[7]), nice(r[1])].filter(Boolean).join(" · "), st: pd ? ["g", "Paid", ""] : ["a", "Not paid yet", ""] }); });
   e.sort(function(a, b){ return String(b.d).localeCompare(String(a.d)); }); return e; }
@@ -368,17 +368,21 @@ function lineEdit(l){ var t = LTAG[l.match] || LTAG["new"];
   return '<div class="pl"><div class="pl1"><input class="qty" inputmode="decimal" value="' + esc(l.qty) + '" aria-label="Quantity"><input class="unit" value="' + esc(l.unit) + '" aria-label="Unit"><button class="del" aria-label="Remove">' + ic("x") + '</button></div>' +
     '<input class="desc" value="' + esc(l.desc) + '" placeholder="Description" aria-label="Description"><div class="pl1"><input class="sup" value="' + esc(l.sup) + '" placeholder="Store part #" aria-label="Store part number"><input class="mfr" value="' + esc(l.mfr) + '" placeholder="Mfr part #" aria-label="Manufacturer part number"></div>' +
     '<span class="chip ' + t[0] + '">' + t[1] + '</span>' + (l.said ? '<span class="pls">said "' + esc(l.said) + '"' + (l.note ? " · " + esc(l.note) : "") + '</span>' : '') + '</div>'; }
+/* One PO covers the whole job; each parts order under it gets its own WO #. Scenario 5 decides both when the owner approves. */
+function jobOrders(job){ var n = String(job || "").trim().toLowerCase(); return M.orders.filter(function(x){ return x.r[10] && String(x.r[3]).trim().toLowerCase() === n; }); }
+function woTag(w){ w = String(w || "").trim(); return w ? (/^wo/i.test(w) ? w : "WO " + w) : ""; }
+function poWo(r){ return [r[10] ? "PO " + r[10] : "", woTag(r[11])].filter(Boolean).join(", "); }
 /* Everything that goes to a store, a customer or a GC opens in the contractor's OWN email app. Nexora never emails them. */
 function mailHref(to, sub, body){ return "mailto:" + encodeURIComponent(to || "").replace("%40", "@") + "?subject=" + encodeURIComponent(sub) + "&body=" + encodeURIComponent(String(body).replace(/\r?\n/g, "\r\n")); }
 /* The order goes to the store from the contractor's OWN email app: he checks it and taps Send there. Nexora never emails a store. */
 function orderMail(x){
   var st = M.stores.filter(function(s){ return s[0] === x.store; })[0] || [], to = String(st[1] || x.to || "").trim(), P = M.parts || {}, ship = P[Object.keys(P).filter(function(k){ return /^ship/i.test(k); })[0]] || "";
   var line = function(k, v){ return v ? k + ": " + v + "\n" : ""; };
-  var body = "Hello,\n\nPlease process this order for " + M.company + ".\n\n" + line("PO #", x.po) + line("Our order #", x.id) + line("Account #", st[2]) + line("Job", x.job + (x.wo ? " (WO " + x.wo + ")" : "")) + line("Needed", [x.when, x.where].filter(Boolean).join(", ")) + (/deliver/i.test(x.where) ? line("Ship to", ship) : "") + line("Contact", x.who) + "\n" +
+  var body = "Hello,\n\nPlease process this order for " + M.company + ".\n\n" + line("PO #", x.po) + line("WO #", x.wo) + line("Our order #", x.id) + line("Account #", st[2]) + line("Job", x.job) + line("Needed", [x.when, x.where].filter(Boolean).join(", ")) + (/deliver/i.test(x.where) ? line("Ship to", ship) : "") + line("Contact", x.who) + "\n" +
     x.lines.map(function(l, i){ return (i + 1) + ") " + l.qty + " " + l.unit + " - " + (l.desc || l.said) + (l.sup ? ", store part # " + l.sup : "") + (l.mfr ? ", mfr # " + l.mfr : ""); }).join("\n") + "\n" + (x.note ? "\nNote: " + x.note + "\n" : "") +
     "\nPlease reply to confirm, or tell us about anything backordered or substituted.\n\nThank you,\n" + (x.by ? x.by + "\n" : "") + M.company;
   ORDERTXT = body;
-  return '<a class="btn p" href="' + esc(mailHref(to, "PO " + x.po + " - " + M.company + " - " + x.job, body)) + '">' + ic("mail") + 'Email it to ' + esc(x.store || "the store") + '</a>' +
+  return '<a class="btn p" href="' + esc(mailHref(to, "PO " + x.po + (x.wo ? ", " + woTag(x.wo) : "") + " - " + M.company + " - " + x.job, body)) + '">' + ic("mail") + 'Email it to ' + esc(x.store || "the store") + '</a>' +
     '<div class="hint" style="margin:8px 2px 10px">Your own email opens with the order written' + (to ? "" : " (no email saved for this store: type it in)") + '. Check it, then tap Send there. <button class="linkb" data-go="ocopy">Copy the order instead</button></div>';
 }
 var ORDERTXT = "";
@@ -386,12 +390,14 @@ function orderView(row){
   var o = M.orders.filter(function(x){ return x.row === +row; })[0]; if(!o) return { html: head("Parts") + '<div class="loading">Not found.</div>' };
   var r = o.r, lines = parseLines(r[9]), pend = isPending(r[2]) && ROLE === "owner";
   var h = head("Parts order") + '<div class="wrap" style="padding-top:6px"><div class="block"><span class="chip ' + (pend ? "a" : "g") + '">' + esc(pend ? "Waiting for your OK" : r[2]) + '</span><div style="font-size:21px;font-weight:800;margin-top:8px">' + esc(r[3]) + '</div><div style="margin-top:10px">' +
-    kvs([["From", r[4]], ["Store", r[5]], ["When", /\d{4}-\d{2}-\d{2}/.test(r[6]) ? nice(r[6]) : r[6]], ["Where", r[7]], ["Order #", r[0]], ["PO #", r[10]], ["Sent", r[1]]]) + '</div>' + (r[8] ? '<div class="flag b">"' + esc(r[8]) + '"</div>' : '') + '</div></div>';
+    kvs([["From", r[4]], ["Store", r[5]], ["When", /\d{4}-\d{2}-\d{2}/.test(r[6]) ? nice(r[6]) : r[6]], ["Where", r[7]], ["PO # (whole job)", r[10]], ["WO # (this order)", r[11]], ["Order #", r[0]], ["Sent", r[1]]]) + '</div>' + (r[8] ? '<div class="flag b">"' + esc(r[8]) + '"</div>' : '') + '</div></div>';
   if(!pend){ h += lines.length ? lbl("Parts") + '<div class="wrap"><div class="block" style="padding:4px 16px">' + lines.map(function(l){ return '<div class="price"><div class="q">' + esc(l.desc || l.said) + '<span style="color:var(--mute)">' + esc([l.sup, l.mfr].filter(Boolean).join(" · ")) + '</span></div><b>' + esc(l.qty + " " + l.unit) + '</b></div>'; }).join("") + '</div></div>' : '';
     if(ROLE === "owner" && r[10] && lines.length && !/cancel|declin|sent back/i.test(r[2])) h += '<div class="wrap" style="padding-top:14px">' + orderMail({ po: r[10], id: r[0], store: r[5], to: r[16], job: r[3], wo: r[11], when: r[6], where: r[7], who: r[4], by: r[12], note: r[14], lines: lines }) + '</div>';
     return { html: h }; }
+  var prev = jobOrders(r[3]), jpo = prev.length ? prev[0].r[10] : "";
   h += lbl("Check the parts") + '<div class="wrap"><div class="plines" id="pl">' + lines.map(lineEdit).join("") + '</div><button class="addph" id="pl-add" style="width:100%;margin-top:10px">+ Add a line</button></div>' +
-    '<div class="f"><div class="row2"><div><label for="p-wo">WO # (optional)</label><input id="p-wo" value="' + esc(r[11]) + '"></div><div><label for="p-by">Approved by</label><input id="p-by" value="' + esc(M.approver) + '"></div></div>' +
+    '<div class="f"><div class="row2"><div><label for="p-wo">WO # for this order</label><input id="p-wo" value="' + esc(r[11]) + '" placeholder="Automatic"></div><div><label for="p-by">Approved by</label><input id="p-by" value="' + esc(M.approver) + '"></div></div>' +
+    '<div class="hint">' + (jpo ? "This job already has PO " + esc(jpo) + ". This order goes under it with its own WO #." : "First order on this job: it gets a PO #. Later orders on this job keep that PO and get their own WO #.") + '</div>' +
     '<label for="p-note">Note to the store (optional)</label><input id="p-note" placeholder="Example: call Mike when it’s ready"></div><div class="msg"></div>' +
     '<div class="foot"><button class="btn p" id="p-ok">' + ic("check") + 'Approve and email ' + esc(r[5] || "the store") + '</button><button class="btn s" id="p-back">Send back to ' + esc(r[4] || "the foreman") + '</button></div>';
   return { html: h, wire: function(root){
@@ -400,12 +406,13 @@ function orderView(row){
     var read = function(){ return Array.prototype.map.call(box.querySelectorAll(".pl"), function(L, i){ var g = function(c){ return L.querySelector("." + c).value.trim(); }; return { qty: g("qty"), unit: g("unit"), sup: g("sup"), mfr: g("mfr"), desc: g("desc"), said: (lines[i] || {}).said || "" }; }).filter(function(l){ return l.qty && l.desc; }); };
     root.querySelector("#p-ok").onclick = function(){ var btn = this, L = read(), by = root.querySelector("#p-by").value.trim() || M.approver, wo = root.querySelector("#p-wo").value.trim(), note = root.querySelector("#p-note").value.trim();
       if(!L.length) return msg(root, "Add at least one line with a quantity and description.", false);
+      if(wo && prev.some(function(x){ return String(x.r[11]).trim().toLowerCase() === wo.toLowerCase(); })) return msg(root, "WO # " + wo + " is already used on this job. Type another one, or leave it empty.", false);
       var lj = JSON.stringify({ lines: L.map(function(l){ return { qty: l.qty, unit: l.unit, said: l.said, supplier_part: l.sup, mfr_part: l.mfr, description: l.desc, match: "approved" }; }) });
       var st = M.stores.filter(function(s){ return s[0] === r[5]; })[0] || [];
       var rowsOut = L.map(function(l){ return ["__DATE__", "__PO__", r[3], r[5], l.sup, l.mfr, l.desc, l.qty, l.unit, l.said]; });
-      busy(btn, true, "Making the PO…");
-      (DEMO ? Promise.resolve({ ok: true, po: "2026-0149" }) : post(H.parts, { action: "approve", row: o.row, id: r[0], by: by, wo: wo, account: st[2] || "", vals: JSON.stringify([[lj, "__PO__", wo, by, "__NOW__", note]]), lines_rows: JSON.stringify(rowsOut), own: "1" }))
-        .then(function(d){ busy(btn, false); if(d && d.already) return done("Already handled: " + d.status); if(!d || !d.ok) throw 0; done("Approved. PO " + d.po + ". Last step: email it to the store. " + (r[4] || "The foreman") + " sees the PO number under Sent.", null, orderMail({ po: d.po, id: r[0], store: r[5], to: r[16], job: r[3], wo: wo, when: r[6], where: r[7], who: r[4], by: by, note: note, lines: L })); })
+      busy(btn, true, jpo ? "Making the WO…" : "Making the PO…");
+      (DEMO ? Promise.resolve({ ok: true, po: jpo || "2026-0149", wo: wo || "WO-" + (prev.length < 9 ? "0" : "") + (prev.length + 1) }) : post(H.parts, { action: "approve", row: o.row, id: r[0], by: by, wo: wo, account: st[2] || "", vals: JSON.stringify([[lj, "__PO__", wo || "__WO__", by, "__NOW__", note]]), lines_rows: JSON.stringify(rowsOut), own: "1" }))
+        .then(function(d){ busy(btn, false); if(d && d.already) return done("Already handled: " + d.status); if(!d || !d.ok) throw 0; wo = d.wo || wo; done("Approved. PO " + d.po + (wo ? ", " + woTag(wo) : "") + ". Last step: email it to the store. " + (r[4] || "The foreman") + " sees both numbers under Sent.", null, orderMail({ po: d.po, id: r[0], store: r[5], to: r[16], job: r[3], wo: wo, when: r[6], where: r[7], who: r[4], by: by, note: note, lines: L })); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t go through. Check your signal and try again.", false); }); };
     root.querySelector("#p-back").onclick = function(){ openSheet('<h3>Send it back</h3><div class="f" style="padding:0"><label for="s-why" style="margin-top:4px">What does ' + esc(r[4] || "the foreman") + ' need to fix?</label><input id="s-why" placeholder="Example: which box depth, 1-1/2 or 2-1/8?"></div><div style="margin-top:16px"><button class="btn p" id="s-go">Send back</button></div><div class="msg" style="margin:12px 0 0"></div>', function(sh){
       sh.querySelector("#s-go").onclick = function(){ var why = sh.querySelector("#s-why").value.trim(), by = root.querySelector("#p-by").value.trim() || M.approver; if(!why) return msg(sh, "Say what needs fixing.", false); this.disabled = true;
@@ -484,7 +491,7 @@ function jobReport(row){
     { t: "Summary", k: [["Extras approved", money(sum(appr, extraAmt))], ["Extras waiting", money(sum(pend, extraAmt))], ["Invoiced", money(invd)], ["Paid", money(paid)], ["Still owed", money(owed)], ["Holdback held", money(hb)], ["Delays", dl.length ? plural(dl.length, "delay") + " · " + sum(dl, function(x){ return num(x[9]); }) + " person-hours" : "None"], ["Parts orders", String(od.length)]] },
     { t: "Extras", h: ["Date", "CO #", "What", "Crew", "Hours", "Materials", "Total", "Status", "Decided by"], rows: ex.map(function(o){ var x = o.r; return [x[0], x[1], x[4], x[5], x[6], num(x[10]) ? money2(x[10]) : "", extraAmt(x) ? money2(extraAmt(x)) : "", String(x[13] || "").split(" - ")[0], x[16]]; }) },
     { t: "Delays", h: ["Date", "Reason", "Caused by", "What happened", "Crew", "Person-hours", "GC notice"], rows: dl.map(function(o){ var x = o.r; return [x[0], x[4], x[5], x[6], x[8], x[9], x[12]]; }) },
-    { t: "Parts orders", h: ["Date", "Order #", "PO", "Store", "Needed", "Delivery", "Status", "Ordered by"], rows: od.map(function(o){ var x = o.r; return [String(x[1] || "").slice(0, 10), x[0], x[10], x[5], x[6], x[7], x[2], x[4]]; }) },
+    { t: "Parts orders", h: ["Date", "Order #", "PO", "WO", "Store", "Needed", "Delivery", "Status", "Ordered by"], rows: od.map(function(o){ var x = o.r; return [String(x[1] || "").slice(0, 10), x[0], x[10], x[11], x[5], x[6], x[7], x[2], x[4]]; }) },
     { t: "Invoices", h: ["Invoice", "Sent", "Amount", "Holdback", "Due", "Paid on", "Status"], rows: iv.map(function(o){ var x = o.r; return [x[0], x[1], money2(x[7]), num(x[9]) ? money2(x[9]) : "", x[10], x[12], invStatus(x)[0]]; }) }
   ];
   return repPage(r[1], [r[0], r[2], r[4] ? "PM " + r[4] : "", r[6] || "Active"].filter(Boolean).join(" · "), secs, "Job report " + r[1] + " " + today());
@@ -732,7 +739,7 @@ var calY, calM, calD;
 function calEvents(){
   var ev = [], add = function(date, kind, text, field){ var d = pd(date); if(d) ev.push({ d: ymd(d), k: kind, t: text, f: !!field }); };
   (M.orders || []).forEach(function(o){ var r = o.r, w = String(r[6] || ""), m = w.match(/\d{4}-\d{2}-\d{2}/); var when = m ? m[0] : /tomorrow/i.test(w) ? addDays(String(r[1]).slice(0, 10), 1) : /today/i.test(w) ? String(r[1]).slice(0, 10) : "";
-    if(when && !/cancel|declin/i.test(r[2])) add(when, "pick", (/deliver/i.test(r[7]) ? "Delivery" : "Pick up") + (r[10] ? " PO " + r[10] : "") + " · " + (r[5] || "store") + " · " + r[3], true); });
+    if(when && !/cancel|declin/i.test(r[2])) add(when, "pick", (/deliver/i.test(r[7]) ? "Delivery" : "Pick up") + (r[10] ? " " + poWo(r) : "") + " · " + (r[5] || "store") + " · " + r[3], true); });
   if(ROLE === "owner"){
     M.inv.forEach(function(o){ var r = o.r; if(!isPaid(r) && r[10]) add(r[10], "pay", r[3] + " invoice " + r[0] + " due");
       if(!isPaid(r) && r[16]) add(r[16], "lien", "Lien deadline · " + r[3] + " " + r[0]);
@@ -1016,7 +1023,7 @@ function partsForm(fj){
     '<label>Store</label><div class="opts" data-one id="f-store">' + (stores.length ? stores.map(function(r, i){ var on = last ? r[0] === last : i === 0; return '<button class="' + (on ? "on" : "") + '" data-v="' + esc(r[0]) + '">' + esc(r[0]) + '</button>'; }).join("") : '<button class="on" data-v="">Usual store</button>') + '</div>' +
     '<label>Where should it go?</label><div class="opts" data-one id="f-del"><button class="on" data-v="Pick up">Pick up at the store</button><button data-v="Deliver to site">Deliver to the site</button><button data-v="Deliver to shop">Deliver to the shop</button></div>' +
     '<label>When?</label><div class="opts" data-one id="f-when"><button class="on" data-v="Today">Today</button><button data-v="Tomorrow">Tomorrow</button><button data-v="date">Pick a date</button></div><input id="f-date" type="date" style="display:none;margin-top:10px" min="' + today() + '">' +
-    '<div class="hint" id="f-whint">You get a text as soon as the order is approved: PO number, store and job.</div>' + nameField() +
+    '<div class="hint" id="f-whint">You get a text as soon as the order is approved: PO and WO numbers, store and job.</div>' + nameField() +
     '<label for="f-cell">Your cell, for that text</label><input id="f-cell" type="tel" inputmode="tel" placeholder="780 555 0123" value="' + esc(store("nxf_cell")) + '"><div class="hint">Saved on this phone, so you type it once.</div></div><div class="msg"></div>' +
     '<div class="foot"><button class="btn p" id="f-go">' + ic("send") + (SOLO ? "Send to the store" : "Send for approval") + '</button></div>';
   return { html: h, wire: function(root){ optWire(root); var w = root.querySelector("#f-when"); w.onpick = function(b){ root.querySelector("#f-date").style.display = b.getAttribute("data-v") === "date" ? "block" : "none"; };
@@ -1029,7 +1036,7 @@ function partsForm(fj){
       (DEMO ? Promise.resolve({ ok: true }) : post(H.parts, { action: "submit", oid: id, job: job, foreman: name, store: st, needed: when, delivery: pick(root, "f-del"), request: need, wo: "", pm: pmOf(job) })).then(function(d){ busy(btn, false); if(!d || d.ok === false) throw 0;
         if(when === "Today" && !SOLO) textOwner("parts", name, job);
         if(!DEMO && cell.replace(/\D/g, "").length >= 10) post(H.ocell, { name: name, cell: cell }).catch(function(){});
-        done(SOLO ? "Your order is ready to check. Open it in Today and send it to the store." : (d.approver || "The office") + " has it. You’ll get the PO number when it’s approved."); })
+        done(SOLO ? "Your order is ready to check. Open it in Today and send it to the store." : (d.approver || "The office") + " has it. You’ll get the PO and WO numbers when it’s approved."); })
         .catch(function(){ busy(btn, false); msg(root, "Didn’t send. Check your signal and try again. Your list is still here.", false); });
     }; } };
 }
@@ -1139,12 +1146,12 @@ TABS.sent = function(){
   var me = store("nxf_name").toLowerCase(), mine = function(n){ return !me || String(n || "").toLowerCase().indexOf(me) >= 0; }, out = [];
   M.extras.forEach(function(o){ if(mine(o.r[3])) out.push([o.r[0], "extra", o.r[4] || "Extra work", o.r[2], o.r[13], o.r[20], o.r[21] && !o.r[20] && !/declin|resent|sent back/i.test(o.r[13]) ? o.row : 0]); });
   M.delays.forEach(function(o){ if(mine(o.r[2])) out.push([o.r[0], "delay", (o.r[3] || "Delay") + (o.r[4] ? " · " + o.r[4] : ""), o.r[1], "Logged"]); });
-  M.orders.forEach(function(o){ if(mine(o.r[4])) out.push([String(o.r[1]).slice(0, 10), "parts", "Parts · " + (o.r[6] || ""), o.r[3], o.r[2] + (o.r[10] ? " · PO " + o.r[10] : "")]); });
+  M.orders.forEach(function(o){ if(mine(o.r[4])) out.push([String(o.r[1]).slice(0, 10), "parts", "Parts · " + (o.r[6] || ""), o.r[3], o.r[2] + (o.r[10] ? " · " + poWo(o.r) : ""), "", 0, poWo(o.r)]); });
   out.sort(function(a, b){ return String(b[0]).localeCompare(String(a[0])); });
   var st = function(s){ return /approved|sent to|ordered|^po|billed/i.test(s) ? ["g", "Approved"] : /declin/i.test(s) ? ["r", "Declined"] : /resent/i.test(s) ? ["n", "Fixed and resent"] : /sent back/i.test(s) ? ["a", "Sent back: fix it"] : /pending/i.test(s) ? ["a", "Waiting for OK"] : ["n", s || "Logged"]; };
   var h = bigTitle("Sent", { p: me ? "What you sent and where it’s at" : "Everything the crew sent" }) + '<div style="height:12px"></div>' + (out.length ? '<div class="wrap"><div class="card">' + out.slice(0, 60).map(function(x){ var k = KIND[x[1]] || KIND.extra, s = st(x[4]);
     var w = /sent back/i.test(x[4]) && !/resent/i.test(x[4]) ? whyOf(x[4]) : "";
-    return '<div class="item tall"><span class="av ' + k[1] + '">' + ic(k[0]) + '</span><span class="it"><b>' + esc(x[2]) + '</b><span class="sl"><span class="chip ' + s[0] + '">' + esc(s[1]) + '</span>' + esc(x[3] + " · " + nice(x[0])) + '</span>' + (w ? '<span class="why">' + esc(w) + '</span>' : '') + (x[5] ? '<span class="gcl ' + (/^declin/i.test(x[5]) ? "r" : "g") + '">GC: ' + esc(x[5]) + '</span>' : x[6] ? '<button class="linkb gcl" data-go="gcsheet" data-a="' + x[6] + '">Get the GC\u2019s OK</button>' : '') + '</span></div>'; }).join("") + '</div></div>' : '<div class="wrap"><div class="empty">Nothing sent yet.</div></div>');
+    return '<div class="item tall"><span class="av ' + k[1] + '">' + ic(k[0]) + '</span><span class="it"><b>' + esc(x[2]) + '</b><span class="sl"><span class="chip ' + s[0] + '">' + esc(s[1]) + '</span>' + esc([x[3], x[7], nice(x[0])].filter(Boolean).join(" · ")) + '</span>' + (w ? '<span class="why">' + esc(w) + '</span>' : '') + (x[5] ? '<span class="gcl ' + (/^declin/i.test(x[5]) ? "r" : "g") + '">GC: ' + esc(x[5]) + '</span>' : x[6] ? '<button class="linkb gcl" data-go="gcsheet" data-a="' + x[6] + '">Get the GC\u2019s OK</button>' : '') + '</span></div>'; }).join("") + '</div></div>' : '<div class="wrap"><div class="empty">Nothing sent yet.</div></div>');
   return { html: h };
 };
 
